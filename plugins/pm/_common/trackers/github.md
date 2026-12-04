@@ -279,6 +279,18 @@ gh issue view {n} --repo {repo} --json number,title,state,body,labels,assignees,
 gh api repos/{repo}/issues/{n}/parent --jq '{number, title, milestone: .milestone.title}'
 # ↑ a 404 "No parent issue found" is the answer for a ticket with no parent, not a failure
 
+# its board item — the column and the dates — from the issue number alone
+gh api graphql -f query='{ repository(owner: "{owner}", name: "{name}") { issue(number: {n}) {
+  projectItems(first: 10) { nodes { id project { number }
+    fieldValues(first: 25) { nodes {
+      ... on ProjectV2ItemFieldSingleSelectValue { name field { ... on ProjectV2SingleSelectField { name } } }
+      ... on ProjectV2ItemFieldDateValue        { date field { ... on ProjectV2Field { name } } }
+    } } } } } } }' --jq '.data.repository.issue.projectItems.nodes[]
+  | select(.project.number == {extras.project_number})
+  | {item: .id, fields: [.fieldValues.nodes[] | select(.field) | {(.field.name): (.name // .date)}] | add}'
+# ↑ `item` is the id every board write under *Putting it on the board* takes. No row back
+#   means the ticket is not on that board
+
 # its comments, oldest first — where handover lines sit when the template has no design section
 gh api repos/{repo}/issues/{n}/comments --paginate --jq '.[] | {at: .created_at, who: .user.login, body}'
 
@@ -306,7 +318,7 @@ gh api -X GET "repos/{repo}/issues" -f assignee={login} -f state=all -f since={s
 
 # 2. per candidate — what happened inside the window, and who did it
 gh api "repos/{repo}/issues/{n}/timeline" --paginate --jq '.[]
-  | {at: (.created_at // .submitted_at), who: (.actor.login // .user.login), event}
+  | {at: (.created_at // .submitted_at), who: (.actor.login // .user.login // ""), event}
   | select(.at != null and .at >= "{start}" and .at < "{end}")
   | select(.who | test("\\[bot\\]$") | not)'
 ```
@@ -323,8 +335,12 @@ person the log is for where they are among them.
 
 **The timeline says a board column changed, not which one.** A
 `project_v2_item_status_changed` event carries no from or to. For today, read the column the
-item is in now with the single-item query under *Reading*; for a backfilled day, record that the
+item is in now with the board-item call above; for a backfilled day, record that the
 status changed and leave the columns out. `closed` and `reopened` are exact on any day.
+
+**An event with no actor is kept, not dropped.** A deleted account or an integration leaves
+`actor` null; without the `// ""` the filter errors on it and the whole ticket falls out of the
+day, which reads as nothing having happened.
 
 **A comment counts as the commenter's event**, so a ticket somebody else is assigned to shows
 up under them, not under whoever commented. What a person said on tickets that are not theirs

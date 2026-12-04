@@ -80,7 +80,7 @@ A team that plans where engineering tracks keeps no record, and the mirror's fil
 
 | Question | Who asks | What the answer carries |
 |---|---|---|
-| **One ticket in full** — body, labels, assignees, parent, milestone, and its comments | `/pm:task draft`, `/pm:task publish` | The calls. Where a line appended by another tool lands when the body has no section for it |
+| **One ticket in full** — body, labels, assignees, parent, milestone, its board fields from the ticket's own id, and its comments | `/pm:task draft`, `/pm:task publish` | The calls. Where a line appended by another tool lands when the body has no section for it |
 | **A ticket that already carries a link** | `/pm:task draft` | The call, and whether it is a search — an empty search is not evidence of absence |
 | **What moved on a day** — tickets a person acted on within a date, per assignee | `/pm:log` | How the day is bounded, what automation does to a last-updated filter, and what a past day cannot recover |
 | **Who is running this**, and a username to a display name | `/pm:task`, `/pm:log` | The calls, so an assignee is confirmed rather than assumed and a name is looked up rather than guessed |

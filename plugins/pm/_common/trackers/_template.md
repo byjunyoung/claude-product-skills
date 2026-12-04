@@ -62,7 +62,7 @@ applied in the query or after the fetch.}
 ## Where the tracker is the only place a task lives
 
 ```
-{one ticket in full — body, labels, assignees, parent, milestone — and its comments}
+{one ticket in full — body, labels, assignees, parent, milestone, board fields — and its comments}
 {find a ticket that already carries a given link}
 {who is running this · a username to a display name}
 {what moved on a day: tickets one person acted on inside a date}
