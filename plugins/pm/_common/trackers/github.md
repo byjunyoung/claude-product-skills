@@ -262,6 +262,90 @@ gh issue edit {n} --repo {repo} --body "{new body}"
 Keep the row that links back to the record. It is what a person clicks to find the detail —
 it is never what matching reads.
 
+## Where the tracker is the only place a task lives
+
+For a config with `task.record.type: none` beside this mirror — the ticket is the task, and the
+questions a record would have answered are asked here instead.
+
+```bash
+# who is running this — the default assignee where none is configured, and what `mine` means
+gh api user --jq .login
+
+# a username to a display name
+gh api users/{login} --jq '{login, name}'
+
+# one ticket in full: body, labels, assignees, parent, milestone
+gh issue view {n} --repo {repo} --json number,title,state,body,labels,assignees,milestone,url
+gh api repos/{repo}/issues/{n}/parent --jq '{number, title, milestone: .milestone.title}'
+# ↑ a 404 "No parent issue found" is the answer for a ticket with no parent, not a failure
+
+# its board item — the column and the dates — from the issue number alone
+gh api graphql -f query='{ repository(owner: "{owner}", name: "{name}") { issue(number: {n}) {
+  projectItems(first: 10) { nodes { id project { number }
+    fieldValues(first: 25) { nodes {
+      ... on ProjectV2ItemFieldSingleSelectValue { name field { ... on ProjectV2SingleSelectField { name } } }
+      ... on ProjectV2ItemFieldDateValue        { date field { ... on ProjectV2Field { name } } }
+    } } } } } } }' --jq '.data.repository.issue.projectItems.nodes[]
+  | select(.project.number == {extras.project_number})
+  | {item: .id, fields: [.fieldValues.nodes[] | select(.field) | {(.field.name): (.name // .date)}] | add}'
+# ↑ `item` is the id every board write under *Putting it on the board* takes. No row back
+#   means the ticket is not on that board
+
+# its comments, oldest first — where handover lines sit when the template has no design section
+gh api repos/{repo}/issues/{n}/comments --paginate --jq '.[] | {at: .created_at, who: .user.login, body}'
+
+# a ticket that already carries a source link — list, then match the link in the body yourself
+gh api -X GET "repos/{repo}/issues" -f labels="{project label}" -f state=all \
+  -f per_page=100 --paginate --jq '.[] | select(.body // "" | contains("{link}")) | {number, title, state}'
+```
+
+### What moved on a day
+
+Two calls, because the first one alone is wrong in both directions.
+
+```bash
+# the local day as a UTC window
+python3 -c "
+import datetime as d, sys
+a = d.datetime.fromisoformat(sys.argv[1]).astimezone()
+f = lambda t: t.astimezone(d.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+print(f(a), f(a + d.timedelta(days=1)))" {YYYY-MM-DD}
+
+# 1. candidates — one person's tickets touched since the day began
+gh api -X GET "repos/{repo}/issues" -f assignee={login} -f state=all -f since={start} \
+  -f per_page=100 --paginate \
+  --jq '.[] | select(.pull_request | not) | {number, title, state, url: .html_url}'
+
+# 2. per candidate — what happened inside the window, and who did it
+gh api "repos/{repo}/issues/{n}/timeline" --paginate --jq '.[]
+  | {at: (.created_at // .submitted_at), who: (.actor.login // .user.login // ""), event}
+  | select(.at != null and .at >= "{start}" and .at < "{end}")
+  | select(.who | test("\\[bot\\]$") | not)'
+```
+
+**A ticket belongs to the day only where call 2 returns something.** `since` filters on the
+ticket's last update, and automation updates tickets nobody worked on: on one board, 38 of one
+person's tickets were "updated" in a day and 7 of those had no event by a person. For a past
+day it fails the other way as well — `since` returns everything touched from then until now,
+so the window in call 2 is the only thing that makes a backfilled day that day's.
+
+**Mine and the team's:** run call 1 once per username — `log.me.tracker_user_id`, then each key
+of `log.people`. A ticket with several assignees comes back under each; list it once, under the
+person the log is for where they are among them.
+
+**The timeline says a board column changed, not which one.** A
+`project_v2_item_status_changed` event carries no from or to. For today, read the column the
+item is in now with the board-item call above; for a backfilled day, record that the
+status changed and leave the columns out. `closed` and `reopened` are exact on any day.
+
+**An event with no actor is kept, not dropped.** A deleted account or an integration leaves
+`actor` null; without the `// ""` the filter errors on it and the whole ticket falls out of the
+day, which reads as nothing having happened.
+
+**A comment counts as the commenter's event**, so a ticket somebody else is assigned to shows
+up under them, not under whoever commented. What a person said on tickets that are not theirs
+is not in this read.
+
 ## Finding the ids for `mirror_extras`
 
 `/pm:setup` runs these for you. They are here so the values can be checked by hand.

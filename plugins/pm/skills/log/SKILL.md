@@ -33,7 +33,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py --name pm-co
 
 **Exit 3 stops the run** with the message naming the line to add to the settings — this is the one skill that runs unattended and it runs no machine check (preflight), so a tracker setting written half-way is caught here rather than read from the wrong place.
 
-`log.enabled` is on unless it says `false`; `false` means stop immediately and say so — that is a correct outcome, not an error. This skill runs only when called by name, so a scheduler calls `/pm:log` itself. `task.record` gives the tracker; `log` gives everything else. A `null` source is skipped and named in the summary.
+`log.enabled` is on unless it says `false`; `false` means stop immediately and say so — that is a correct outcome, not an error. This skill runs only when called by name, so a scheduler calls `/pm:log` itself. `task.record` gives the tracker — or `task.mirror` does, where `task.record.type` is `none` and a tracker is attached: the tasks are kept there alone, and that is where the day is read from. `log` gives everything else. A `null` source is skipped and named in the summary.
 
 ## 1. Settle the date
 
@@ -45,7 +45,9 @@ date +%Y-%m-%d
 
 ## 2. Learn the tracker's shape
 
-**The calls live per tracker, not in this document.** Read the record's adapter before querying anything; a `type` of `none` means there is no tracker — skip section 3 and say so in the summary.
+**The calls live per tracker, not in this document.** Read the record's adapter before querying anything; a `type` of `none` means there is no record — and where `task.mirror.type` is `none` as well, no tracker: skip section 3 and say so in the summary.
+
+**Where the record is `none` and `task.mirror.type` names a tracker, read that tracker's adapter instead**, with `--type {task.mirror.type} --role mirror`, and use its answer to *what moved on a day*. Everything below that says "row" then means a ticket, `log.me.tracker_user_id` is the person's username in that tracker, and the keys of `log.people` are usernames. Where the adapter does not answer that question, skip section 3 and say which question was missing.
 
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/adapter.py --name pm-conventions.yaml --kind trackers --type {task.record.type} --role record
@@ -67,6 +69,8 @@ Query rows the day actually touched, split by whether they are yours.
 **Where `log.me.tracker_user_id` is null, nothing says whose a row is.** Put every row under *My tasks*, leave *Team tasks (reference)* to items discussed that have no row, and say in the summary that rows were not split between yours and the team's, naming `log.me.tracker_user_id` as the key that would split them. Never guess ownership from a name or from who last edited.
 
 **A markdown record** (`task.record.type: markdown`) is read with the adapter's `moved --dir {task.record.ref} --date {date}`, not a last-edited filter. It returns `{"paths": [...], "method": ...}`: the files committed on that date, plus, for today, files edited and not yet committed (`git+uncommitted`). Read each path's front matter for its row. A path that no longer exists was removed or renamed since — `moved` cannot tell which; report it under that wording in the summary and never open it as a record. The summary names the `method` `moved` returned; for a backfilled day that is "commits only", because the work tree of a past day is not recoverable. An `mtime` day came from modification times, which a clone or checkout rewrites — say so. A task folder that does not exist (`method` `none`) is "no task records yet ({dir})" in the summary: it is not a failure, and the section reads `log.empty_line`.
+
+**A tracker read as the only place tasks live** (`task.record.type: none`) is read with the adapter's two-step answer: candidates by last update, then each candidate's own history inside the day. Keep only tickets where a person did something that day — automation touching a ticket is not work on it — and record what that was: closed, reopened, moved on the board, commented on. Where the adapter says a past day cannot recover something, such as which column a ticket moved between, write what is known and leave the rest out; the summary says so once. Priority, project and grouping are read off the ticket's labels and title as they are; progress is the ticked fraction of its checklist, and a ticket with no checklist has none.
 
 Query on **last edited or last updated**, never on created. Work in progress was created weeks ago; a created-date filter returns a nearly empty day and looks like a correct answer.
 

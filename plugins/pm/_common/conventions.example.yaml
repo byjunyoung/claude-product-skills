@@ -153,9 +153,17 @@ adapters:
 # A task can live in one place or two. Teams that plan in one tool and build in
 # another keep both; a single-tracker team sets `mirror.type: none` and the sync
 # skill has nothing to reconcile, which is the correct answer rather than an error.
+#
+# A team that plans in the tracker itself — the ticket is the task, and there is no
+# second list — writes it the other way round: `record.type: none`, and the tracker
+# as the mirror. Then /pm:task draft files the ticket, publish updates it, sync checks
+# the tracker against its own rules, and /pm:log reads the day from it. In that
+# setup a status is a board column, an assignee is a username in the tracker, and
+# the keys that name a record's properties (link_property, field_owner, status_map,
+# properties.progress/start/end/version) are not read.
 task:
   record:                        # where the planning-side task lives
-    type: markdown               # any type whose adapter answers as a record — notion and markdown ship. none = no tracker
+    type: markdown               # any type whose adapter answers as a record — notion and markdown ship. none = no record; with a mirror named, the tasks live in the tracker alone
     ref:  "./tasks"              # a collection:// url, an owner/repo, or a directory. A relative
                                  # path resolves against the directory the skill runs in, and the
                                  # folder is created with the first record.
@@ -233,10 +241,13 @@ task:
 
   # --- Record properties. Use the words your tracker uses ------------------------
   properties:
-    status_initial: null         # the status a new record starts in
+    status_initial: null         # the status a new record starts in. With the tracker alone,
+                                 # the board column a new ticket is seated in
     priority: [low, medium, high, critical]
     projects: []                 # select options; empty means ask each time
-    default_assignee: null       # id of whoever owns a task by default
+    default_assignee: null       # id of whoever owns a task by default. With the tracker alone,
+                                 # a username there — or null, and the person running the
+                                 # skill is the recommendation the interview confirms
     # --- how far along, and when ------------------------------------------------
     # The record's own progress and schedule properties. Null means the record does
     # not carry one, and that diagnosis is skipped rather than guessed at.
@@ -294,6 +305,14 @@ task:
                                  # is created, which is the honest answer where another team
                                  # owns that project's naming
     milestone_projects: []       # projects that use milestones; empty means none do
+    backlog_milestone: null      # the milestone a parent created by these skills starts under,
+                                 # until the people planning a release agree which one it goes
+                                 # into. One string, or a map keyed by project name — a title
+                                 # as the tracker shows it ("Store App backlog"), or a pattern
+                                 # in milestone_format's form where the holding place is a
+                                 # period ("Team YYYY-MM"). It is only ever set where that
+                                 # milestone already exists and is open. null, or no entry for
+                                 # a project: the milestone is asked, as before
 
   # --- Which side wins, per field ------------------------------------------------
   # Sync never guesses. A field not listed here is reported as a difference and left alone.
@@ -464,8 +483,10 @@ log:
     front_matter: [date, tasks_mine, tasks_others, meetings, completed, sources]
                                # completed is an index of title and url, not prose
   me:
-    tracker_user_id: null      # your id in the record tracker. tells your rows from the team's
-  people: {}                   # tracker user id -> display name, for the team section
+    tracker_user_id: null      # your id in the record tracker. tells your rows from the team's.
+                               # with the tracker alone (task.record.type: none), your username there
+  people: {}                   # tracker user id -> display name, for the team section.
+                               # with the tracker alone, username -> display name
   sections: [What I did, Meetings, My tasks, Team tasks (reference),
              Decisions, What others said, Evidence, Notes, Follow-ups, Tomorrow]
   empty_line: "- Nothing of note"   # what a section with nothing in it says

@@ -59,6 +59,18 @@ applied in the query or after the fetch.}
 {the id queries /pm:setup runs for task.mirror_extras}
 ```
 
+## Where the tracker is the only place a task lives
+
+```
+{one ticket in full — body, labels, assignees, parent, milestone, board fields — and its comments}
+{find a ticket that already carries a given link}
+{who is running this · a username to a display name}
+{what moved on a day: tickets one person acted on inside a date}
+```
+
+{How the day is bounded. Whether a last-updated filter counts automation as activity, and what
+a past day cannot recover.}
+
 ## Things that bite
 
 - {one line per thing, each because it happened}
