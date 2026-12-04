@@ -18,6 +18,8 @@ Read this file first, then the mode's file, and follow both. What the three mode
 /pm:task sync [mine]
 ```
 
+`<record>` is whatever holds the task: a record's url or path, or — where the tasks are kept in the tracker alone (*The tracker alone*, below) — the ticket's own url.
+
 Without a mode word, the request decides: a thread, page or conversation to turn into a task → `draft`; "file / publish / update the ticket" → `publish`; "reconcile / sync" → `sync`. Ask only when it is still unclear.
 
 - `--contract` writes only the contract's own sections, to the level `task.contract.level` names, instead of filing or updating the task's ticket — `publish.md`, *Inputs*
@@ -39,6 +41,8 @@ python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py --name pm-co
 > These tasks are kept as records only — nothing is set up to file them into. `task.mirror` is the setting that attaches a tracker; `/pm:setup` reads its schema and fills it in.
 
 `draft` carries on: a record needs no tracker.
+
+**The other way round is a way of working, not a gap.** Where `task.record.type` is `none` and `task.mirror.type` names a tracker, the tasks are kept in the tracker alone: the ticket is the task, and nothing is written anywhere else. Every mode then runs as *The tracker alone* below says, and makes that section's Stage 2 call instead of its own.
 
 **Stage 2 — the mode's own call.** `draft`:
 
@@ -71,6 +75,32 @@ A `null` named on stderr is a config gap, not a tracker problem — `/pm:setup` 
 
 **`--authored` is the other half, and `--need` cannot see what it sees.** A key no config of theirs mentions still resolves — to the bundled floor — so it reads as answered. `task.contract.level` is the one that decides which ticket carries the binding sections, and the floor says `task`: a team whose tracker reviews at the parent, running on a config that never named it, gets a contract filed onto the wrong ticket and no sign that anything was assumed. Where the stop fires, the message names the key and says where the copy came from — a config that has fallen behind a shared one is the usual cause, and the lines underneath say by how much. Do not interview for the value and do not proceed on the default: neither answers who chose it.
 
+## The tracker alone
+
+`task.record.type: none` beside a `task.mirror.type` that names a tracker. A team that plans where engineering tracks has no second list to keep, so nothing here creates, reads or writes a record, and the ticket's url is the only identity a task has. Everything written about the mirror — `filing.md`, the tracker's own rules, `task.mirror_extras` — applies as written; what changes is where each mode starts and what it leaves out.
+
+**Stage 2, every mode:**
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py --name pm-conventions.yaml \
+  --need task.mirror.ref --authored task.record.type,task.mirror.type,task.mirror.ref,task.contract.level
+```
+
+Under `publish --template`, and in `sync`, leave `task.contract.level` out of `--authored` — neither writes a contract here.
+
+| Mode | What it does here |
+|---|---|
+| `draft` | Sorts the source into the context rows, then files the ticket itself — `draft.md`, *The tracker alone* |
+| `publish` | Takes a ticket that already exists and updates it, writes the contract, or brings it back to the template — `publish.md`, *The tracker alone*. It files nothing new: that is `draft` |
+| `sync` | Reads the tracker and checks it against its own rules. There is no second side, so nothing is reconciled — `sync.md`, *The tracker alone* |
+
+**How the config reads.** Nothing is renamed; the keys that described a record either move onto the ticket or go quiet.
+
+- **A status is a board column.** `task.properties.status_initial` names the column a new ticket is seated in, and `task.required_fields` is keyed by column names. `task.status_map` is not read — there is no second vocabulary to map from
+- **A field is wherever the tracker keeps it.** `project` and `priority` are the labels `task.label_map` maps to, `group` is the part of the title `task.ticket.title` puts it in, `start` and `end` are the board's date fields, `version` is the milestone at the level `task.hierarchy.milestone_on` names, and `progress` is the ticked fraction of the contract checklist, counted on the spot. `task.properties.progress`, `.start`, `.end` and `.version` named properties on a record and are not read
+- **An assignee is a username in the tracker.** `task.properties.default_assignee` is one, or `null` — then the person running this, as the tracker's CLI reports them, is the recommendation the interview confirms. The right-hand side of `task.assignee_map` still says who the team is, for `task.record.scope: members`; its left-hand side is not read
+- **Not read at all:** `task.link_property`, `task.field_owner`, `task.record.ref`, `task.ticket.link_rows.record`, and anything under a record type's own key. A value left in any of them is ignored, never an error
+
 ## Adapters
 
 **The calls themselves live per tracker**, not in these files. Two copies of a command means one gets fixed.
@@ -85,12 +115,13 @@ python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/adapter.py --name pm-conventio
 | `draft` | The record's, for any `task.record.type` but `markdown` — a markdown record goes through `markdown-tracker.py` instead. A chat thread's source adapter as well (`draft.md`, step 1) | Before it looks for, creates or edits a record |
 | `publish` | Both | Before the record is first read — the parent search and the duplicate check call the mirror long before anything is attached |
 | `sync` | Both | Before scanning. They also carry what each tool cannot do, which is what the coverage line reports |
+| any, with the tracker alone | The mirror's only | Before anything else. `draft` files here, so it reads it too |
 
 `adapter.py` prints the file to read — the bundled one, or yours from `adapters.dirs` where you drafted one. **Exit 3 means no adapter exists for that type.** Stop and say so; `/pm:setup` drafts one from the tools connected on this machine. Do not improvise the calls. **Exit 4 means the adapter exists but answers for the other side** — a mirror-only file asked for the record, say. Stop the same way; `/pm:setup` 4c drafts the side that is missing. Say what it means in the person's words — "this tool isn't supported yet; `/pm:setup` can add it from what's connected here" — never the exit code or the file path.
 
 ## Rules every mode follows
 
-- **Matching runs on `task.link_property` alone** — the property on the record that holds the ticket's url, one to one. A back-link written in the ticket body is for a human to click, never for matching: it can point at a source that was already discarded, and that is exactly how past mis-matches, duplicates and resurrected tickets happened
+- **Matching runs on `task.link_property` alone** — the property on the record that holds the ticket's url, one to one. With the tracker alone there is no pair to match, and a task is its ticket's url. A back-link written in the ticket body is for a human to click, never for matching: it can point at a source that was already discarded, and that is exactly how past mis-matches, duplicates and resurrected tickets happened
 - **Never invent a mapping.** A project, priority or assignee with no entry in the config is never guessed at. `publish` stops the run with a message — a wrong label is harder to find later than a missing ticket; `sync` skips the row and reports it. In `sync`, **a user id found on another record is not a mapping** — copying it onto a second record because the tracker shows the same name is exactly the invention this rule forbids. An assignee reaches the record only through `task.assignee_map`
 - **Every external write is previewed, and waits for "go".** Creating a record and filling one, filing a ticket and editing one, the write-back into the record, and the `(unverified)` edits below alike. Each mode's file says what its preview holds. Read back afterwards to verify
 
@@ -121,7 +152,7 @@ These are the title rules. A task is read by whoever picks the work up, and by e
 
 ## The tracker's own rules — `publish` and `sync`
 
-`draft` never reads the mirror's adapter, so none of this applies to it.
+`draft` never reads the mirror's adapter, so none of this applies to it — except with the tracker alone, where `draft` files the ticket and all of it applies.
 
 - **Where `task.policy.doc` names a rule document, read it before the first write of the session.** It holds the tracker's own conventions — what may carry a version, who may close what, how a ticket with no parent is treated — and where it disagrees with a default in the config or in these files, **it wins**. Read it once and work from it for the rest of the session; read it again only where a write is refused, or where a ticket comes back changed by whatever enforces those rules. The mirror's adapter says how to fetch it. With the key null there is no such document and the config alone decides
 - **Where `task.template` names a ticket template, read it with the rule document, once per session, before a ticket's body is assembled or judged against it** — `template.task` for a task, `template.parent` for whatever `hierarchy.parent_kind` calls its level. It is the skeleton everyone filing by hand already gets, so it decides **which sections exist and in what order**; `task.ticket.sections` and `task.contract.sections` decide only which slot each of those headings is. Fetch it the way the mirror's adapter says. Where the template is a form rather than a document, its field labels are its headings, in the order the form declares them
@@ -135,7 +166,7 @@ These are the title rules. A task is read by whoever picks the work up, and by e
 
 | Mode | File | Job |
 |---|---|---|
-| `draft` | `draft.md` | Turn a request source into a task record's context table |
+| `draft` | `draft.md` | Turn a request source into a task record's context table — or, with the tracker alone, into a filed ticket |
 | `publish` | `publish.md` | File one task record as a ticket in the engineering tracker, or update the one already there |
-| `sync` | `sync.md` | Reconcile the planning-side task list against the tracker it mirrors |
+| `sync` | `sync.md` | Reconcile the planning-side task list against the tracker it mirrors — or, with the tracker alone, check the tracker against its own rules |
 | — | `filing.md` | The rules for putting a ticket in the tracker: parent, labels, create, milestone, board, link. `publish` and `sync` both read it where they create |

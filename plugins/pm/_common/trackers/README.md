@@ -3,7 +3,8 @@
 The skills here do not know any tracker. They know a **record** (where a task is planned) and
 a **mirror** (where engineering tracks it), and they read the calls for each from one file:
 `trackers/<type>.md`, where `<type>` is the word the config uses in `task.record.type` or
-`task.mirror.type`. Notion, GitHub and markdown ship. Anything else is a file somebody writes —
+`task.mirror.type`. A team with one tool for both keeps `task.record.type: none` and names the
+tool as the mirror; that file then answers a few more questions, listed below. Notion, GitHub and markdown ship. Anything else is a file somebody writes —
 and `/pm:setup` writes the first draft from the tools actually connected on the machine.
 
 ```bash
@@ -72,6 +73,17 @@ headings are yours; the questions are not. A question the tool cannot answer is 
 | **Seating on a board** — the project field, the status column, the dates | `/pm:task publish`, `/pm:task sync` | Which id each write takes; they are rarely the same id |
 | **Milestones** — list open ones, create one, set it on the parent | `/pm:task publish`, `/pm:task sync` | Only where `task.hierarchy.milestone_projects` names a project |
 | **Updating a ticket's body** | `/pm:task publish` | Read before overwrite. Keep the row that links back to the record |
+
+### As the mirror, where it is the only place a task lives — `task.record.type: none`
+
+A team that plans where engineering tracks keeps no record, and the mirror's file answers what the record's would have. The side is still `mirror` — `roles:` does not change — and a file that leaves these out says so, which is what a skill reports instead of improvising.
+
+| Question | Who asks | What the answer carries |
+|---|---|---|
+| **One ticket in full** — body, labels, assignees, parent, milestone, and its comments | `/pm:task draft`, `/pm:task publish` | The calls. Where a line appended by another tool lands when the body has no section for it |
+| **A ticket that already carries a link** | `/pm:task draft` | The call, and whether it is a search — an empty search is not evidence of absence |
+| **What moved on a day** — tickets a person acted on within a date, per assignee | `/pm:log` | How the day is bounded, what automation does to a last-updated filter, and what a past day cannot recover |
+| **Who is running this**, and a username to a display name | `/pm:task`, `/pm:log` | The calls, so an assignee is confirmed rather than assumed and a name is looked up rather than guessed |
 
 `/fig:handoff` writes its one line into a markdown record through `append-under`. Where `task_tracker` names Notion or GitHub it makes those calls itself, and does not read these files.
 

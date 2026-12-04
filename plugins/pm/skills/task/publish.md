@@ -8,6 +8,7 @@ Files a single task record as a ticket in the engineering tracker, or updates th
 - *Procedure* — 0 take the record · 1 read it and its materials · 2 draft the two binding sections · 3 interview, once · 4 resolve the parent · 5 assemble the body · 6 preview → "go" · 7 create · 8 attach · 9 write back · 10 report
 - *Bringing a ticket back to the template* — the `--template` pass
 - *The update path* — where the link property is already filled
+- *The tracker alone* — where the ticket is the record
 - *Constraints*
 
 **The ticket carries a summary and links, not a copy of the body.** Detail — the spec, the design, the description of what changed — stays in the record, and the ticket points at it. Two copies means one gets edited and they drift; there is also no reliable way to carry embedded images across, so a copied body arrives broken.
@@ -22,7 +23,7 @@ Config, the adapters, the rules every mode follows — matching, titles, mapping
 
 ## Inputs
 
-- `record` (required): the task record's url
+- `record` (required): the task record's url — with the tracker alone, the ticket's own url (*The tracker alone*)
 - `--contract` (optional): writes only the contract's own sections — the two binding ones, plus the requirements section where `contract.sections.requirements` is set and the open items section where `contract.sections.open` is — to whichever level `task.contract.level` names. Without it the run files or updates the task's ticket. Omitted with `level: parent`, a run that files a task says at the end whether its parent already has a contract, and offers to write it as a separate run
 - `--template` (optional): reads both adapters as *Adapters* in `SKILL.md` says, then runs *Bringing a ticket back to the template* below on the ticket the record links to, and nothing else. A record with no link yet has no ticket to bring back, and with `task.template` null there is no template to bring it to — either way, say so and stop
 
@@ -528,6 +529,29 @@ Taken when the link property was already filled.
 6. **Move the record and the board together, in the same "go".** An update that changes what is ticked has changed how far along the task is, and the two sides read that from different fields. Where `task.properties` names them, set the record's progress from the checklist as counted in this run, its start date where work has begun and the field is empty, and its end date where every condition is now ticked; seat the board column by `task.status_map` and set the board's own date fields to the same days. Put the line in the preview beside the body change rather than making it a second approval — **a separate gate is one that gets skipped**, and a ticket whose body moved while its board did not is precisely the drift `/pm:task sync` then has to go and find. Dates are the days things happened, not the day this ran
 7. **Where the body still does not match `task.template`, offer the template pass above** — its own preview, its own "go", after this edit has landed. Two changes, two approvals, and the second one starts from what the first actually wrote
 8. Write back into the record — the spec link only where newly given; the link property is already there; the version where it no longer matches the milestone the ticket sits under. Append the new change summary under the existing one
+
+---
+
+## The tracker alone
+
+Where `task.record.type` is `none` and a tracker is attached (`SKILL.md`, *The tracker alone*), the ticket is the record. Filing a new one is `/pm:task draft`'s job there, so this mode always starts from a ticket that exists: handed anything else — a thread, a document, a title — say so and name `/pm:task draft`. Read the mirror's adapter only.
+
+**What takes the record's place as the thing read in step 1:**
+
+| The procedure reads | Here it is |
+|---|---|
+| The record's properties | The ticket's title, labels, assignees, parent, milestone at the level `task.hierarchy.milestone_on` names, and its board fields |
+| The spec link | The spec row of the links section — the ticket's own (`ticket.link_rows.spec`), or its parent's (`contract.link_rows.spec`) where the task's row is `null` |
+| The design section and its handover lines | The section headed `task.design_heading` in the ticket body where the template has one; otherwise the ticket's comments, read oldest to newest for handover lines. The preview says which it read, and the last line is still the one the referenced-version row is built from, verbatim |
+| The change summary | Nothing. The ticket's own history is that record, and no row or section is written for it |
+
+**Which path runs:**
+
+- **No flag** → *The update path*, steps 1–5 and 7. In step 6 only the board moves — the column and the date fields; there is no record to move with it. Step 8 does not run
+- **`--contract`** → as written, to the level `task.contract.level` names
+- **`--template`** → as written, on this ticket
+
+The preview drops its two record blocks — *to be written back into the record* and *version on the record* — and the body carries no record link row. Everything else in this file — how the two binding sections are drafted, the forks, the constraints — holds unchanged.
 
 ---
 

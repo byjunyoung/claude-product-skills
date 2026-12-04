@@ -13,9 +13,9 @@ claude plugin install pm@byjunyoung
 |---|---|
 | `/pm:setup` | Lays out a local start — folders and your first settings file — and attaches a tracker when there is one |
 | `/pm:prd` | Writes a new requirements document, or extends one — in language its readers can act on |
-| `/pm:task` | Three modes. `draft` turns a request — a chat thread, a page, a conversation — into a task with its context table, a markdown file by default; `publish` files one task as a ticket wherever engineering tracks its work, once a tracker is attached; `sync` reconciles the planning list against that tracker |
+| `/pm:task` | Three modes. `draft` turns a request — a chat thread, a page, a conversation — into a task with its context table, a markdown file by default; `publish` files one task as a ticket wherever engineering tracks its work, once a tracker is attached; `sync` reconciles the planning list against that tracker. Where the tasks are kept in the tracker alone (`task.record.type: none`), `draft` files the ticket and `sync` checks the tracker against its own rules |
 | `/pm:release-notes` | Turns engineering's release notice into notes the people who run the product can act on — per feature, the change as a sentence, a recording of the real screen, who it reaches and what they have to do — and leaves a short reply on the notice as a draft |
-| `/pm:log` | Writes a day's work log as a file, from your task records, calendar and chat. Runs only when called by name |
+| `/pm:log` | Writes a day's work log as a file, from your task records — or the tracker, where the tasks are kept there alone — calendar and chat. Runs only when called by name |
 | `/pm:log-review` | Turns a period of those logs into accomplishment statements |
 
 ## Where it writes
@@ -62,6 +62,8 @@ It is the default. With no settings file at all, a task is a markdown file under
 
 A tracker attaches later as the mirror, on whichever machine can see it, with the task files untouched. Until one does, `/pm:task publish` and `/pm:task sync` say the tasks are kept as records only, and stop.
 
+**A team that plans in the tracker itself keeps no record at all.** Write `task.record.type: none` and name the tracker as the mirror: the ticket is the task. `/pm:task draft` sorts the request into the context rows and files the ticket, each row into a section the tracker's template already has; `/pm:task publish` takes a ticket that exists and updates it, writes its contract, or brings it back to the template; `/pm:task sync` reads one side and checks it against its own rules; `/pm:log` reads the day from what each person did on their tickets. A status is then a board column and an assignee a username, and the keys that named a record's properties are not read.
+
 ## Release notes
 
 `/pm:release-notes` starts from a link to engineering's release notice — or, where `release.channel` is set, from "the latest <product> release". It reads each feature's ticket, spec entry and design, records the real screen in Claude in Chrome with every write request blocked, and writes one entry per feature: the change as a sentence, where it is, what changes, who it reaches, and one of `release.actions`. The notes go to a markdown file under `release.notes.dir`, or to a row in the spec page's release-notes table where `release.notes.target` is `notion`. The reply on the notice is saved as a draft, never sent. Who gets tagged comes from `release.audience` and `release.cc`, the words the readers never see from `release.forbidden_terms`.
@@ -86,7 +88,7 @@ now and then    /pm:log-review   a period of those files → accomplishment stat
 <details>
 <summary><b>Running it on a schedule — the wrapper, and why launchd rather than cron</b></summary>
 
-`/pm:log` is built to run with nobody watching. A wrapper and a calendar entry is the whole setup. Open only the tools it needs — `--dangerously-skip-permissions` is the wrong instrument for something that reaches your documents and your workspace.
+`/pm:log` is built to run with nobody watching. A wrapper and a calendar entry is the whole setup. Where the day is read from a tracker through a command-line tool — GitHub's `gh`, with the tasks kept in the tracker alone — add that command to the allowed tools (`"Bash(gh:*)"`, `"Bash(python3:*)"`) and make sure the scheduler's `PATH` finds it; a call that is refused reads as a quiet day. Open only the tools it needs — `--dangerously-skip-permissions` is the wrong instrument for something that reaches your documents and your workspace.
 
 ```bash
 #!/bin/bash

@@ -108,6 +108,20 @@ check("record-only check comes before the mode's --need",
       first is not None and "--need" not in first and 0 <= msg_at < need_at,
       f"first call {first!r}; message at {msg_at}, first --need at {need_at}")
 
+# the tracker alone: one section in the router says how the config reads, each mode file has its
+# own, and the stop for a record with no mirror is still the first thing a run meets
+ALONE = "## The tracker alone"
+where = {p.name: bool(re.search(rf"^{re.escape(ALONE)}\s*$", p.read_text(encoding="utf-8"), re.M)) for p in MODE_FILES}
+alone_at = ROUTER.find("The other way round is a way of working")
+check("the tracker alone: router and every mode file carry the section",
+      all(where.get(n) for n in ("SKILL.md", "draft.md", "publish.md", "sync.md")) and not where.get("filing.md"), str(where))
+check("the tracker alone: named after the record-only stop, with its own --need",
+      0 <= msg_at < alone_at and "--need task.mirror.ref --authored task.record.type,task.mirror.type" in ROUTER,
+      f"stop at {msg_at}, tracker-alone at {alone_at}")
+check("the tracker alone: filing names the backlog milestone and the topic parent",
+      "task.hierarchy.backlog_milestone" in (TASK / "filing.md").read_text(encoding="utf-8")
+      and "named for the work" in (TASK / "filing.md").read_text(encoding="utf-8"))
+
 # unverified marks are cleared by a run in any mode — and setup and the trackers contract say the same
 paragraphs = re.split(r"\n\s*\n", ROUTER)
 described = any("(unverified)" in p and "remove" in p and "any `/pm:task` mode" in p for p in paragraphs)

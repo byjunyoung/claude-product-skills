@@ -4,6 +4,8 @@ Brings a planning-side task list and the engineering tracker that mirrors it bac
 
 Where `task.mirror.type` is `none` there is no second side and nothing to reconcile. *Config* in `SKILL.md` says so and stops before any of this runs — that is the correct answer for a single-tracker team, not an error.
 
+Where it is the record that is `none` and the tracker is attached, there is still no second side, but there is something to check: the tracker against its own rules. *The tracker alone*, at the end, says which parts of the cycle run.
+
 ## What "correct" means — every verdict rests on these
 
 On top of *Rules every mode follows* and *The tracker's own rules* in `SKILL.md` — matching on the link property alone above all:
@@ -114,6 +116,36 @@ reported only: required blank {n} · off template {n} · reads as internals {n} 
 ```
 
 The coverage line comes first on purpose. A count with no coverage reads as "everything is now consistent", which is the one claim this skill cannot make on a partial read.
+
+## The tracker alone
+
+Where `task.record.type` is `none` and a tracker is attached (`SKILL.md`, *The tracker alone*), this mode is a rule check. It reads one side, so there is no pair to match and nothing is copied anywhere; what it finds is a ticket that breaks a rule the config or the rule document states.
+
+**Scope.** `mine` is the tickets assigned to the person running this, as the tracker's CLI reports them. With no argument and `task.record.scope: members`, it is the tickets with at least one assignee on the right-hand side of `task.assignee_map`; with `all`, every ticket the read returns. Closed tickets are read too — a duplicate is usually found against one — but only open ones are judged.
+
+**Scan** the mirror as step 1 says, with the same care about truncation, and the same mandatory coverage line. The record side is not read.
+
+**Diagnose** with the rows of step 2 that need no second side:
+
+| Kind | Reads here as |
+|---|---|
+| Duplicate | As written |
+| Parent | As written. With `task.hierarchy.parent_required: true`, an open task with no parent is this drift: offer the parent it belongs under, by `filing.md` — and where none fits, say so and ask, rather than proposing a new parent for every orphan in one batch |
+| Policy | As written — a milestone on the wrong level, a required label missing. Also a parent with no milestone outside the backlog column, where its project is in `task.hierarchy.milestone_projects` |
+| Required field blank | `task.required_fields`, keyed by board column, read off the ticket as `SKILL.md` says each field is found. **Report, propose nothing**, except where *Schedule blank* fills it |
+| Schedule blank · Schedule past | As written, on the board's date fields |
+| Reads as internals · Off template · Held by the rules | As written |
+
+The rows that compare two sides do not run and are not counted: *Unfiled*, *Broken link*, *Resurrected*, *Ahead of the mirror*, *Record deleted*, *Ticket without record*, *Outside scope*, *Field mismatch*, *Progress stale*, *Version stale*.
+
+**Propose, approve, apply** as steps 3–5 say, in the same two tiers. Nothing here creates a ticket: with no record there is nothing unfiled, and a parent an orphan needs is created through `filing.md` with its own preview.
+
+```
+[checked]
+read      : {how} · coverage: {N tickets surfaced, exhaustive or not} · scope: {mine / members / all}
+duplicates merged {n} · parents attached {n} · policy fixed {n} · dates filled {n} · skipped {n} · errors {n}
+reported only: no parent {n} · required blank {n} · off template {n} · reads as internals {n} · held by the rules {n} · schedule slipped {n}
+```
 
 ## Constraints
 

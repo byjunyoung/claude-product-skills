@@ -1,6 +1,6 @@
 # draft — a request source into a task's context table
 
-Takes a **request source** — a chat thread, a document, a conversation someone relayed — and fills the context table of a task record. It sorts what was said into the rows your team uses, and keeps **fact, inference, and undecided** visibly apart. With no existing record it creates one; with one that exists it fills only what is empty. Filing the task in an engineering tracker is out of scope — that is `/pm:task publish`.
+Takes a **request source** — a chat thread, a document, a conversation someone relayed — and fills the context table of a task record. It sorts what was said into the rows your team uses, and keeps **fact, inference, and undecided** visibly apart. With no existing record it creates one; with one that exists it fills only what is empty. Filing the task in an engineering tracker is out of scope — that is `/pm:task publish`. The one exception is a team that keeps its tasks in the tracker alone: there the ticket is the record, and this mode files it — *The tracker alone*, at the end.
 
 ## Principles
 
@@ -130,6 +130,37 @@ On Notion, write the context table in tag form with widths — the row-name colu
 ## 5. Verify
 
 Read the record back — for a markdown record, `markdown-tracker.py list --dir {task.record.ref}` — and confirm the rows landed as intended and the table structure is intact. Report it in one line. In create mode, include the new record's URL.
+
+## The tracker alone
+
+Where `task.record.type` is `none` and a tracker is attached (`SKILL.md`, *The tracker alone*), there is no record to create, so the context rows become a ticket. Steps 1 and 2 run as written: the source is read and sorted into `task.context_rows`, fact, inference and undecided kept apart. The table is then the working material of this run, shown in the preview — it is not written anywhere as a table.
+
+**Before step 3, read what `publish` reads:** the mirror's adapter, the rule document and the ticket template (`SKILL.md`, *The tracker's own rules*), then `filing.md`.
+
+**Look for the ticket already there.** Where the source is a link, search the tracker for an open ticket that carries it, the way the adapter says. One that is open → offer to fill or revise that ticket instead. One that is closed → a new ticket that names it, never a reopened one (*Finished work stays finished*).
+
+**The rows go into the sections the ticket already has.** A ticket's shape is the template's, and no heading is written that the template does not have (`publish.md`, step 5). So each row lands in the slot `task.ticket.sections` gives it:
+
+| Row | Where it goes |
+|---|---|
+| Request source | A line in the links section (`sections.links`), the link as given |
+| Initial request · Background · Goal | The summary (`sections.summary`), in two or three sentences: what is asked and why |
+| Scope In · Scope Out | The same summary, as the boundary — what this ticket covers and where it stops |
+| Undecided | One line each among the done conditions (`sections.done`), led by `labels.tbd`, with the owner where there is one. An open decision is something this task has to close |
+
+A row that came out empty writes nothing. `labels.assumption` stays on any sentence that carries interpretation. The rest of the task's own done conditions are drafted as `publish.md` says under *A task's own done conditions are not the contract*.
+
+**Properties** are confirmed in one grouped `AskUserQuestion`, as in *Create* above, read the way `SKILL.md` says a tracker-alone config reads: project and priority are the options `task.label_map` maps, the assignee is a username, the status is the column in `task.properties.status_initial`. The version is not asked — it follows the parent.
+
+**The parent is resolved before the preview** — `filing.md`, *Resolve the parent*. Where one has to be created, that is its own preview → go, and it comes first.
+
+**The preview** is the ticket preview of `publish.md` step 6, cut to what applies — repo, parent, title, labels with their source, assignee, column, dates, template, the body in full — with the context table above it, so what was sorted and where it went can be read together. Assumptions, provisional scope and TBDs are named at the end. One `shall I proceed? (go / changes)`.
+
+**Apply** follows `filing.md`: *Labels*, *Create* with its duplicate check, *Milestone*, *Attach to the board*. Nothing is written back, because there is nowhere to write it. **Verify** by reading the ticket back — body, labels, parent, board fields — and report its url.
+
+**The contract is not written here.** With `task.contract.level: task`, say that the ticket still needs `/pm:task publish <ticket>` before work starts; with `parent`, say whether the parent already has a contract, and name `/pm:task publish <ticket> --contract` where it does not.
+
+**Fill and revise** take a ticket url as the existing record. Read its body, show a per-section before → after, and on "go" edit only the sections that change — reading before overwriting, as the adapter says. A ticked box is never unticked and a line somebody else wrote is never reworded for style.
 
 ## When NOT to invoke
 

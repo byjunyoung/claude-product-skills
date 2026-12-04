@@ -17,6 +17,7 @@ duplicate of one that already exists.
 
 - **One obvious match** → use it, and say which, so a wrong read is visible
 - **None** → ask: create one / name an existing one / leave it without one, where `task.hierarchy.parent_required` is `false` / stop. Creating one is its own preview → go
+  - **A parent created here is named for the work, never for the gap.** It covers one feature, scenario or topic — the one this task belongs to — and is titled the way that work would be named on its own. A parent whose title would fit any leftover task ("other work", "miscellaneous", a month) is the empty umbrella under another name: nothing under it shares a done condition, and it never closes. Where the task is the whole of its topic, the parent carries the same name as the task, and that is fine
 - **Several plausible** → let the user pick. Do not break the tie yourself
 
 **A task with no parent is a real answer where the config allows it.** A one-off fix, a chore, a ticket somebody's merge opened by itself — none of those has a feature to hang under, and inventing a parent for them is what produces the empty umbrella ticket everything unrelated then collects under. Say what it costs at the same time: with `milestone_on: parent` a task with no parent cannot carry a version, so it is invisible to anything reading the milestone. Where the work does belong to a feature, the parent is still the right answer. With `parent_required` `true` the option is not offered — the tracker requires one.
@@ -31,11 +32,13 @@ A newly created parent is titled by `task.hierarchy.parent_title`, is built on `
 
 **Before anything is created, look for the ticket already there.** List the mirror's newest issues and match the exact title about to be sent — the adapter says how. A match stops the run and offers to link that ticket instead; filing past it is how a run that died after the write, or a second run of the same task, makes a duplicate.
 
-Create it with the title `task.ticket.title` assembles, filled in from the record, and the body, labels and assignee. **Right after the create returns, write the link property into the record** — still inside the same "go", and before the ticket is attached to anything. Attaching is the part that can fail halfway, and a ticket that exists with no link in the record is one the next run cannot match and files again.
+Create it with the title `task.ticket.title` assembles, filled in from the record — with the tracker alone, from what `draft` settled — and the body, labels and assignee. **Right after the create returns, write the link property into the record** — still inside the same "go", and before the ticket is attached to anything. Attaching is the part that can fail halfway, and a ticket that exists with no link in the record is one the next run cannot match and files again.
 
 ## Milestone
 
 **A milestone is not set on the task** where `task.hierarchy.milestone_on` is `parent` — that level owns it.
+
+- **A parent created in this run starts in the backlog**, where `task.hierarchy.backlog_milestone` has an entry for its project. Which release a piece of work goes into is agreed by the people planning the release, not by whoever files the ticket, so a new parent takes the milestone that entry names — filled in for the current period where it is a pattern — and is seated in the backlog column. It is set only where that milestone already exists and is open; where it does not, say so and ask among the open ones rather than creating it. The preview names the milestone and says it is the backlog one. A person who says the release was already agreed names it instead, and that answer wins. With no entry for the project, or the key `null`, the milestone is asked as before
 
 - **Copy the version back to the record**, where `task.properties.version` is named — the milestone now in effect for this task, which under `milestone_on: parent` is the parent's, or `task.properties.version_unset` where there is none. Where this run set or moved a parent's milestone, every other record whose ticket sits under that parent now shows the old one: they are listed in the preview and move in the same "go". A version left behind on one sibling is the drift `/pm:task sync` would otherwise have to find
 
@@ -45,7 +48,8 @@ Create it with the title `task.ticket.title` assembles, filled in from the recor
 - Add it to the board named in `task.mirror_extras`, capturing the returned item id
 - Set the board's custom fields from `task.mirror_extras` — project field, dates
 - Dates go **on the task only**. A parent's schedule is managed separately and is never touched here
-- **Seat it in the right column.** Where `task.status_map` has an entry for the record's current
+- **Seat it in the right column.** With the tracker alone, that is the column
+  `task.properties.status_initial` names. Otherwise, where `task.status_map` has an entry for the record's current
   status, set the board's status field to it. Without an entry, leave the board's own default
   alone rather than guessing a column. **A placeholder ticket — one filed before its contract is complete; every ticket `sync` creates is one — overrides this and goes to the
   backlog**, whatever the record's status maps to — the seating is what stops it being picked up
@@ -58,6 +62,8 @@ lands in the backlog column otherwise, and the mirror's readers act on that.
 Anything under `task.mirror_extras` is read verbatim. This skill does not interpret it, which is what lets a tracker it has never seen still work.
 
 ## Write the link back
+
+With the tracker alone (`SKILL.md`) there is no record, and nothing in this section or in *Create* is written back. Otherwise:
 
 The link property is written the moment the ticket exists — *Create* above. After that the record takes only:
 
