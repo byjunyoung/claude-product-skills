@@ -99,6 +99,12 @@ test("with every cut excepted the screen has no [clip] finding and the result ca
   assert.strictEqual(out.pass, out.findings.length === 0);
 });
 
+test("an entry on the screen's id lets no cut through — only the cut layer's own does", async () => {
+  const out = await run([fab(), mapCard()], [{ tag: "[clip]", node: "id:Home-Default", reason: "whole screen" }]);
+  assert.deepStrictEqual(partIds(out), ["id:FAB", "id:Map"]);
+  assert.strictEqual(out.waived, undefined);
+});
+
 test("an exception matches its tag and node only", async () => {
   const out = await run([mapCard()], [
     { tag: "[bounds]", node: "id:Map", reason: "wrong tag" },
