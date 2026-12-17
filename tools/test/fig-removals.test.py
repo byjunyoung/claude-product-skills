@@ -289,6 +289,7 @@ FIG = "mcp__plugin_figma_figma__"
 want = {
     "tokens": ["Bash", "Read"], "read": [FIG + "use_figma"],
     "arrows": ["Skill"], "sync": ["Skill", "Edit"], "setup": ["Edit", "Skill"], "prep": ["Skill"],
+    "lint": ["Read", "Edit"],
 }
 gone = {
     "lint": ["mcp__claude_ai_Notion__notion-fetch"], "sync": ["mcp__claude_ai_Notion__notion-fetch"],

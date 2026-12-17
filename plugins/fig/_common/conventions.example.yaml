@@ -316,6 +316,15 @@ guide_source:
   type: none                                  # notion | file | url | none
   ref: null
 
+# --- Lint exceptions ------------------------------------------------------------
+# Findings a person looked at and recorded as drawn on purpose: a carousel slide parked past the
+# screen's edge, an image cropped by its card. /fig:lint writes them, behind a preview and a go, and
+# always under files.<fileKey> below — a node id like "12:34" means something in one file only, and
+# the same id in another file is some other layer. Left empty here; never fill it at this level.
+# A list is replaced whole by the layer above it, so a file's exceptions live in one layer only.
+lint:
+  exceptions: []
+
 # --- Per-file overrides --------------------------------------------------------
 # Everything above is the default; values written here under a fileKey override
 # it for that file only (deep merge). Put things that genuinely differ per file
@@ -328,3 +337,6 @@ files: {}
 #      canonical: { match: name,    pattern: '^\[UI\] ' }
 #      archive:   { match: name,    pattern: '^\[Update\] ' }
 #      queue:     { match: divider, pattern: 'shipped to dev' }
+#    lint:
+#      exceptions:                         # { tag, node, reason, date } — the tag and the cut layer's id lint reported; quote every value
+#        - { tag: "[clip]", node: "I120:88;4:12", reason: "map image cropped by its card", date: "2026-12-17" }
