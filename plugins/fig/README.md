@@ -89,7 +89,8 @@ Colours      a colour typed by hand where the design system has a token for it
 
 ```
 finding ─┬─ blocking ──▶  the section is held back from /fig:handoff
-         └─ warning  ──▶  it goes along, and the warning is shown with it
+         ├─ warning  ──▶  it goes along, and the warning is shown with it
+         └─ excepted ──▶  drawn on purpose, recorded once; it goes along with its reason
 ```
 
 <img src="../../.github/lint-catches.png" alt="A tidy-looking section with three numbered violations marked: an arrow crossing an unrelated screen, an arrowhead in empty space, and a screen on no flow" width="100%">

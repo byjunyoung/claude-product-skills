@@ -82,11 +82,12 @@ The gate reads **blocking only** (lint, "Severity"). A section is not held back 
 
 - A section with zero blocking is a candidate, warnings and all
 - **Warnings never remove a candidate.** They ride along to the step 4 preview and into the report, so the handover happens knowing what is still untidy
+- **A finding a recorded exception let through is not blocking.** Lint returns it under `waived` with the reason recorded for it (lint, "Exceptions"); it rides along like a warning — to the step 2 table, the step 4 preview and the report — so engineering hears it was drawn on purpose, and why
 - A section carrying any blocking is out, with those reasons beside its name. It is not offered, and if the person names it anyway, say why it cannot go and leave it out — "hand it over now and fix it later" is what the gate is meant to prevent
 
 ### 2. Choose
 
-Show the candidates as a table — name and warnings still open (`—` where none) — and ask which go: all, or some. One question. Sections held back by blocking appear below the table with those reasons, so the person sees why they are not offered.
+Show the candidates as a table — name, warnings still open and exceptions let through (`—` where none) — and ask which go: all, or some. One question. Sections held back by blocking appear below the table with those reasons, so the person sees why they are not offered.
 
 ### 3. Pin the version — preview → go → save → read back
 
@@ -100,7 +101,7 @@ Every section link from here on carries `&version-id={version id}`, and the date
 
 The second write has its own preview, so a version that went in is never followed by a doc line nobody has seen. One preview with everything this step will do:
 
-- the sections going over
+- the sections going over, and under each the exceptions lint let through in it, with their reasons
 - the section links: `https://figma.com/design/{fileKey}/?node-id={section id with : replaced by -}` — the same links `/fig:prep` hands over, because engineering opens sections, not frames
 - where a version was pinned: the label, its date, and the `&version-id=` every link now carries
 - where `action` is not `print`: the one line that goes into the task doc — the links, "handed over {date}, {n} sections", and the pinned version written as `handoff.version.ref` — under `{heading}`: after the last hand-over line already there, or, where there is none, directly after the heading and whatever block opens the section, so the lines read oldest to newest, the way markdown's `append-under` leaves them. For `write` the preview names the file and shows the line under the heading; for `notion` it names the page and the line or heading it goes after, and for `github` the issue and whether it is the body or a comment. **That line is what `/pm:task publish` reads to fill a ticket's referenced-version row**, so the label and the date go in as they came back from the file, not as they were typed
@@ -146,6 +147,9 @@ With the key `false`, skip this step. With it `true`, it runs last, after the li
 [handed over with warnings open]
 · 02. Account - Signup   warning — section number 02 disagrees with its place on canvas
 
+[handed over with exceptions]
+· 01. Account - Login    [clip] Slide 2 — carousel, second slide parked off screen
+
 [version]    {label} · {date} · version-id {id}   (or "not pinned — handoff.version is off")
 [task doc]   {the file or the page (with `note` after it where there is one), "printed — {note}", or "no tracker configured"}
 [dev status] {n} marked Ready for dev and read back · {m} already marked · {k} clicked, not read back — {why}   (or "off — handoff.ready_for_dev")
@@ -154,7 +158,7 @@ With the key `false`, skip this step. With it `true`, it runs last, after the li
 ## Constraints
 
 - The writes are the version entry (through the web app), the one doc line and — only where `handoff.ready_for_dev` — the sections' *Ready for dev* status (through the web app, last), in that order; the version has its own preview and go, and the line and the marks share one. Frames, sections, names and positions are never touched
-- A section carrying a lint **blocking** is never handed over, whoever asks. A warning alone never withholds one
+- A section carrying a lint **blocking** is never handed over, whoever asks. A warning alone never withholds one, and neither does a finding an exception let through. Recording an exception is lint's, behind its own go, for a finding drawn on purpose — never a way to get a section past this gate, so handoff never offers one
 - **Never hand over unpinned where `handoff.version.enabled`.** An unpinned handover reads as pinned to whoever gets it, and that is worse than stopping
 - Never save a version without the go, rename one, or write a date that is not the version's own
 - With `handoff.ready_for_dev` off, never offer *Ready for dev* and never list it as remaining work; never set *Completed* at all

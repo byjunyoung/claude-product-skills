@@ -18,6 +18,30 @@
  * ========================================================================== */
 
 const C = typeof CFG !== "undefined" ? CFG : {};
+
+// <waivers>
+// lint.exceptions — findings a person looked at and recorded as drawn on purpose: a carousel slide
+// parked past the screen's edge, a map image cropped by its card. Nothing on the node tells those from
+// an accident, so the check cannot; the person can, once, and the record keeps it. Each entry is
+// { tag, node, reason } and is kept per file (files.<fileKey>.lint.exceptions), because a node id only
+// means something inside one file. An entry matches a finding with the same tag and node id, nothing
+// wider: a clone has new ids and is judged afresh, and a new problem on the same screen still counts.
+// A matched finding leaves `findings` (so `pass` and every count ignore it) for `waived`, with its
+// reason, so the report and /fig:handoff can still say what was let through and why.
+const WAIVERS = ((typeof CFG !== "undefined" && CFG && CFG.lint) || {}).exceptions || [];
+const waivedFound = [];
+const waive = f => {
+  const w = f.node == null ? null : WAIVERS.find(e => e && e.tag === f.tag && String(e.node) === String(f.node));
+  if (w) waivedFound.push({ ...f, reason: w.reason == null ? "" : String(w.reason) });
+  return !!w;
+};
+const settle = o => {
+  const kept = o.findings.filter(f => !waive(f));
+  const out = { ...o, pass: kept.length === 0, findings: kept };
+  if (waivedFound.length) out.waived = waivedFound.slice();
+  return out;
+};
+// </waivers>
 const N = C.naming || {}, P = C.pages || {};
 const A = (C.arrows || {}).audit || {};
 
@@ -244,4 +268,4 @@ if (!isExemptPage)
     if (!f.excluded && f.scoped && !connected.has(f.name))
       add("[coverage]", "blocking", f.id, `orphan frame (absent from the flow): ${f.name} — ${f.sec}`);
 
-return { pass: issues.length === 0, findings: issues };
+return settle({ pass: issues.length === 0, findings: issues });
