@@ -836,7 +836,7 @@ plugins/
     README.md
     skills/
       setup  prd  task  release-notes  qa  각 SKILL.md, task에는 모드 파일과 등록 규칙도
-      log  log-review  review             draft.md  publish.md  sync.md  filing.md
+      log  log-review                     draft.md  publish.md  sync.md  filing.md
     _common/
       conventions.example.yaml           설정 스키마 + 내장 기본값
       trackers/                          트래커마다 한 파일 — notion, github, markdown. 계약과 템플릿
