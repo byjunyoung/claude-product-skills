@@ -812,10 +812,11 @@ plugins/
     skills/
       setup   read  prep   arrows  lint
       handoff sync  tokens draw    sketch
-      proto   code  qa     deck           각 SKILL.md (+ setup.md, pitfalls.md)
+      proto   code  design-qa  deck       각 SKILL.md (+ setup.md, pitfalls.md)
     _common/
       conventions.example.yaml           설정 스키마 + 내장 기본값
       version-pin.md                     이름 붙인 버전 저장 절차 하나, 핸드오프와 sync가 같이 읽음
+      verification.md                    돌아가는 빌드를 확인하는 규칙 — pm과 같은 사본
       scripts/
         audit-struct.js                  소속·경계·겹침·네이밍·순번
         audit-flow.js                    화살표 수치·진입방향·관통·라벨·커버리지
@@ -834,12 +835,14 @@ plugins/
     .claude-plugin/plugin.json
     README.md
     skills/
-      setup  prd  task  release-notes     각 SKILL.md, task에는 모드 파일과 등록 규칙도
+      setup  prd  task  release-notes  qa  각 SKILL.md, task에는 모드 파일과 등록 규칙도
       log  log-review  review             draft.md  publish.md  sync.md  filing.md
     _common/
       conventions.example.yaml           설정 스키마 + 내장 기본값
       trackers/                          트래커마다 한 파일 — notion, github, markdown. 계약과 템플릿
       sources/                           채팅·캘린더마다 한 파일 — slack, google-calendar. 계약과 템플릿
+      verification.md                    돌아가는 빌드를 확인하는 규칙 — fig 것과 같은 사본
+      scripts/qa-report.py               /pm:qa의 완료 보고서 — report.json에서 HTML 한 장
       scripts/lib/                       설정 해석·사전 점검 (fig 것의 사본, 동일하게 유지)·어댑터 찾기
 tools/
   verify.py                    정합성 검사 (저장소 도구, 설치본에는 안 실림)

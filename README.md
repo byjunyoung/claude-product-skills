@@ -817,10 +817,11 @@ plugins/
     skills/
       setup   read  prep   arrows  lint
       handoff sync  tokens draw    sketch
-      proto   code  qa     deck           one SKILL.md each (plus setup.md, pitfalls.md)
+      proto   code  design-qa  deck       one SKILL.md each (plus setup.md, pitfalls.md)
     _common/
       conventions.example.yaml           config schema + bundled defaults
       version-pin.md                     saving a named version, one procedure read by handoff and sync
+      verification.md                    how a running build is checked — shared with pm, held identical
       scripts/
         audit-struct.js                  membership, bounds, overlap, naming, ordering
         audit-flow.js                    arrow geometry, entry direction, pass-through, labels, coverage
@@ -839,12 +840,14 @@ plugins/
     .claude-plugin/plugin.json
     README.md
     skills/
-      setup  prd  task  release-notes     one SKILL.md each; task also holds
+      setup  prd  task  release-notes  qa  one SKILL.md each; task also holds
       log  log-review  review             draft.md  publish.md  sync.md  filing.md
     _common/
       conventions.example.yaml           config schema + bundled defaults
       trackers/                          one file per tracker — notion, github, markdown; the contract and a template
       sources/                           one file per chat or calendar — slack, google-calendar; contract and template
+      verification.md                    how a running build is checked — fig's copy, held identical
+      scripts/qa-report.py               /pm:qa's completion report, one HTML page from report.json
       scripts/lib/                       config resolution, preflight (copies of fig's, held identical), adapter lookup
 tools/
   verify.py                    consistency check (repo tool, not shipped)

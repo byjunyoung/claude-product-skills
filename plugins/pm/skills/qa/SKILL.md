@@ -135,7 +135,7 @@ Closing writes to the tracker and, on many teams, starts a bot that closes the t
 Then, in one preview, shown whole:
 
 - **Tick** the QA lines that passed, where `qa.close.tick` is true — through the adapter's *Updating an existing ticket*, reading the body fresh first and changing only the checkboxes of the lines that passed
-- **The signal** `qa.close.signal` names — a comment (through the adapter's *Leaving a comment*), a label or a board column, by its `kind`; a comment's text is its `value` with `{build}`, `{passed}`, `{lines}`, `{removed}` and `{report}` filled from the round. Null means no signal. An adapter with no *Leaving a comment* section cannot leave a comment — the preview says so instead of improvising the call
+- **The signal** `qa.close.signal` names — by its `kind` a comment or a label (through the adapter's *Leaving a comment or a label*) or a board column (its *Putting it on the board* status write); a comment's text is its `value` with `{build}`, `{passed}`, `{lines}`, `{removed}` and `{report}` filled from the round. Null means no signal. An adapter with no section for that kind cannot leave the signal — the preview says so instead of improvising the call
 - What this will set off, where the tracker's own rules say (`task.policy.doc`): a ticket that closes itself, a column that moves
 - What is **not** done: lines not ticked and why, done conditions left open
 

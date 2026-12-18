@@ -73,7 +73,7 @@ headings are yours; the questions are not. A question the tool cannot answer is 
 | **Seating on a board** — the project field, the status column, the dates | `/pm:task publish`, `/pm:task sync` | Which id each write takes; they are rarely the same id |
 | **Milestones** — list open ones, create one, set it on the parent | `/pm:task publish`, `/pm:task sync` | Only where `task.hierarchy.milestone_projects` names a project |
 | **Updating a ticket's body** | `/pm:task publish`, `/pm:qa` | Read before overwrite. Keep the row that links back to the record |
-| **Leaving a comment** | `/pm:qa`, where `qa.close.signal` is a comment | The call, how the text is passed so it arrives as written, and how it is read back |
+| **Leaving a comment or a label** on a ticket that exists | `/pm:qa`, where `qa.close.signal` is a comment or a label | The calls, how a comment's text is passed so it arrives as written, and how each is read back |
 
 ### As the mirror, where it is the only place a task lives — `task.record.type: none`
 
