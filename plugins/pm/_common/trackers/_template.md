@@ -56,6 +56,7 @@ applied in the query or after the fetch.}
 {create a ticket · create a parent · attach a child · set labels, assignee}
 {board: the project field, the status column, the dates — which id each takes}
 {milestones: list open, create, set on the parent}
+{leave a comment, add a label, on a ticket that exists — and how each is read back}
 {the id queries /pm:setup runs for task.mirror_extras}
 ```
 

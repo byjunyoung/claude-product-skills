@@ -1,6 +1,6 @@
 # Pinning a named version
 
-Used by `/fig:handoff` (Step 3) and `/fig:sync` (Step 6) to save a version, and by `/fig:qa` to
+Used by `/fig:handoff` (Step 3) and `/fig:sync` (Step 6) to save a version, and by `/fig:design-qa` to
 read a pinned one back as an image (*Reading a pinned version as an image*, below). Read the saving steps when
 `handoff.version.enabled` is set, or when `sync.named_version` is not `null`. With either off, no
 version is saved and those steps do not run.
@@ -77,7 +77,7 @@ Every section link handoff hands over carries the pin: `…/?node-id={id}&versio
 
 ## Reading a pinned version as an image
 
-Used by `/fig:qa`, so a build is judged against the design as it was handed over rather than as the
+Used by `/fig:design-qa`, so a build is judged against the design as it was handed over rather than as the
 file stands now. Read-only: nothing is saved or changed.
 
 1. Take the `version-id` from a pinned link (`…&version-id={id}`) and the ids of the frames to judge.

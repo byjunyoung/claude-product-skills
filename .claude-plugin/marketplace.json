@@ -11,7 +11,7 @@
     {
       "name": "fig",
       "source": "./plugins/fig",
-      "description": "Skills for a Figma file several people share: work out its conventions, stub the screens still missing, draw them inside those conventions, wire the flow arrows, audit a page before handoff, hand sections over pinned to a version, QA what shipped, and bring the canonical page current. Installed with pm, it reads pm's PRD and writes into its task files.",
+      "description": "Skills for a Figma file several people share: work out its conventions, stub the screens still missing, draw them inside those conventions, wire the flow arrows, audit a page before handoff, hand sections over pinned to a version, check that what shipped came out as designed, and bring the canonical page current. Installed with pm, it reads pm's PRD and writes into its task files.",
       "category": "design",
       "tags": [
         "figma",
@@ -24,7 +24,7 @@
     {
       "name": "pm",
       "source": "./plugins/pm",
-      "description": "Product specs, the tasks that come out of them, and a daily record of the work — on local markdown files, with nothing else connected. Write a spec against a format and verify it; turn a request into a task's context table; turn a release notice into notes for the people who run the product, with recordings of the screens that changed; keep a work log and turn a period of it into accomplishment statements. Notion or an issue tracker attaches through config when you want one.",
+      "description": "Product specs, the tasks that come out of them, and a daily record of the work — on local markdown files, with nothing else connected. Write a spec against a format and verify it; turn a request into a task's context table; check finished work on a running build against its ticket's QA lines and done conditions, and write the completion report; turn a release notice into notes for the people who run the product, with recordings of the screens that changed; keep a work log and turn a period of it into accomplishment statements. Notion or an issue tracker attaches through config when you want one.",
       "category": "productivity",
       "tags": [
         "prd",

@@ -262,6 +262,24 @@ gh issue edit {n} --repo {repo} --body "{new body}"
 Keep the row that links back to the record. It is what a person clicks to find the detail —
 it is never what matching reads.
 
+## Leaving a comment or a label
+
+```bash
+gh issue comment {n} --repo {repo} --body-file {file}       # the text written to a file first
+gh api repos/{repo}/issues/{n}/comments --jq '.[-1] | {url: .html_url, body}'   # read it back
+
+gh issue edit {n} --repo {repo} --add-label "{label}"      # a label on a ticket that exists
+gh issue view {n} --repo {repo} --json labels --jq '[.labels[].name]'          # read it back
+```
+
+A column is not set here: it is the status-column write under *Putting it on the board*, on the
+item id *One ticket in full* returns.
+
+A body passed inline loses its line breaks and anything the shell reads as an expansion, so it
+goes through a file. A comment can start the repository's automation — a workflow that closes the
+ticket or moves its column on a phrase — so the skill that writes one says in its preview what the
+comment sets off, where `task.policy.doc` says.
+
 ## Where the tracker is the only place a task lives
 
 For a config with `task.record.type: none` beside this mirror — the ticket is the task, and the

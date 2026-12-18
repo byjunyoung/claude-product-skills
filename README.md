@@ -136,7 +136,7 @@ The rest of this section has each step in full. From there, [**fig**](#fig--the-
 | **The Figma MCP plugin** (`plugin:figma`) | Every `fig` skill reads and writes Figma through it. Confirm it answers before going further |
 | **A Figma file** | `/fig:setup` infers conventions by measuring a file you already work in. An empty one, or a first one, takes the starter path instead — four rules proposed in plain words, then the first skeleton laid on a page |
 | **`python3` with PyYAML, and `node`** | Config resolution runs on the host. `node` is for `fig`'s audit scripts, which are syntax-checked with `node --check`, and on the `pm` side only for the importer that brings in an existing Notion log |
-| **A Figma personal access token** *(optional)* | A key you generate in Figma yourself (Settings → Security), which lets a skill ask Figma directly instead of going through the app. `/fig:handoff` and `/fig:sync` read a saved version back through the same API — handoff where `handoff.version` is on, sync where `sync.named_version` is set (scope `file_versions:read`) — and handoff reads each *Ready for dev* mark back where `handoff.ready_for_dev` is on (scope `file_content:read`). `/fig:qa` reads the design at the version a handover pinned through it (scope `file_content:read`), and without a token reads the live file and says so. With no token, `/fig:handoff` asks for the version's link to be pasted instead and never hands over unpinned; `/fig:sync`, which has no link to pin, reports that the version could not be confirmed |
+| **A Figma personal access token** *(optional)* | A key you generate in Figma yourself (Settings → Security), which lets a skill ask Figma directly instead of going through the app. `/fig:handoff` and `/fig:sync` read a saved version back through the same API — handoff where `handoff.version` is on, sync where `sync.named_version` is set (scope `file_versions:read`) — and handoff reads each *Ready for dev* mark back where `handoff.ready_for_dev` is on (scope `file_content:read`). `/fig:design-qa` reads the design at the version a handover pinned through it (scope `file_content:read`), and without a token reads the live file and says so. With no token, `/fig:handoff` asks for the version's link to be pasted instead and never hands over unpinned; `/fig:sync`, which has no link to pin, reports that the version could not be confirmed |
 | **The `gh` command** *(pm, where the tracker is GitHub)* | GitHub's own command-line tool, installed on your machine and logged in separately from Claude. The GitHub side runs on it, not on Claude's connection. Log in with the account that can see the tracker — a personal account looking at a company repository sees nothing — and give it board access once with `gh auth refresh -s read:project` |
 
 `pm` needs none of the Figma side. If you only write specs, install it alone.
@@ -150,20 +150,21 @@ Everything under `fig` runs on `plugin:figma`. These skills want something more.
 
 | Skill | Also needs |
 |---|---|
-| `/fig:proto` `/fig:code` `/fig:qa` | **Claude in Chrome** — they drive a real browser |
+| `/fig:proto` `/fig:code` `/fig:design-qa` | **Claude in Chrome** — they drive a real browser |
 | `/fig:handoff` `/fig:sync` | **Claude in Chrome** — optional, only to save a named version in Figma's web app, and for handoff to mark the sections Ready for dev where `handoff.ready_for_dev` is on (off by default); without it they hand the step back to you, with the name to use or the sections to mark |
-| `/fig:prep` `/fig:draw` `/fig:handoff` `/fig:qa` | **Notion** — only where a config key points at a Notion page |
+| `/fig:prep` `/fig:draw` `/fig:handoff` `/fig:design-qa` | **Notion** — only where a config key points at a Notion page |
 | `/fig:handoff` `/pm:setup` `/pm:task` | **GitHub** — only where `task_tracker.type` / `task.mirror.type` is `github`. Two logins are involved: Claude's connection, and the `gh` command the tracker is read through — `/pm:task` uses `gh` alone. The check covers both, and names the account `gh` is on |
 | `/fig:handoff` | **Notion search, or GitHub issue search** — read-only, and only where no task page is passed to the run: handoff looks in the tracker `task_tracker.ref` names for the task, and lists what it found and asks, when it finds none or several; it uses the Notion/GitHub connection above |
-| `/fig:qa` | **Write access to a folder** — only where `qa.report_dir` names one, to save the report there as a markdown file after your go. Left `null`, the report stays in the response and no report file is written |
-| `/fig:qa` `/pm:task draft` | **A chat tool** — only where the request source is a thread. For `pm`, `sources.chat_type` names it; `/fig:qa` takes the tool from the link. Slack ships |
+| `/fig:design-qa` | **Write access to a folder** — only where `qa.report_dir` names one, to save the report there as a markdown file after your go. Left `null`, the report stays in the response and no report file is written |
+| `/fig:design-qa` `/pm:task draft` | **A chat tool** — only where the request source is a thread. For `pm`, `sources.chat_type` names it; `/fig:design-qa` takes the tool from the link. Slack ships |
 | `/pm:log` | **The tracker**, where the tasks are kept there alone — for GitHub that is the `gh` command, which a scheduled run has to be allowed to call. **A calendar and a chat tool** — both optional, named by `sources.calendar_type` and `sources.chat_type`; Google Calendar and Slack ship. Named as `none` they are skipped and the log says so. A scheduler on your own machine, if you want it unattended |
 | `/pm:prd` | **Notion** — only where `prd.target` is `notion`. **Web search** — only where `prd.precedent.enabled` is true (the default), and only for a feature entry drafted for the first time. **A screen-reference connector** — optional, only for the services `prd.precedent.reference_sources` names. **Slack and Figma** — optional, only to read a thread or a design file among the material you hand it |
 | `/pm:release-notes` | **Claude in Chrome** — it records the real screen. **A chat tool** — named by `sources.chat_type`, to read the release notice and leave the reply as a draft; Slack ships. **The tracker** that `task.mirror.type` names — or `task.record.type`, where there is no mirror — to read the tickets. **Notion** — only where `release.notes.target` is `notion`. **Figma** — optional, for menu names and for a still where a screen cannot be run safely |
+| `/pm:qa` | **Claude in Chrome** — it checks each line on the running build, with every write the page would send blocked. **The tracker** that `task.mirror.type` names — or `task.record.type`, where there is no mirror — to read the ticket's QA lines, done conditions and comments, and, after you have reviewed the report and said go, to tick the lines that passed or leave the mark `qa.close` names. **Write access to a folder** — the report folder, `qa.report_dir` or one it asks for. **Notion** — only where the spec it reads is kept there |
 | `/fig:draw` | **A screen-reference connector** — optional, only for the services `references.sources` names, and only when a new pattern has to be defined |
-| `/fig:draw` `/fig:sketch` `/fig:qa` `/fig:handoff` | **pm** — optional. Installed alongside (0.38.0 or later), its PRD and its markdown task files are read and written. Without it, they still run, and say what they could not borrow |
+| `/fig:draw` `/fig:sketch` `/fig:design-qa` `/fig:handoff` | **pm** — optional. Installed alongside (0.38.0 or later), its PRD and its markdown task files are read and written. Without it, they still run, and say what they could not borrow |
 
-The connection rows are conditional: point the config at `none` or at markdown and the skill still runs, it just writes somewhere else. The Claude in Chrome rows for `/fig:proto`, `/fig:code`, `/fig:qa` and `/pm:release-notes` are not — those four open a browser.
+The connection rows are conditional: point the config at `none` or at markdown and the skill still runs, it just writes somewhere else. The Claude in Chrome rows for `/fig:proto`, `/fig:code`, `/fig:design-qa`, `/pm:release-notes` and `/pm:qa` are not — those open a browser.
 
 Notion, GitHub, markdown, Slack and Google Calendar come with support built in; the rows read the same for any other tool your settings name.
 
@@ -324,17 +325,17 @@ When the structure matches, it edits values rather than replacing the whole scre
 ### Two side branches
 
 ```
-/fig:proto    Before engineering starts, rebuild the design as a single HTML page that really accepts input and saves
-/fig:code     Apply the design to a frontend repo
-/fig:qa       Audit a shipped screen against the spec and report defects
-/fig:deck     Turn a document into a deck (measures the template on first use)
+/fig:proto      Before engineering starts, rebuild the design as a single HTML page that really accepts input and saves
+/fig:code       Apply the design to a frontend repo
+/fig:design-qa  Check a shipped screen came out as designed, and report each difference
+/fig:deck       Turn a document into a deck (measures the template on first use)
 ```
 
 `proto` isn't a click-through demo. Enter a value, save it, and it shows up in the list. Clicking through surfaces ordering problems that a static design hides.
 
 `deck` moves one source document into a presentation flow and builds a Figma Slides deck. It uses the team template's coordinates, colors and type as-is — when a content shape isn't in the catalog it never invents a layout, it fits the nearest archetype by trimming content or splitting the slide. `/fig:deck` measures those values into local assets on first use (a new mirror file in Figma, which it names at the end so you can delete it, and a go before each Figma write), and they stay out of the published plugin since template backgrounds carry company wordmarks.
 
-`qa` audits what actually shipped against the spec. `draw` and `sketch` take a document passed to the run; `qa` takes none and starts at `qa.baseline.prd`; left unset, that means `pm`'s PRD where `pm` is installed. The rule is that a finding reads "this breaks rule X in document Y", never "this looks off" — anything without a baseline is filed as needs-checking rather than a defect. It judges against the design at the version the last handover pinned, reading the last hand-over line from the record `qa.baseline.tasks` names or, left unset, from `pm`'s task file where `/fig:handoff` wrote it; where there is no pin, no hand-over line or no token, it reads the file as it stands now, and the report says which. Past decisions come from `qa.baseline.tasks` (a tracker as a type and a reference, `null` to skip). The report goes to the response, and also to a markdown file in `qa.report_dir` after a preview and a "go" — `null`, the default, writes no report file.
+`design-qa` checks that what shipped came out as designed — what sits where, the words, each state, each width — against the design and the spec's screen rules. Whether the work does what its ticket accepted it for is a different question, and `/pm:qa`'s. `draw` and `sketch` take a document passed to the run; `design-qa` takes none and starts at `qa.baseline.prd`; left unset, that means `pm`'s PRD where `pm` is installed. The rule is that a finding reads "this breaks rule X in document Y", never "this looks off" — anything without a baseline is filed as needs-checking rather than a defect. It judges against the design at the version the last handover pinned, reading the last hand-over line from the record `qa.baseline.tasks` names or, left unset, from `pm`'s task file where `/fig:handoff` wrote it; where there is no pin, no hand-over line or no token, it reads the file as it stands now, and the report says which. Past decisions come from `qa.baseline.tasks` (a tracker as a type and a reference, `null` to skip). The report goes to the response, and also to a markdown file in `qa.report_dir` after a preview and a "go" — `null`, the default, writes no report file.
 
 <img src=".github/qa-report.png" alt="Two findings side by side: a defect citing the spec row it breaks, and an observation with no baseline filed as a question" width="100%">
 
@@ -359,7 +360,7 @@ flowchart TD
     handoff["Handoff"]
     code["fig:code<br/>apply to frontend"]
     sync["fig:sync<br/>canonical page after release"]
-    qa["fig:qa<br/>audit what shipped"]
+    qa["fig:design-qa<br/>compare the build with the design"]
 
     setup --> prep --> sketch --> draw --> arrows --> lint
     lint -- violations --> prep
@@ -388,12 +389,14 @@ flowchart TD
 | `/fig:sync` | Full canonical-page audit → apply → archive |
 | `/fig:proto` | Working single-file HTML prototype |
 | `/fig:code` | Apply the design to a frontend repo |
-| `/fig:qa` | Audit a shipped screen against the PRD (a markdown file, a Notion page, or `pm`'s) and the design, and report defects, each with screenshots |
+| `/fig:design-qa` | Check a shipped screen against the design at the version the handover pinned and the PRD's screen rules (a markdown file, a Notion page, or `pm`'s) — layout, copy, states, widths — and report each difference with screenshots |
 | `/fig:deck` | Turn a source document into a Figma Slides deck |
 
 `/fig:diff` → (removed — Dev Mode's *Compare changes* shows what changed, on a Dev Mode seat and between a frame and its own version history rather than two separate frames; no written AS-IS/TO-BE record)
 
 `/fig:deck-setup` → `/fig:deck` (measuring the slide template is now its first step)
+
+`/fig:qa` → `/fig:design-qa` (it keeps the design half; checking the work against its ticket — QA lines, done conditions, the completion report — moved to `/pm:qa`)
 
 ### What `/fig:lint` looks at
 
@@ -436,6 +439,7 @@ A separate plugin covering the document and the work that comes out of it.
 | `/pm:setup` | Lay out a local start, then read a tracker's schema when one attaches, ids included |
 | `/pm:prd` | Write a requirements doc against a format, in language its readers can act on |
 | `/pm:task` | Three modes. `draft` turns a request thread into a task with its context table — a markdown file by default; `publish` files that task as a ticket in the engineering tracker, once one is attached; `sync` reconciles the planning list against that tracker. Where the tasks are kept in the tracker alone, `draft` files the ticket and `sync` checks the tracker against its own rules |
+| `/pm:qa` | Check finished work on a dev or staging server against its ticket's QA lines and done conditions, with evidence for every line; a completion report; the ticket ticked and signed off only after you review it |
 | `/pm:release-notes` | Turn engineering's release notice into notes the people who run the product can act on, with a recording of each changed screen |
 | `/pm:log` | Record a day's work as a file, from your task records — or from the tracker, where the tasks are kept there alone — run by name, by you or a scheduler |
 | `/pm:log-review` | Turn a period of those files into accomplishment statements |
@@ -495,6 +499,14 @@ Seven things it holds to.
 **It asks what engineering will ask, before the handover.** Engineering reads a spec once more from the system's side when it starts to build, and the questions that read raises — a value the screen shows that the system does not know, where a setting is kept, a category the system draws differently, an outside service or two actions at once — mostly have answers that change what a person sees. So they are asked of each new entry while it is still cheap to change, answered from the code where the material has it. An answer somebody would see goes into the entry in the reader's words; an unknown that decides whether the entry can be built becomes a one-line open item owned by engineering, which the ticket carries; an answer nobody sees stays out. It prepares engineering's review rather than replacing it.
 
 **It stops before writing.** Verification is read-only, publishing happens only after a preview and an explicit go, and even then in stages — skeleton, then user groups, then feature entries.
+
+### Before a release — checking the work is finished
+
+A ticket's QA lines and done conditions are the contract the work was accepted on, so they are what says it is finished — not its tasks being closed, and not somebody having had a look. `/pm:qa` reads them from the ticket `task.contract` names, along with its children and its comments, and ties each requirement to the tasks that built it and the lines that check it; whatever it cannot tie is reported as a gap rather than guessed. Before it clicks anything it sorts the lines — run now, needs a person, after a wait, round two, overtaken by a later decision — and shows you that plan.
+
+Each line is then checked on the server in a browser window you can watch, with every write the page would send blocked, and each gets its evidence whatever its verdict: a recording where something is done, a picture where something is only looked at, the measured value drawn onto the screen where something is measured. The completion report is one HTML page with the same sections every time — summary, what was checked and why, done conditions against results, scope, method, a table tracing each requirement to its line, result and evidence, defects, deviations and residual risk, sign-off. Only after you have read it does anything go back to the tracker: ticking the lines that passed, and the one mark your team uses to say QA is done, each where `qa.close` switches it on, in one preview and after a go.
+
+How a check is run, judged and evidenced is written once, in `_common/verification.md`, and `/fig:design-qa` follows the same file.
 
 ### After a release — telling the people who run it
 
@@ -573,13 +585,15 @@ Each works on its own. Installed together, `fig` reads the PRD where `pm` writes
 
 **Left unset, `fig` borrows — but only what `pm` keeps in local files.** The PRD is looked up in one order: a document you pass to the run, then `qa.baseline.prd`, then — with `pm` 0.38.0 or later installed — `pm`'s PRD folder (`prd.markdown.dir`, where `prd.target` is `markdown` or `git`), then none. `/fig:handoff` writes its one line into `pm`'s task file only where `pm` keeps its records as markdown, as its local start does. There the line goes under the heading `pm`'s `task.design_heading` names — "Design changes" unless you set it — because that is where `/pm:task publish` looks for it; `fig`'s own `task_tracker.ui_section_heading` is for a Notion page or a GitHub issue only. A `pm` that keeps either in Notion is not followed there: the PRD has to be named in `qa.baseline.prd`, and the handover line is printed, so `fig` never starts writing into pages nobody pointed it at. Without `pm` — not installed, switched off, or older than 0.38.0 — nothing is written through it: there is no PRD unless you name one, and the line is printed with a note saying why. Where `task_tracker` names Notion or GitHub, `/fig:handoff` writes into that page or issue itself and borrows nothing.
 
-Each of the two is shared for a reason. The spec is read twice, at both ends of the same feature: `/fig:draw` reads it while the screens are being drawn, so the words in the file are the words the document settled rather than plausible ones written to fill a label — and `/fig:qa` reads it afterwards, because a defect report is only worth handing over when it reads *this breaks rule X in document Y*. `/pm:prd` is what wrote document Y. `/fig:handoff` needs the task record because the line saying what was handed over belongs beside the request that caused it — and `/pm:task draft` is what opened that record.
+Each of the two is shared for a reason. The spec is read twice, at both ends of the same feature: `/fig:draw` reads it while the screens are being drawn, so the words in the file are the words the document settled rather than plausible ones written to fill a label — and `/fig:design-qa` reads it afterwards, because a defect report is only worth handing over when it reads *this breaks rule X in document Y*. `/pm:prd` is what wrote document Y. `/fig:handoff` needs the task record because the line saying what was handed over belongs beside the request that caused it — and `/pm:task draft` is what opened that record.
 
 That first read matters more than it sounds. A ticket's acceptance conditions are written from the design's own structure and copy, so a label somebody invented while drawing becomes a line engineering builds against and ticks off. Reading the spec while drawing is what stops a guess from hardening into a requirement.
 
-Neither link is required. Write `qa.baseline.prd` **empty** — as `null`, which is how these settings say *deliberately left empty*, and the check that needs it is skipped rather than failed — and `pm`'s PRD is not consulted either: `/fig:qa` then files everything as needs-checking rather than as a defect, and `/fig:draw` asks you for a source instead of assuming one. Set `task_tracker.type` to `none` and `/fig:handoff` prints its line instead. You lose the linkage, not the skill.
+Neither link is required. Write `qa.baseline.prd` **empty** — as `null`, which is how these settings say *deliberately left empty*, and the check that needs it is skipped rather than failed — and `pm`'s PRD is not consulted either: `/fig:design-qa` then files everything as needs-checking rather than as a defect, and `/fig:draw` asks you for a source instead of assuming one. Set `task_tracker.type` to `none` and `/fig:handoff` prints its line instead. You lose the linkage, not the skill.
 
-**One more thing crosses, and it travels as data rather than as config.** Where `handoff.version` is on, `/fig:handoff` pins the moment it hands over — a Figma named version — and writes its label and date into the task doc. `/pm:task publish` reads the last of the handover lines under `task.design_heading` (each handoff adds one, oldest to newest; with more than one, its preview says "from the last of N handover lines") to fill the ticket's referenced-version row — in a record without that heading, from the section that plays its role, saying which heading it read; and where the tasks are kept in the tracker alone and the ticket's template has no such section, from the ticket's comments, which is where `/fig:handoff` puts its line on an issue with no section for it — and where `contract.design_match_line` is set, the done condition reads *the build matches the {version} design*. Without the pin that condition points at a target that moves the next time somebody opens the file. `/fig:qa` reads the same last line back, from `pm`'s task file where `qa.baseline.tasks` is unset, and judges the build against the version it pins.
+**One more thing crosses, and it travels as data rather than as config.** Where `handoff.version` is on, `/fig:handoff` pins the moment it hands over — a Figma named version — and writes its label and date into the task doc. `/pm:task publish` reads the last of the handover lines under `task.design_heading` (each handoff adds one, oldest to newest; with more than one, its preview says "from the last of N handover lines") to fill the ticket's referenced-version row — in a record without that heading, from the section that plays its role, saying which heading it read; and where the tasks are kept in the tracker alone and the ticket's template has no such section, from the ticket's comments, which is where `/fig:handoff` puts its line on an issue with no section for it — and where `contract.design_match_line` is set, the done condition reads *the build matches the {version} design*. Without the pin that condition points at a target that moves the next time somebody opens the file. `/fig:design-qa` reads the same last line back, from `pm`'s task file where `qa.baseline.tasks` is unset, and judges the build against the version it pins.
+
+**And one set of rules for checking a running build.** `/fig:design-qa` and `/pm:qa` both click through a build, and they split the question: one asks whether the screen came out as designed, the other whether the work meets what its ticket accepted it for. How either one runs a check — the window you can watch, writes blocked and counted, the verdicts, evidence for every line, the defect form — is one document, `_common/verification.md`, shipped in each plugin byte for byte, so the two never disagree about what *verified* means.
 
 Drawn out, one feature goes round like this.
 
@@ -664,7 +678,7 @@ The file arrived without permission to run on its own. Call it as `bash <path>` 
 <details>
 <summary><b>A Figma token request comes back 401 or 403.</b></summary>
 
-Figma rejected the token — it exists, but it is expired or wrong, or it lacks the scope the call needs (403): `file_versions:read` for a saved version read back, `file_content:read` for `/fig:handoff`'s *Ready for dev* read-back and `/fig:qa`'s read of a pinned version. A token minted before 3.32.0 for the version read-back alone needs the second scope added. `/fig:handoff`, `/fig:sync` and `/fig:qa` check that the token is set before calling, so neither code is ever "no token", and each run shows the status and Figma's message as they came back. Issue a new one in Figma's Security tab with the scopes your skills use.
+Figma rejected the token — it exists, but it is expired or wrong, or it lacks the scope the call needs (403): `file_versions:read` for a saved version read back, `file_content:read` for `/fig:handoff`'s *Ready for dev* read-back and `/fig:design-qa`'s read of a pinned version. A token minted before 3.32.0 for the version read-back alone needs the second scope added. `/fig:handoff`, `/fig:sync` and `/fig:design-qa` check that the token is set before calling, so neither code is ever "no token", and each run shows the status and Figma's message as they came back. Issue a new one in Figma's Security tab with the scopes your skills use.
 
 </details>
 
@@ -803,10 +817,11 @@ plugins/
     skills/
       setup   read  prep   arrows  lint
       handoff sync  tokens draw    sketch
-      proto   code  qa     deck           one SKILL.md each (plus setup.md, pitfalls.md)
+      proto   code  design-qa  deck       one SKILL.md each (plus setup.md, pitfalls.md)
     _common/
       conventions.example.yaml           config schema + bundled defaults
       version-pin.md                     saving a named version, one procedure read by handoff and sync
+      verification.md                    how a running build is checked — shared with pm, held identical
       scripts/
         audit-struct.js                  membership, bounds, overlap, naming, ordering
         audit-flow.js                    arrow geometry, entry direction, pass-through, labels, coverage
@@ -825,12 +840,14 @@ plugins/
     .claude-plugin/plugin.json
     README.md
     skills/
-      setup  prd  task  release-notes     one SKILL.md each; task also holds
+      setup  prd  task  release-notes  qa  one SKILL.md each; task also holds
       log  log-review  review             draft.md  publish.md  sync.md  filing.md
     _common/
       conventions.example.yaml           config schema + bundled defaults
       trackers/                          one file per tracker — notion, github, markdown; the contract and a template
       sources/                           one file per chat or calendar — slack, google-calendar; contract and template
+      verification.md                    how a running build is checked — fig's copy, held identical
+      scripts/qa-report.py               /pm:qa's completion report, one HTML page from report.json
       scripts/lib/                       config resolution, preflight (copies of fig's, held identical), adapter lookup
 tools/
   verify.py                    consistency check (repo tool, not shipped)

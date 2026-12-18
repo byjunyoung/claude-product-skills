@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""Build a QA completion report (one HTML page) from a round's report.json.
+
+    python3 qa-report.py report.json report.html
+
+The page reads its evidence from the paths given in the JSON, relative to the HTML file, so keep
+the evidence folder beside it. Every section is always written, in the same order; an empty list
+is written as "none" rather than left out, because a reader cannot tell a missing section from a
+section with nothing in it.
+
+report.json — every field this script reads. Strings are shown as written; nothing is translated.
+Inside any string, [text](https://…) becomes a link — for a ticket or a comment named mid-sentence.
+
+{
+  "labels": {...},                 # optional: overrides for any heading or word below (see LABELS)
+  "title": "…",                    # what was verified, in the team's words
+  "kicker": "…",                   # the line above the title — release or milestone, "QA completion report"
+  "ticket": {"id": "#123", "url": "…"},
+  "meta": ["dev-server", "build abc123", "2026-01-31", "run by …", "reviewed by …"],
+  "verdict": {"value": "pass" | "conditional" | "fail", "text": "the recommendation, one sentence"},
+  "summary": {
+    "cards": [{"value": "16", "label": "QA lines", "tone": "pass" | "fail" | ""}],
+    "points": ["three to five sentences"]
+  },
+  "context": {
+    "scenario": "the user scenario, as the ticket has it",
+    "background": "one or two sentences: why this work exists",
+    "requirements": [{"id": "R1", "title": "…", "url": "…", "change": "…",
+                      "tasks": [{"id": "#45", "url": "…"}], "lines": [1, 2]}],
+    "note": "optional — e.g. a requirement no line checks"
+  },
+  "done_note": "optional — one line above the table, e.g. where the conditions are written",
+  "done": [{"text": "…", "ticket": {"id": "#45", "url": "…"} | null,
+            "status": "met" | "not met" | "after release" | "out of scope", "note": "…"}],
+  "scope": {"checked": ["…"], "not_checked": ["… — why"], "removed": ["… — the decision"]},
+  "method": [["label", "text"]],   # server and build, account, browser and widths, write blocking, verdict rule, evidence rule
+  "lines": [{"n": 1, "group": "…", "expected": "the line as written", "actual": "what was seen",
+             "verdict": "pass" | "defect" | "intermittent" | "needs confirmation" | "not verified" | "conditional",
+             "requirement": "R1", "tasks": [{"id": "#45", "url": "…"}],
+             "evidence": ["evidence/1-1-what.png"]}],
+  "defects": [{"id": "D1", "summary": "…", "status": "open" | "withdrawn" | "fixed",
+               "severity": "…", "frequency": "…", "steps": ["…"], "expected": "…", "actual": "…",
+               "evidence": ["…"], "history": "…"}],
+  "deviations": ["…"],
+  "risks": [{"risk": "…", "impact": "…", "owner": "…"}],
+  "history": [["when", "what"]],
+  "history_note": "optional"
+}
+"""
+import html
+import json
+import re
+import sys
+import urllib.parse
+from pathlib import Path
+
+MDLINK = re.compile(r'\[([^\]]+)\]\((https?://[^)\s"]+)\)')
+LABELS = {
+    "s1": "Summary", "s2": "What was checked, and why", "s3": "Done conditions against results",
+    "s4": "Scope", "s5": "Environment and method", "s6": "Traceability — requirement → line → result → evidence",
+    "s7": "Defects and items needing confirmation", "s8": "Deviations from plan, and residual risk",
+    "s9": "Sign-off and history", "sa": "Appendix — evidence, in line order",
+    "scenario": "User scenario", "req_id": "ID", "req": "Requirement", "change": "What changes",
+    "tasks": "Tasks", "lines": "QA lines", "none": "none",
+    "cond": "Done condition", "status": "Status", "grounds": "Grounds",
+    "checked": "Checked", "not_checked": "Not checked, and why", "removed": "Lines removed",
+    "expected": "Expected (the line as written)", "actual": "Actual", "verdict": "Verdict",
+    "trace": "Requirement · task", "evidence": "Evidence",
+    "trace_note": "Expected is the QA line as written on the ticket; actual is what the screen showed. Select a picture to enlarge it.",
+    "defect": "Defect", "summary": "Summary", "history": "History", "no_defects": "No open defects.",
+    "severity": "Severity", "frequency": "Frequency", "steps": "Reproduce",
+    "deviations": "Deviations from plan", "risks": "Residual risk", "risk": "Risk", "impact": "Impact", "owner": "Handed to",
+    "pass": "pass", "conditional": "pass with conditions", "fail": "fail",
+}
+TONE = {"pass": "pass", "met": "pass", "fixed": "pass",
+        "defect": "fail", "fail": "fail", "not met": "fail", "open": "fail",
+        "conditional": "later", "after release": "later", "intermittent": "later", "needs confirmation": "later",
+        "withdrawn": "muted", "not verified": "muted", "out of scope": "muted"}
+
+
+def main(src: str, dst: str) -> None:
+    d = json.loads(Path(src).read_text())
+    L = {**LABELS, **d.get("labels", {})}
+    A = lambda t: html.escape(str(t), quote=True)
+
+    def E(t):
+        return MDLINK.sub(lambda m: f'<a href="{m.group(2)}" target="_blank">{m.group(1)}</a>', html.escape(str(t), quote=False))
+
+    def link(x):
+        if not x:
+            return ""
+        return f'<a href="{A(x["url"])}" target="_blank">{E(x["id"])}</a>' if x.get("url") else E(x["id"])
+
+    def badge(v):
+        return f'<span class="b {TONE.get(v, "muted")}">{E(L.get(v, v))}</span>'
+
+    def img(p, cls="thumb"):
+        u = A(urllib.parse.quote(p))
+        return f'<img class="{cls}" src="{u}" data-full="{u}" alt="{A(p)}" title="{A(p)}" loading="lazy">'
+
+    def ul(items):
+        return '<ul class="tight">' + "".join(f"<li>{E(i)}</li>" for i in items) + "</ul>" if items else f'<p class="note">{E(L["none"])}</p>'
+
+    def table(head, rows):
+        return ("<table><thead><tr>" + "".join(f"<th>{E(h)}</th>" for h in head) + "</tr></thead><tbody>"
+                + "".join(rows) + "</tbody></table>") if rows else f'<p class="note">{E(L["none"])}</p>'
+
+    def sec(k, n, body):
+        return f'<section id="s{k}"><h2><i>{n}</i>{E(L["s" + str(k)])}</h2>{body}</section>'
+
+    v = d["verdict"]
+    S = [f'''<header><div class="kicker">{E(d.get("kicker", ""))}</div><h1>{E(d["title"])}</h1>
+<div class="meta"><span>{link(d.get("ticket"))}</span>{"".join(f"<span>{E(m)}</span>" for m in d.get("meta", []))}</div>
+<div class="verdict {TONE.get(v["value"], "muted")}">{E(L["verdict"])} <b>{E(L.get(v["value"], v["value"]))}</b> — {E(v["text"])}</div></header>''']
+
+    sm = d["summary"]
+    cards = "".join(f'<div class="card {A(c.get("tone", ""))}"><b>{E(c["value"])}</b><span>{E(c["label"])}</span></div>' for c in sm["cards"])
+    S.append(sec(1, 1, f'<div class="cards" style="grid-template-columns:repeat({max(len(sm["cards"]), 1)},1fr)">{cards}</div>{ul(sm["points"])}'))
+
+    c = d["context"]
+    rows = []
+    for r in c.get("requirements", []):
+        ln = ", ".join(str(x) for x in r.get("lines", [])) or f'<span class="warn">{E(L["none"])}</span>'
+        title = f'<a href="{A(r["url"])}" target="_blank">{E(r["title"])}</a>' if r.get("url") else E(r["title"])
+        rows.append(f'<tr><td>{E(r["id"])}</td><td>{title}</td><td>{E(r.get("change", ""))}</td>'
+                    f'<td>{" · ".join(link(t) for t in r.get("tasks", [])) or E(L["none"])}</td><td>{ln}</td></tr>')
+    body = (f'<p class="lead"><span class="lbl">{E(L["scenario"])}</span> {E(c.get("scenario", ""))}</p>'
+            + (f'<p>{E(c["background"])}</p>' if c.get("background") else "")
+            + table([L["req_id"], L["req"], L["change"], L["tasks"], L["lines"]], rows)
+            + (f'<p class="note">{E(c["note"])}</p>' if c.get("note") else ""))
+    S.append(sec(2, 2, body))
+
+    rows = [f'<tr><td>{(link(x["ticket"]) + " ") if x.get("ticket") else ""}{E(x["text"])}</td><td>{badge(x["status"])}</td><td>{E(x.get("note", ""))}</td></tr>'
+            for x in d.get("done", [])]
+    S.append(sec(3, 3, (f'<p>{E(d["done_note"])}</p>' if d.get("done_note") else "") + table([L["cond"], L["status"], L["grounds"]], rows)))
+
+    sc = d.get("scope", {})
+    S.append(sec(4, 4, '<div class="cols">' + "".join(
+        f'<div><h3>{E(L[k])}</h3>{ul(sc.get(k, []))}</div>' for k in ("checked", "not_checked", "removed")) + "</div>"))
+
+    S.append(sec(5, 5, '<table class="kv"><tbody>' + "".join(
+        f"<tr><th>{E(k)}</th><td>{E(t)}</td></tr>" for k, t in d.get("method", [])) + "</tbody></table>"))
+
+    rows = []
+    for x in d["lines"]:
+        th = "".join(img(p) for p in x.get("evidence", [])) or f'<span class="warn">{E(L["none"])}</span>'
+        rows.append(f'<tr id="q{x["n"]}"><td class="n">{x["n"]}</td><td><div class="grp">{E(x.get("group", ""))}</div>{E(x["expected"])}</td>'
+                    f'<td>{E(x.get("actual", ""))}</td><td>{badge(x["verdict"])}</td>'
+                    f'<td class="tr">{E(x.get("requirement", ""))}<br>{" · ".join(link(t) for t in x.get("tasks", []))}</td><td class="ev">{th}</td></tr>')
+    S.append(sec(6, 6, f'<p class="note">{E(L["trace_note"])}</p><table class="trace"><thead><tr><th>#</th><th>{E(L["expected"])}</th>'
+                       f'<th>{E(L["actual"])}</th><th>{E(L["verdict"])}</th><th>{E(L["trace"])}</th><th>{E(L["evidence"])}</th></tr></thead><tbody>{"".join(rows)}</tbody></table>'))
+
+    df = d.get("defects", [])
+    blocks = []
+    for x in df:
+        det = "".join(f"<tr><th>{E(L[k])}</th><td>{E(x[k])}</td></tr>" for k in ("severity", "frequency", "expected", "actual") if x.get(k))
+        if x.get("steps"):
+            det += f'<tr><th>{E(L["steps"])}</th><td><ol>{"".join(f"<li>{E(s)}</li>" for s in x["steps"])}</ol></td></tr>'
+        if x.get("history"):
+            det += f'<tr><th>{E(L["history"])}</th><td>{E(x["history"])}</td></tr>'
+        ev = "".join(img(p) for p in x.get("evidence", []))
+        blocks.append(f'<div class="defect"><h3>{E(x["id"])} · {E(x["summary"])} {badge(x["status"])}</h3><table class="kv"><tbody>{det}</tbody></table>{ev}</div>')
+    open_n = sum(1 for x in df if x.get("status") == "open")
+    S.append(sec(7, 7, ("" if open_n else f'<p>{E(L["no_defects"])}</p>') + "".join(blocks)))
+
+    rows = [f'<tr><td>{E(r["risk"])}</td><td>{E(r.get("impact", ""))}</td><td>{E(r.get("owner", ""))}</td></tr>' for r in d.get("risks", [])]
+    S.append(sec(8, 8, f'<div class="cols2"><div><h3>{E(L["deviations"])}</h3>{ul(d.get("deviations", []))}</div>'
+                       f'<div><h3>{E(L["risks"])}</h3>{table([L["risk"], L["impact"], L["owner"]], rows)}</div></div>'))
+
+    S.append(sec(9, 9, '<table class="kv"><tbody>' + "".join(f"<tr><th>{E(w)}</th><td>{E(t)}</td></tr>" for w, t in d.get("history", []))
+                       + "</tbody></table>" + (f'<p class="note">{E(d["history_note"])}</p>' if d.get("history_note") else "")))
+
+    gal = "".join(f'<figure>{img(p, "full")}<figcaption><a href="#q{x["n"]}">{x["n"]}</a> · {E(Path(p).name)}</figcaption></figure>'
+                  for x in d["lines"] for p in x.get("evidence", []))
+    S.append(sec("a", "A", f'<div class="gallery">{gal}</div>' if gal else f'<p class="note">{E(L["none"])}</p>'))
+
+    nav = "".join(f'<a href="#s{k}">{n} {E(L["s" + str(k)].split(" —")[0])}</a>' for k, n in
+                  [(1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, 6), (7, 7), (8, 8), (9, 9), ("a", "A")])
+    title = html.escape(f'{d["title"]} — {d.get("kicker", "")}'.strip(" —"), quote=False)
+    base = Path(dst).resolve().parent
+    for x in d["lines"]:
+        if not x.get("evidence"):
+            print(f"warning: line {x['n']} has no evidence", file=sys.stderr)
+        for p in x.get("evidence", []):
+            if not (base / p).exists():
+                print(f"warning: line {x['n']}: {p} not found beside {dst}", file=sys.stderr)
+    Path(dst).write_text(f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>{title}</title><style>{CSS}</style></head>'
+                         f'<body><nav>{nav}</nav><main>{"".join(S)}</main><div id="lb"><img alt=""><div></div></div><script>{JS}</script></body></html>')
+
+
+CSS = '''
+:root{--ink:#1d1d1f;--sub:#6e6e73;--line:#e3e3e8;--pass:#1a7f37;--passbg:#e8f5ec;--fail:#c62828;--failbg:#fdecea;--later:#9a6700;--laterbg:#fff4d6}
+*{box-sizing:border-box}body{margin:0;font:14px/1.65 -apple-system,"Apple SD Gothic Neo","Segoe UI",sans-serif;color:var(--ink);background:#f5f5f7}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:8px 32px;display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+nav a{color:var(--sub);text-decoration:none}nav a:hover{color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:24px 32px 80px}
+header,section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 32px;margin-bottom:20px}
+.kicker{color:var(--sub);font-size:13px}h1{margin:4px 0 10px;font-size:28px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--sub);font-size:13px}
+.verdict{margin-top:16px;padding:12px 16px;border-radius:8px;font-size:15px}
+.verdict.pass{background:var(--passbg);color:var(--pass)}.verdict.fail{background:var(--failbg);color:var(--fail)}.verdict.later{background:var(--laterbg);color:var(--later)}
+h2{margin:0 0 14px;font-size:19px;display:flex;align-items:center;gap:10px}h2 i{font-style:normal;background:var(--ink);color:#fff;border-radius:6px;font-size:12px;padding:2px 8px}
+h3{font-size:14px;margin:0 0 6px}.lead{font-size:15px}.lbl{color:var(--sub);font-size:13px;margin-right:6px}.note{color:var(--sub);font-size:13px}.warn{color:var(--later);font-weight:600}
+.cards{display:grid;gap:10px;margin-bottom:14px}.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card b{display:block;font-size:24px}.card span{color:var(--sub);font-size:12px}.card.pass b{color:var(--pass)}.card.fail b{color:var(--fail)}
+.tight{margin:0;padding-left:18px}.tight li{margin:3px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}.cols2{display:grid;grid-template-columns:1fr 1.4fr;gap:24px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+thead th{background:#fafafa;color:var(--sub);font-weight:600;white-space:nowrap}table.kv th{width:170px;color:var(--sub);font-weight:600}
+.b{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.b.pass{background:var(--passbg);color:var(--pass)}.b.fail{background:var(--failbg);color:var(--fail)}.b.later{background:var(--laterbg);color:var(--later)}.b.muted{background:#eee;color:var(--sub)}
+.trace td.n{font-weight:700;width:28px}.trace .grp{color:var(--sub);font-size:12px}.trace td.tr{white-space:nowrap;font-size:12px}
+.trace td:nth-child(2){width:30%}.trace td:nth-child(3){width:26%}
+.thumb{width:96px;height:56px;object-fit:cover;object-position:top left;border:1px solid var(--line);border-radius:4px;margin:0 4px 4px 0;cursor:zoom-in}
+.defect{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}figure{margin:0}figure img.full{width:100%;border:1px solid var(--line);border-radius:6px;cursor:zoom-in}
+figcaption{font-size:12px;color:var(--sub)}a{color:#0066cc}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:90vh;border-radius:6px}#lb div{position:absolute;bottom:16px;color:#ddd;font-size:13px}
+@media (max-width:900px){.cols,.cols2{grid-template-columns:1fr}.cards{grid-template-columns:repeat(3,1fr)!important}}
+@media print{nav,#lb{display:none}body{background:#fff}section,header{break-inside:avoid;border:0}}'''
+JS = ('document.addEventListener("click",e=>{const t=e.target,lb=document.getElementById("lb");'
+      'if(t.dataset&&t.dataset.full){lb.querySelector("img").src=t.dataset.full;lb.querySelector("div").textContent=t.alt;lb.style.display="flex"}'
+      'else if(t.closest("#lb")){lb.style.display="none"}});'
+      'document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("lb").style.display="none"})')
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        sys.exit(__doc__.split("\n\n")[0] + "\n\nusage: qa-report.py report.json report.html")
+    main(sys.argv[1], sys.argv[2])
