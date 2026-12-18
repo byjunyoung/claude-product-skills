@@ -102,7 +102,7 @@ tm = re.search(r"^\s+tasks:\s*\{ type: null, ref: null \}", ex, re.M)
 check("qa.baseline.tasks has the {type, ref} shape",
       tm is not None and "markdown | notion | none" in ex[:tm.start()][-900:]
       and "does not read past decisions" in ex[:tm.start()][-900:])
-qa = read(SK + "qa/SKILL.md")
+qa = read(SK + "design-qa/SKILL.md")
 qa_tools = [x.strip() for x in tools_line(qa).split(",")]
 check("qa report goes to the response or a markdown file",
       "Write" in qa_tools and "qa.report_dir" in qa and "recorded on the ticket" not in qa
@@ -167,11 +167,11 @@ check("qa's report head says which design it judged against", "live file —" in
 vp1 = " ".join(vp.split())
 check("version-pin.md reads a pinned version back as an image",
       "## Reading a pinned version as an image" in vp and "/v1/images/" in vp and "version=" in vp
-      and "file_content:read" in vp and "/fig:qa" in vp.split("## Steps", 1)[0], vp1[:200])
+      and "file_content:read" in vp and "/fig:design-qa" in vp.split("## Steps", 1)[0], vp1[:200])
 for rel in ("README.md", "README.ko.md"):
     tok = next((l for l in read(rel).splitlines() if l.startswith("| **") and
                 ("personal access token" in l or "개인 액세스 토큰" in l)), "")
-    check(f"{rel} token row names /fig:qa", "/fig:qa" in tok, tok[:80])
+    check(f"{rel} token row names /fig:design-qa", "/fig:design-qa" in tok, tok[:80])
 check("figma_token_env comment names qa", "qa" in tl.split("#", 1)[1], tl)
 
 # ---- 3e final-review fixes ----------------------------------------------------------------------------------
@@ -183,14 +183,14 @@ for rel in ("README.md", "README.ko.md"):
     ls = read(rel).splitlines()
     k = next((i for i, l in enumerate(ls) if "<summary>" in l and "401" in l), None)
     tr = "\n".join(ls[k:k + 6]) if k is not None else ""
-    check(f"{rel} token troubleshooting names 403 and /fig:qa", "403" in tr and "/fig:qa" in tr, tr[:120])
+    check(f"{rel} token troubleshooting names 403 and /fig:design-qa", "403" in tr and "/fig:design-qa" in tr, tr[:120])
 check("the Korean lint paragraph has no leftover sentence the English lacks",
       "보고서는 그 색이 몇 개인지 세고 그 페이지를 가리킵니다" not in read("README.ko.md"))
 wd = qa1[qa1.find("**Which design.**"):][:1400]
 check("qa finds the hand-over line in pm's task file when qa.baseline.tasks is unset",
       "borrow-pm.py task" in wd and "list --dir" in wd and "{heading}" in wd, wd[:200])
 for rel, task_file in (("README.md", "task file"), ("README.ko.md", "일감 파일")):
-    para = next((l for l in read(rel).splitlines() if l.startswith("`qa`")), "")
+    para = next((l for l in read(rel).splitlines() if l.startswith("`design-qa`")), "")
     check(f"{rel} qa paragraph says where the hand-over line is read from",
           ("hand-over line" in para or "넘김 줄" in para) and "qa.baseline.tasks" in para and task_file in para, para[:100])
 s6n = " ".join(s6.split())

@@ -77,7 +77,7 @@ Report the table as it returns, then judge it:
 - **absent** on an optional connector — fine as it is. Say so, because a config key pointed
   there in a later step will not reach it
 - **unknown** on Claude in Chrome — it is a browser extension rather than an MCP server, so
-  the shell cannot see it. It matters only for `/fig:proto`, `/fig:code` and `/fig:qa`
+  the shell cannot see it. It matters only for `/fig:proto`, `/fig:code` and `/fig:design-qa`
 - **The seat is not visible from the shell either.** This skill only reads, so a View seat is
   fine here. The skills that write — `/fig:prep`, `/fig:draw`, `/fig:arrows`, `/fig:sync`,
   `/fig:tokens`, `/fig:deck` — check it themselves with `whoami` before their first write.

@@ -1,7 +1,7 @@
 ---
 name: qa
-description: Verifies finished work against what it was accepted on — the QA lines and done conditions on its ticket — once it is on a dev or staging server, one parent at a time, with evidence for every line, a completion report that carries the requirements and done conditions beside the results, and the ticket ticked and signed off only after review. Triggers - "/pm:qa", "QA this epic", "run the acceptance checks", "check the QA list on the dev server", "write the QA report", "에픽 QA 해줘", "QA 리스트 돌려줘", "인수 검수 해줘", "QA 보고서 만들어줘", "QA 정리해줘".
-allowed-tools: AskUserQuestion, Read, Write, Edit, Bash, mcp__claude_ai_Notion__notion-fetch, mcp__claude_ai_Notion__notion-search
+description: Verifies finished work on a dev or staging server against what it was accepted on — the QA lines and done conditions on its ticket — one parent at a time, with evidence for every line, then writes a completion report and, only after review, ticks the lines and leaves the sign-off. Triggers - "/pm:qa", "QA this epic", "run the acceptance checks", "write the QA report", "QA 해줘", "에픽 QA 해줘", "QA 리스트 돌려줘", "인수 검수 해줘", "QA 보고서 만들어줘".
+allowed-tools: AskUserQuestion, Read, Write, Edit, Bash, Glob, mcp__claude_ai_Notion__notion-fetch, mcp__claude_ai_Notion__notion-search, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__browser_batch, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__find, mcp__claude-in-chrome__read_page, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__gif_creator, mcp__claude-in-chrome__read_console_messages, mcp__claude-in-chrome__read_network_requests
 ---
 
 # qa — acceptance QA against the ticket, with a report a reviewer can sign
@@ -135,7 +135,7 @@ Closing writes to the tracker and, on many teams, starts a bot that closes the t
 Then, in one preview, shown whole:
 
 - **Tick** the QA lines that passed, where `qa.close.tick` is true — through the adapter's *Updating an existing ticket*, reading the body fresh first and changing only the checkboxes of the lines that passed
-- **The signal** `qa.close.signal` names (a comment, a label, a column), filled from the template there — the build, the counts, the lines removed and why. Null means no signal
+- **The signal** `qa.close.signal` names — a comment (through the adapter's *Leaving a comment*), a label or a board column, by its `kind`; a comment's text is its `value` with `{build}`, `{passed}`, `{lines}`, `{removed}` and `{report}` filled from the round. Null means no signal. An adapter with no *Leaving a comment* section cannot leave a comment — the preview says so instead of improvising the call
 - What this will set off, where the tracker's own rules say (`task.policy.doc`): a ticket that closes itself, a column that moves
 - What is **not** done: lines not ticked and why, done conditions left open
 

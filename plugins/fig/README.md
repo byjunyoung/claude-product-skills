@@ -55,7 +55,7 @@ claude plugin install fig@byjunyoung
 | `/fig:tokens` | Binds hand-typed colours — the ones `/fig:lint` flags — to the design system's tokens, after showing which token each one maps to and what binding changes |
 | `/fig:proto` | A working single-file HTML prototype |
 | `/fig:code` | Applies the design to the front-end code |
-| `/fig:qa` | Compares what actually shipped against the PRD and the design, and writes up the defects with a screenshot for each |
+| `/fig:design-qa` | Checks that what shipped came out as designed — layout, copy, states, widths — against the design at the version the handover pinned and the PRD's screen rules, and writes up each difference with a screenshot. Checking the work against its ticket is `/pm:qa` |
 | `/fig:deck` | Turns a source into a presentation deck (Figma Slides); measures the team template into local assets the first time |
 
 ## How draw draws
@@ -111,13 +111,13 @@ The skills that write to Figma check your seat first and stop on a View seat —
 
 ## What it runs and sends
 
-Everything runs on your machine, with `python3`. It talks to Figma through the Figma connector you have connected, and `/fig:handoff` and `/fig:qa` also call Figma's REST API (`api.figma.com`) with your own `FIGMA_TOKEN`, to pin and read back a version. Notion, GitHub or Slack are reached only through connectors you have connected, and only where your config names them. At the start of a session a hook runs `git fetch` on the folder your config lives in, where that folder is a git repository, and changes no file unless you set `CLAUDE_SHARED_CONFIG=pull`; `off` turns it off. Nothing is sent anywhere else, and nothing is collected.
+Everything runs on your machine, with `python3`. It talks to Figma through the Figma connector you have connected, and `/fig:handoff` and `/fig:design-qa` also call Figma's REST API (`api.figma.com`) with your own `FIGMA_TOKEN`, to pin and read back a version. Notion, GitHub or Slack are reached only through connectors you have connected, and only where your config names them. At the start of a session a hook runs `git fetch` on the folder your config lives in, where that folder is a git repository, and changes no file unless you set `CLAUDE_SHARED_CONFIG=pull`; `off` turns it off. Nothing is sent anywhere else, and nothing is collected.
 
 ## The other half
 
 ```
 pm                            fig
-/pm:prd        ── the PRD ──▶  /fig:draw · /fig:sketch · /fig:qa read it
+/pm:prd        ── the PRD ──▶  /fig:draw · /fig:sketch · /fig:design-qa read it
 /pm:task draft ── a task  ──▶  /fig:handoff writes its one line into it
 ```
 

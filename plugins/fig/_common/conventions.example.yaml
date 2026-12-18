@@ -261,8 +261,8 @@ task_tracker:
 deck:
   assets_dir: "./deck-assets"   # use ~/.claude/deck-assets if several projects share a template
 
-# --- QA (/fig:qa) --------------------------------------------------------------
-# Audit against a plan of record. Labels and field names are whatever your bug
+# --- Design QA (/fig:design-qa) ------------------------------------------------
+# Compare a build with the design it was handed over as. Labels and field names are whatever your bug
 # tracker calls them — change them here and reports come out in those words.
 qa:
   # Where the basis for a judgement is found. null skips that collection.
@@ -298,7 +298,7 @@ qa:
 
 # --- Tools ---------------------------------------------------------------------
 tools:
-  figma_token_env: FIGMA_TOKEN                # env var holding the PAT (scope file_versions:read), for the version read-back in handoff and sync; version-pin.md step 4 reads it and checks it is non-empty before calling. handoff's Ready for dev read-back (ready-for-dev.md) and qa's read of a pinned version (version-pin.md, "Reading a pinned version as an image") need file_content:read on it too
+  figma_token_env: FIGMA_TOKEN                # env var holding the PAT (scope file_versions:read), for the version read-back in handoff and sync; version-pin.md step 4 reads it and checks it is non-empty before calling. handoff's Ready for dev read-back (ready-for-dev.md) and design-qa's read of a pinned version (version-pin.md, "Reading a pinned version as an image") need file_content:read on it too
   frame_count_guard: 20                       # above this many frames, confirm before collecting screenshots (/fig:read, default 20)
   proto_output_dir: "."                       # where working prototypes are written
   proto_publish:                              # an unset repo stays local and never offers to publish

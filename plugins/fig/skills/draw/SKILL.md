@@ -39,7 +39,7 @@ Every other skill here is explicit about staying out of this step. `/fig:prep` l
 ## Inputs
 
 - `target` (required): a stub `/fig:prep` left — its URL, or its name and section — or, with nothing stubbed yet, a description of the screen or state to draw
-- `spec_url` (optional): the requirements the drawn content has to match. **Omitted, the lookup decides** (see "Where the PRD comes from"): the config, then pm's PRD where pm is installed — the same spec `/fig:qa` judges against later, so a screen is drawn against the document it will be measured by. Where the lookup finds none, ask for a source or record that there is none
+- `spec_url` (optional): the requirements the drawn content has to match. **Omitted, the lookup decides** (see "Where the PRD comes from"): the config, then pm's PRD where pm is installed — the same spec `/fig:design-qa` judges against later, so a screen is drawn against the document it will be measured by. Where the lookup finds none, ask for a source or record that there is none
 
 ## Where the rules come from — the config file (same source as fig:prep, fig:lint, fig:sync)
 

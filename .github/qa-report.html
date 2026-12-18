@@ -22,19 +22,19 @@
 </style>
 <div class="wrap">
 <h1>No verdict without a baseline</h1>
-<div class="sub"><code>/fig:qa</code> compares what shipped against the plan of record. A finding has to read <i>this breaks rule X in document Y</i> — otherwise it is not a defect yet.</div>
+<div class="sub"><code>/fig:design-qa</code> compares what shipped with the design it was handed over as, and the screen rules in the spec. A finding has to read <i>this breaks rule X in document Y</i> — otherwise it is not a defect yet.</div>
 
 <div class="principle"><b>“This looks wrong” is not a finding.</b> Engineering cannot act on taste, and a report full of it stops being read. So anything without a rule behind it is filed separately, as a question rather than a defect.</div>
 
 <div class="two">
   <div class="c bad">
-    <div class="hd"><span class="pill">DEFECT</span><span class="ti">Empty cart still allows checkout</span></div>
+    <div class="hd"><span class="pill">DEFECT</span><span class="ti">Empty cart is missing its message</span></div>
     <div class="bd">
-      <div class="r"><div class="n">Steps</div><div class="v">Open the cart with no items → press Pay</div></div>
-      <div class="r"><div class="n">Expected</div><div class="v">Pay is disabled while the cart is empty</div></div>
-      <div class="r"><div class="n">Actual</div><div class="v">Pay is enabled; the next screen loads with a total of 0</div></div>
-      <div class="r"><div class="n">Evidence</div><div class="v">dev · 2026-08-27 · screenshot, request log</div></div>
-      <div class="cite"><b>Baseline</b> — Spec, “Cart · states and cases”, row <i>Empty</i>: <i>“primary action disabled”</i></div>
+      <div class="r"><div class="n">Steps</div><div class="v">Open the cart with no items</div></div>
+      <div class="r"><div class="n">Expected</div><div class="v">“Your cart is empty” and a Browse button, centred, as frame <i>cart-empty</i> at the handed-over version draws it</div></div>
+      <div class="r"><div class="n">Actual</div><div class="v">A blank list under the header; no message, no button</div></div>
+      <div class="r"><div class="n">Evidence</div><div class="v">dev · 2026-08-27 · screenshot beside the frame</div></div>
+      <div class="cite"><b>Baseline</b> — Design, frame <i>cart-empty</i> @ v12 — and Spec, “Cart · states and cases”, row <i>Empty</i>: <i>“tell them the cart is empty and where to start”</i></div>
     </div>
   </div>
 

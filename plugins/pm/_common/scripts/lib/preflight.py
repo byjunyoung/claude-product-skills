@@ -66,7 +66,7 @@ CONNECTORS = {
         ("plugin:figma", True, "every fig skill reads and writes Figma through it"),
         ("Notion", False, "where a config key points at a Notion page"),
         ("GitHub", False, "where task_tracker.type is github"),
-        ("Slack", False, "where /fig:qa takes its request source from a thread"),
+        ("Slack", False, "where /fig:design-qa takes its request source from a thread"),
     ],
     "pm": [
         ("Notion", False, "where prd.target or the tracker is notion"),
@@ -111,7 +111,8 @@ COMMON = os.path.normpath(os.path.join(HERE, "..", ".."))
 # This is the config key holding the repo the check tries to open.
 TRACKER_REF = {"fig": "task_tracker.ref", "pm": "task.mirror.ref"}
 
-CHROME_SKILLS = {"fig": "/fig:proto, /fig:code and /fig:qa drive a real browser", "pm": None}
+CHROME_SKILLS = {"fig": "/fig:proto, /fig:code and /fig:design-qa drive a real browser",
+                 "pm": "/pm:release-notes and /pm:qa drive a real browser"}
 CONFIG_NAME = {"fig": "figma-conventions.yaml", "pm": "pm-conventions.yaml"}[PLUGIN]
 
 rows, missing, required, because = [], [], {}, []      # required: lower-case name → display name
