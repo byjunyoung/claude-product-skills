@@ -841,7 +841,7 @@ plugins/
     README.md
     skills/
       setup  prd  task  release-notes  qa  one SKILL.md each; task also holds
-      log  log-review  review             draft.md  publish.md  sync.md  filing.md
+      log  log-review                     draft.md  publish.md  sync.md  filing.md
     _common/
       conventions.example.yaml           config schema + bundled defaults
       trackers/                          one file per tracker — notion, github, markdown; the contract and a template
