@@ -9,6 +9,7 @@ is written as "none" rather than left out, because a reader cannot tell a missin
 section with nothing in it.
 
 report.json — every field this script reads. Strings are shown as written; nothing is translated.
+Inside any string, [text](https://…) becomes a link — for a ticket or a comment named mid-sentence.
 
 {
   "labels": {...},                 # optional: overrides for any heading or word below (see LABELS)
@@ -28,13 +29,14 @@ report.json — every field this script reads. Strings are shown as written; not
                       "tasks": [{"id": "#45", "url": "…"}], "lines": [1, 2]}],
     "note": "optional — e.g. a requirement no line checks"
   },
+  "done_note": "optional — one line above the table, e.g. where the conditions are written",
   "done": [{"text": "…", "ticket": {"id": "#45", "url": "…"} | null,
             "status": "met" | "not met" | "after release" | "out of scope", "note": "…"}],
   "scope": {"checked": ["…"], "not_checked": ["… — why"], "removed": ["… — the decision"]},
   "method": [["label", "text"]],   # server and build, account, browser and widths, write blocking, verdict rule, evidence rule
   "lines": [{"n": 1, "group": "…", "expected": "the line as written", "actual": "what was seen",
              "verdict": "pass" | "defect" | "intermittent" | "needs confirmation" | "not verified" | "conditional",
-             "requirement": "R1", "task": {"id": "#45", "url": "…"} | null,
+             "requirement": "R1", "tasks": [{"id": "#45", "url": "…"}],
              "evidence": ["evidence/1-1-what.png"]}],
   "defects": [{"id": "D1", "summary": "…", "status": "open" | "withdrawn" | "fixed",
                "severity": "…", "frequency": "…", "steps": ["…"], "expected": "…", "actual": "…",
@@ -47,10 +49,12 @@ report.json — every field this script reads. Strings are shown as written; not
 """
 import html
 import json
+import re
 import sys
 import urllib.parse
 from pathlib import Path
 
+MDLINK = re.compile(r'\[([^\]]+)\]\((https?://[^)\s"]+)\)')
 LABELS = {
     "s1": "Summary", "s2": "What was checked, and why", "s3": "Done conditions against results",
     "s4": "Scope", "s5": "Environment and method", "s6": "Traceability — requirement → line → result → evidence",
@@ -77,8 +81,10 @@ TONE = {"pass": "pass", "met": "pass", "fixed": "pass",
 def main(src: str, dst: str) -> None:
     d = json.loads(Path(src).read_text())
     L = {**LABELS, **d.get("labels", {})}
-    E = lambda t: html.escape(str(t), quote=False)
     A = lambda t: html.escape(str(t), quote=True)
+
+    def E(t):
+        return MDLINK.sub(lambda m: f'<a href="{m.group(2)}" target="_blank">{m.group(1)}</a>', html.escape(str(t), quote=False))
 
     def link(x):
         if not x:
@@ -126,7 +132,7 @@ def main(src: str, dst: str) -> None:
 
     rows = [f'<tr><td>{(link(x["ticket"]) + " ") if x.get("ticket") else ""}{E(x["text"])}</td><td>{badge(x["status"])}</td><td>{E(x.get("note", ""))}</td></tr>'
             for x in d.get("done", [])]
-    S.append(sec(3, 3, table([L["cond"], L["status"], L["grounds"]], rows)))
+    S.append(sec(3, 3, (f'<p>{E(d["done_note"])}</p>' if d.get("done_note") else "") + table([L["cond"], L["status"], L["grounds"]], rows)))
 
     sc = d.get("scope", {})
     S.append(sec(4, 4, '<div class="cols">' + "".join(
@@ -140,7 +146,7 @@ def main(src: str, dst: str) -> None:
         th = "".join(img(p) for p in x.get("evidence", [])) or f'<span class="warn">{E(L["none"])}</span>'
         rows.append(f'<tr id="q{x["n"]}"><td class="n">{x["n"]}</td><td><div class="grp">{E(x.get("group", ""))}</div>{E(x["expected"])}</td>'
                     f'<td>{E(x.get("actual", ""))}</td><td>{badge(x["verdict"])}</td>'
-                    f'<td class="tr">{E(x.get("requirement", ""))}<br>{link(x.get("task"))}</td><td class="ev">{th}</td></tr>')
+                    f'<td class="tr">{E(x.get("requirement", ""))}<br>{" · ".join(link(t) for t in x.get("tasks", []))}</td><td class="ev">{th}</td></tr>')
     S.append(sec(6, 6, f'<p class="note">{E(L["trace_note"])}</p><table class="trace"><thead><tr><th>#</th><th>{E(L["expected"])}</th>'
                        f'<th>{E(L["actual"])}</th><th>{E(L["verdict"])}</th><th>{E(L["trace"])}</th><th>{E(L["evidence"])}</th></tr></thead><tbody>{"".join(rows)}</tbody></table>'))
 
@@ -164,14 +170,21 @@ def main(src: str, dst: str) -> None:
     S.append(sec(9, 9, '<table class="kv"><tbody>' + "".join(f"<tr><th>{E(w)}</th><td>{E(t)}</td></tr>" for w, t in d.get("history", []))
                        + "</tbody></table>" + (f'<p class="note">{E(d["history_note"])}</p>' if d.get("history_note") else "")))
 
-    gal = "".join(f'<figure>{img(p, "full")}<figcaption><a href="#q{x["n"]}">{x["n"]}</a> · {E(p)}</figcaption></figure>'
+    gal = "".join(f'<figure>{img(p, "full")}<figcaption><a href="#q{x["n"]}">{x["n"]}</a> · {E(Path(p).name)}</figcaption></figure>'
                   for x in d["lines"] for p in x.get("evidence", []))
     S.append(sec("a", "A", f'<div class="gallery">{gal}</div>' if gal else f'<p class="note">{E(L["none"])}</p>'))
 
     nav = "".join(f'<a href="#s{k}">{n} {E(L["s" + str(k)].split(" —")[0])}</a>' for k, n in
                   [(1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, 6), (7, 7), (8, 8), (9, 9), ("a", "A")])
-    title = f'{d["title"]} — {d.get("kicker", "")}'.strip(" —")
-    Path(dst).write_text(f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>{E(title)}</title><style>{CSS}</style></head>'
+    title = html.escape(f'{d["title"]} — {d.get("kicker", "")}'.strip(" —"), quote=False)
+    base = Path(dst).resolve().parent
+    for x in d["lines"]:
+        if not x.get("evidence"):
+            print(f"warning: line {x['n']} has no evidence", file=sys.stderr)
+        for p in x.get("evidence", []):
+            if not (base / p).exists():
+                print(f"warning: line {x['n']}: {p} not found beside {dst}", file=sys.stderr)
+    Path(dst).write_text(f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>{title}</title><style>{CSS}</style></head>'
                          f'<body><nav>{nav}</nav><main>{"".join(S)}</main><div id="lb"><img alt=""><div></div></div><script>{JS}</script></body></html>')
 
 
