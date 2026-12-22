@@ -123,7 +123,7 @@ A *needs a request* line is asked for, not written off — and asked at the star
 
 - **The request** names each line by its number and as written, what is needed for it (which record, which value, which setting, in what state), why the screen cannot produce it, and whether it should be put back afterwards. One request carries every such line of the parent. No password, token or login goes in it.
 - **Who is asked, and where**, is the user's to say — ask once per round, offering whoever the ticket or its children name for that part of the work.
-- **Preview, then go.** Show the request whole and wait for a go. Then leave it as a comment on the parent, through the adapter's *Leaving a comment or a label*, where the user says the ticket is where such a request belongs; otherwise give the user the text to send.
+- **Preview, then go.** Show the request whole and wait for a go. After it, the text is the user's to send, in whatever channel their team asks such things in — this skill writes it nowhere itself, and the tracker stays untouched until step 6.
 - **When it is answered**, run the line like any other. **Where it is still unanswered when the report is written**, the line is *not verified* with the request as its reason — to whom, when — and it is a residual risk in section 8.
 
 ### Handing a defect over
