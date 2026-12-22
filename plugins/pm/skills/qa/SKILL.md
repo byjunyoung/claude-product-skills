@@ -210,8 +210,8 @@ Write the report for the person who signs it, who did not watch the round: every
 
 **Sending it.** Built with `--single-file`, `report.html` carries its evidence and opens wherever it lands. When the user wants the report to reach someone else, offer the two ways out:
 
-- **A file.** The **Download** button at the top right of the page (`labels.download` renames it) saves a copy named after the report into the browser's download folder. The user sends that copy, or `report.html` itself, through whatever channel they like.
-- **A link.** Where this session has a tool that publishes a page and hands back a link, publish `report.html` with it, following that tool's own rules, and give the user the link. It is published private where the tool allows; who may open it is the user's to set, and is never set here. No such tool, or a file past the tool's size limit → say which, and fall back to the file.
+- **A file.** The **Share** button at the top right of the page opens a menu, and its **Download** saves a copy named after the report into the browser's download folder (`labels.share` and `labels.download` rename them). The user sends that copy, or `report.html` itself, through whatever channel they like.
+- **A link.** Where this session has a tool that publishes a page and hands back a link, publish `report.html` with it, following that tool's own rules, and give the user the link. Then write the link into `report.json` as `share_url` and build `report.html` again, so the page's own Share menu carries **Copy link** from then on. It is published private where the tool allows; who may open it is the user's to set, and is never set here. No such tool, or a file past the tool's size limit → say which, and fall back to the file.
 
 Before either leaves the team, say in one line that every capture of the round goes with it. Sending, and opening a link up to anyone, are the user's. A report rebuilt after a verdict moved is a new file: a copy already sent, or a page already published, is out of date until it is sent or published again — say so.
 
