@@ -1,5 +1,9 @@
 # pm
 
+## 0.55.0 — 2026-12-22
+
+- **`/pm:qa`'s report can be sent as one file.** The report is an HTML page that reads its evidence from the folder beside it, so it opened only for whoever had the whole folder — a second reviewer had to be handed a directory. `qa-report.py` takes `--single-file`: the same page with every evidence file written into it once, read from beside `report.json`, so the output can sit anywhere and be sent through any channel. It comes out about a third larger than the evidence it carries, and the script prints the size. The folder page is unchanged and stays the one that is reviewed and rebuilt; the single file is a copy built from it on request, and the skill says before it leaves the team that every capture of the round goes with it. Sending is the user's
+
 ## 0.54.0 — 2026-12-22
 
 - **`/pm:qa` is run with the user, not ahead of them.** Nothing said how the round was paced, so a reply meant for one small question — "just do it, I only need the report" — was read as leave to run every remaining line and every remaining parent unattended, and the user met three reports at once. Each line is now announced, run and shown with its verdict and evidence as it goes; a round is not run in the background or while the user is away; where several parents are named they are a queue, and one parent's report is answered before the next parent starts. A "just do it" settles the question it answered and others of its size, nothing wider

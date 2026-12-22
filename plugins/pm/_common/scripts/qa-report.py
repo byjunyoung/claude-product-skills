@@ -2,9 +2,13 @@
 """Build a QA completion report (one HTML page) from a round's report.json.
 
     python3 qa-report.py report.json report.html
+    python3 qa-report.py report.json report-share.html --single-file
 
 The page reads its evidence from the paths given in the JSON, relative to the HTML file, so keep
-the evidence folder beside it. Every section is always written, in the same order; an empty list
+the evidence folder beside it. With --single-file the evidence is written into the page instead —
+each file once, read from beside report.json — so the one HTML file can be sent to someone who
+does not have the folder; it comes out about a third larger than the evidence it carries, and the
+script prints its size. Every section is always written, in the same order; an empty list
 is written as "none" rather than left out, because a reader cannot tell a missing section from a
 section with nothing in it.
 
@@ -47,8 +51,10 @@ Inside any string, [text](https://…) becomes a link — for a ticket or a comm
   "history_note": "optional"
 }
 """
+import base64
 import html
 import json
+import mimetypes
 import re
 import sys
 import urllib.parse
@@ -78,8 +84,9 @@ TONE = {"pass": "pass", "met": "pass", "fixed": "pass",
         "withdrawn": "muted", "not verified": "muted", "out of scope": "muted"}
 
 
-def main(src: str, dst: str) -> None:
+def main(src: str, dst: str, single: bool = False) -> None:
     d = json.loads(Path(src).read_text())
+    base = Path(src).resolve().parent if single else Path(dst).resolve().parent
     L = {**LABELS, **d.get("labels", {})}
     A = lambda t: html.escape(str(t), quote=True)
 
@@ -95,6 +102,8 @@ def main(src: str, dst: str) -> None:
         return f'<span class="b {TONE.get(v, "muted")}">{E(L.get(v, v))}</span>'
 
     def img(p, cls="thumb"):
+        if single:  # the bytes sit once in EV at the foot of the page; every picture of a file points at them
+            return f'<img class="{cls}" data-k="{A(p)}" alt="{A(p)}" title="{A(p)}">'
         u = A(urllib.parse.quote(p))
         return f'<img class="{cls}" src="{u}" data-full="{u}" alt="{A(p)}" title="{A(p)}" loading="lazy">'
 
@@ -177,15 +186,26 @@ def main(src: str, dst: str) -> None:
     nav = "".join(f'<a href="#s{k}">{n} {E(L["s" + str(k)].split(" —")[0])}</a>' for k, n in
                   [(1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, 6), (7, 7), (8, 8), (9, 9), ("a", "A")])
     title = html.escape(f'{d["title"]} — {d.get("kicker", "")}'.strip(" —"), quote=False)
-    base = Path(dst).resolve().parent
     for x in d["lines"]:
         if not x.get("evidence"):
             print(f"warning: line {x['n']} has no evidence", file=sys.stderr)
         for p in x.get("evidence", []):
             if not (base / p).exists():
-                print(f"warning: line {x['n']}: {p} not found beside {dst}", file=sys.stderr)
+                print(f"warning: line {x['n']}: {p} not found beside {src if single else dst}", file=sys.stderr)
+    embed = ""
+    if single:
+        ev = {}
+        for p in [p for x in d["lines"] + d.get("defects", []) for p in x.get("evidence", [])]:
+            f = base / p
+            if p not in ev and f.is_file():
+                kind = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
+                ev[p] = f"data:{kind};base64,{base64.b64encode(f.read_bytes()).decode()}"
+        embed = ("<script>const EV=" + json.dumps(ev).replace("</", "<\\/")
+                 + ';document.querySelectorAll("img[data-k]").forEach(i=>{if(EV[i.dataset.k])i.src=EV[i.dataset.k]})</script>')
     Path(dst).write_text(f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>{title}</title><style>{CSS}</style></head>'
-                         f'<body><nav>{nav}</nav><main>{"".join(S)}</main><div id="lb"><img alt=""><div></div></div><script>{JS}</script></body></html>')
+                         f'<body><nav>{nav}</nav><main>{"".join(S)}</main><div id="lb"><img alt=""><div></div></div>{embed}<script>{JS}</script></body></html>')
+    if single:
+        print(f"{dst}: {Path(dst).stat().st_size / 1048576:.1f} MB, {len(ev)} evidence files inside")
 
 
 CSS = '''
@@ -220,11 +240,12 @@ figcaption{font-size:12px;color:var(--sub)}a{color:#0066cc}
 @media (max-width:900px){.cols,.cols2{grid-template-columns:1fr}.cards{grid-template-columns:repeat(3,1fr)!important}}
 @media print{nav,#lb{display:none}body{background:#fff}section,header{break-inside:avoid;border:0}}'''
 JS = ('document.addEventListener("click",e=>{const t=e.target,lb=document.getElementById("lb");'
-      'if(t.dataset&&t.dataset.full){lb.querySelector("img").src=t.dataset.full;lb.querySelector("div").textContent=t.alt;lb.style.display="flex"}'
+      'if(t.dataset&&(t.dataset.full||t.dataset.k)){lb.querySelector("img").src=t.dataset.full||t.src;lb.querySelector("div").textContent=t.alt;lb.style.display="flex"}'
       'else if(t.closest("#lb")){lb.style.display="none"}});'
       'document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("lb").style.display="none"})')
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        sys.exit(__doc__.split("\n\n")[0] + "\n\nusage: qa-report.py report.json report.html")
-    main(sys.argv[1], sys.argv[2])
+    args = [a for a in sys.argv[1:] if a != "--single-file"]
+    if len(args) != 2:
+        sys.exit(__doc__.split("\n\n")[0] + "\n\nusage: qa-report.py report.json report.html [--single-file]")
+    main(args[0], args[1], single="--single-file" in sys.argv[1:])

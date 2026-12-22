@@ -208,6 +208,16 @@ Write the report for the person who signs it, who did not watch the round: every
 
 **Where it goes.** The folder is `qa.report_dir` with `{date}-{target}` under it; where `qa.report_dir` is null, ask once and offer the current folder. The HTML reads its evidence from the `evidence/` folder beside it, so the folder travels whole. After writing it, open it for the user, and put the summary — the verdict, the counts, every defect and *needs confirmation* item with its evidence shown — in the response itself. Then stop: step 6, and the next parent where more than one was named, wait for the user's answer on this report.
 
+**Sending it to someone who does not have the folder.** `report.html` opens only where its `evidence/` folder is. When the user wants the report to reach someone else, build one file that carries its evidence, and give them its path and the size the script prints:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/qa-report.py {report folder}/report.json {report folder}/report-share.html --single-file
+```
+
+- It is a copy for sending. `report.html` stays the one that is reviewed and rebuilt, and a report rebuilt after a verdict moved is built into the single file again, so the two never differ.
+- It carries every capture of the round. Before it leaves the team, say so in one line — whatever is on those screens goes with it.
+- Sending is the user's; this skill does not send it.
+
 ## 6. Closing — only after the user has reviewed the report
 
 Closing writes to the tracker and, on many teams, starts a bot that closes the ticket. It waits for the user's own review of the report — a short "go" given before the report was read is not that review.
