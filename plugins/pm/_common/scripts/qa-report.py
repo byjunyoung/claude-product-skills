@@ -21,8 +21,8 @@ A cell that holds more than one thing is written as a list, one thing per item, 
 bullets: wherever a field below is marked "…" | ["…"], a list is accepted in place of the string. A
 line's steps and a defect's steps come out numbered. A string still comes out as one paragraph, so a
 report.json written before lists were accepted builds as it did; the script warns when a line's or a
-defect's cell is one string longer than LONG characters, because a paragraph that long in a table
-column is what a reader gives up on.
+defect's cell — or one item of its list — is longer than LONG characters, because a paragraph that
+long in a table column is what a reader gives up on.
 
 An evidence entry is a path, or {"file": path, "caption": what the picture shows}. The caption is
 printed under the thumbnail and in the appendix, beside a mark saying whether the file is a
@@ -88,7 +88,7 @@ LABELS = {
     "cond": "Done condition", "status": "Status", "grounds": "Grounds",
     "checked": "Checked", "not_checked": "Not checked, and why", "removed": "Lines removed",
     "expected": "Expected (the line as written)", "actual": "Actual", "verdict": "Verdict",
-    "did": "Done", "saw": "Seen", "notes": "Notes", "recording": "Recording", "capture": "Capture",
+    "did": "Steps", "saw": "Seen", "notes": "Notes", "recording": "Recording", "capture": "Capture",
     "trace": "Requirement · task", "evidence": "Evidence",
     "trace_note": "Expected is the QA line as written on the ticket; actual is what was done and what the screen showed. Select a picture to enlarge it.",
     "defect": "Defect", "summary": "Summary", "history": "History", "no_defects": "No open defects.",
@@ -99,7 +99,7 @@ LABELS = {
     "copy_link": "Copy link", "copied": "Link copied",
 }
 RECORDED = {".gif", ".apng", ".mp4", ".webm", ".mov"}  # evidence that moves; anything else is a capture
-LONG = 160  # a line's or a defect's cell written as one string past this many characters is warned about
+LONG = 160  # a line's or a defect's cell, or one item of its list, past this many characters is warned about
 TONE = {"pass": "pass", "met": "pass", "fixed": "pass",
         "defect": "fail", "fail": "fail", "not met": "fail", "open": "fail",
         "conditional": "later", "after release": "later", "intermittent": "later", "needs confirmation": "later",
@@ -232,6 +232,7 @@ def main(src: str, dst: str, single: bool = False) -> None:
                   [(1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, 6), (7, 7), (8, 8), (9, 9), ("a", "A")])
     title = html.escape(f'{d["title"]} — {d.get("kicker", "")}'.strip(" —"), quote=False)
     bare, dense = [], []
+    long = lambda v: any(len(str(i)) > LONG for i in (v if isinstance(v, (list, tuple)) else [v or ""]))
     for x in d["lines"]:
         if not x.get("evidence"):
             print(f"warning: line {x['n']} has no evidence", file=sys.stderr)
@@ -240,13 +241,13 @@ def main(src: str, dst: str, single: bool = False) -> None:
                 print(f"warning: line {x['n']}: {p} not found beside {src if single else dst}", file=sys.stderr)
             if not c:
                 bare.append(str(x["n"]))
-        if isinstance(x.get("actual"), str) and len(x["actual"]) > LONG:
+        if any(long(x.get(k)) for k in ("steps", "actual", "notes")):
             dense.append(f"line {x['n']}")
-    dense += [str(x["id"]) for x in df if any(isinstance(x.get(k), str) and len(x[k]) > LONG for k in ("expected", "actual", "history"))]
+    dense += [str(x["id"]) for x in df if any(long(x.get(k)) for k in ("steps", "expected", "actual", "history"))]
     if bare:
         print(f"warning: {len(bare)} evidence files have no caption — lines {', '.join(dict.fromkeys(bare))}", file=sys.stderr)
     if dense:
-        print(f"warning: {len(dense)} cells are one paragraph over {LONG} characters — write each as a list, one thing per item "
+        print(f"warning: {len(dense)} cells hold a paragraph over {LONG} characters — write each as a list, one thing per item "
               f"(a line: steps, actual, notes): {', '.join(dense)}", file=sys.stderr)
     embed = ""
     if single:

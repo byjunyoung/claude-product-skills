@@ -71,7 +71,7 @@ with tempfile.TemporaryDirectory() as t:
                      "evidence": [{"file": "evidence/1-1-a.png", "caption": "the empty value"}]}]}))
     r = subprocess.run([sys.executable, str(SCRIPT), str(rich), str(t / "round" / "rich.html")], capture_output=True, text=True)
     page = (t / "round" / "rich.html").read_text()
-    check("a line's steps come out numbered, under their own label", '<div class="pl">Done</div><ol class="tight"><li>open it</li><li>save it</li></ol>' in page, r.stderr)
+    check("a line's steps come out numbered, under their own label", '<div class="pl">Steps</div><ol class="tight"><li>open it</li><li>save it</li></ol>' in page, r.stderr)
     check("a list in actual comes out as bullets, one per item", '<div class="pl">Seen</div><ul class="tight"><li>the list shows it</li><li>the count is 2</li></ul>' in page)
     check("notes sit apart from what was seen", '<div class="pl">Notes</div><ul class="tight"><li>restored afterwards</li></ul>' in page)
     check("a line with neither steps nor notes keeps its one cell, unlabelled", f'<td>{"x" * 200}</td>' in page)
@@ -81,7 +81,11 @@ with tempfile.TemporaryDirectory() as t:
     check("the appendix carries the caption, then the file's name", 'saving the form <span class="fn">3-1-save.gif</span>' in page)
     check("evidence given as a bare path still shows", 'src="evidence/1-1-a.png"' in page)
     check("evidence without a caption is counted in one warning", "1 evidence files have no caption — lines 3" in r.stderr, r.stderr)
-    check("a cell left as one long paragraph is warned about by line", "1 cells are one paragraph over 160 characters" in r.stderr and "line 4" in r.stderr, r.stderr)
+    check("a cell left as one long paragraph is warned about by line", "1 cells hold a paragraph over 160 characters" in r.stderr and "line 4" in r.stderr, r.stderr)
+    packed = t / "round" / "packed.json"
+    packed.write_text(json.dumps({**REPORT, "lines": [{"n": 5, "expected": "e", "actual": ["x" * 200], "verdict": "pass", "evidence": []}]}))
+    r = subprocess.run([sys.executable, str(SCRIPT), str(packed), str(t / "round" / "packed.html")], capture_output=True, text=True)
+    check("a long paragraph put into a one-item list is warned about all the same", "line 5" in r.stderr and "over 160" in r.stderr, r.stderr)
     r = subprocess.run([sys.executable, str(SCRIPT), str(rich), str(out), "--single-file"], capture_output=True, text=True)
     check("captioned evidence is carried into the single file", r.returncode == 0 and "data:image/gif;base64," in out.read_text(), r.stderr)
 

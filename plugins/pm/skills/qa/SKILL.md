@@ -210,16 +210,17 @@ Write the report for the person who signs it, who did not watch the round: every
 
 | Slot in `report.json` | Holds | Written as |
 |---|---|---|
-| a line's `steps` | what was done to reach the result | one action per item, in order — they come out numbered |
+| a line's `steps` | what was done to reach the result | one action per item, in order, worded as a step someone else could follow, the way a defect's reproduction steps are — they come out numbered |
 | a line's `actual` | what the screen or the response showed | a list, one observation per item, each a full sentence carrying its value |
 | a line's `notes` | everything else about the line: the build, what was restored, where a defect was handed, an inference, said to be one | a list, one thing per item |
 | an evidence entry's `caption` | what the picture shows, so the recording and the captures of one line can be told apart without opening them | a noun phrase, written when the file is saved |
 | every other cell — a defect's expected, actual and history, a done condition's grounds, a method row, a risk and its impact | one thing | a sentence; a cell that needs a second sentence is a list, one thing per item |
 
-- **Full sentences, in the document register.** Each has its subject, object and verb, and uses the ticket's and the spec's words. Where the language marks formality in how a sentence ends, every sentence takes the plain form its documents are written in — the report is not a message to the reviewer, so it does not take the polite form a message or a reply would. Note shorthand — clipped endings, an arrow or `=` standing in for a verb, numbered asides inside a sentence, the tester's own word for a state — belongs to the working list. `sale switch off, 2x, ok` is a note. In the report it is `The sale switch is off.` under `actual`, and `Checked twice; both responses carried onSale false.` under `notes`.
+- **Full sentences, in the document register.** Each has its subject, object and verb, and uses the ticket's and the spec's words. Where the language marks formality in how a sentence ends, every sentence takes the plain form its documents are written in — the report is not a message to the reviewer, so it does not take the polite form a message or a reply would. Note shorthand — clipped endings, an arrow or `=` standing in for a verb, numbered asides inside a sentence, the tester's own word for a state — belongs to the working list. `sale switch off, 2x, ok` is a note. In the report it is `The sale switch is off.` under `actual`, and `Checked twice, with the same result both times.` under `notes`.
 - **What is quoted is quoted exactly**: the QA line in `expected`, a message read off the screen, a sentence from the spec. Its wording is not the report's to change.
 - **The summary's sentences, the scope lists, the deviations and the recommendation** are written the same way, one fact per item.
-- The script warns about a cell left as one long paragraph and about evidence without a caption. Build the report until it warns about neither.
+- The script warns about a cell or a list item left as one long paragraph and about evidence without a caption. Build the report until it warns about neither.
+- A report that renames the page's headings through `labels` renames these with them: `did`, `saw` and `notes` (the three parts of the *actual* cell), `recording` and `capture` (the mark on each piece of evidence).
 
 **Where it goes.** The folder is `qa.report_dir` with `{date}-{target}` under it; where `qa.report_dir` is null, ask once and offer the current folder. The evidence stays in the `evidence/` folder as the round's record, and the page carries its own copy of it, so `report.html` opens on its own. After writing it, open it for the user, and put the summary — the verdict, the counts, every defect and *needs confirmation* item with its evidence shown — in the response itself. Then stop: step 6, and the next parent where more than one was named, wait for the user's answer on this report.
 
