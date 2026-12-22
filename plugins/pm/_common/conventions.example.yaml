@@ -563,6 +563,12 @@ release:
 qa:
   environments: {}             # name → url, e.g. dev: "https://dev.example.com". One entry is used
                                # without asking; with none, the address is asked for every run
+  ready_stages: null           # the stages that mean a parent is waiting for QA or in it — your
+                               # tracker's own words for a board column, or for a status where
+                               # there is no board, e.g. ["QA waiting", "QA in progress"]. A
+                               # parent at any other stage is left out of the round, and the plan
+                               # says why. null = the stage is shown in the plan and no parent is
+                               # left out on it
   report_dir: null             # where reports go: {report_dir}/{date}-{target}/report.html, with
                                # report.json and evidence/ beside it. null = asked once per run,
                                # offering the current folder

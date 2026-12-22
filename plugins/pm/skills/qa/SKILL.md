@@ -26,7 +26,7 @@ Work is finished when the conditions it was accepted on are true on a running bu
 
 ## Inputs
 
-- `target` (required): the ticket whose contract is being verified — a parent, or a task at `task.contract.level: task`
+- `target` (required): the ticket whose contract is being verified — a parent, or a task at `task.contract.level: task`. Several may be named; they are a queue, taken one at a time in the order given, each with its own plan, round and report (step 4)
 - `env` (optional): the server to verify on. A name is looked up in `qa.environments`; omitted, the one entry there is used, or it is asked
 - `mode` (optional): `plan` (stop after the line plan, step 3) / `run` (steps 1–6) / `report` (build the report from a round already run — evidence on disk, verdicts known). Omitted, `run`
 
@@ -36,7 +36,7 @@ Work is finished when the conditions it was accepted on are true on a running bu
 python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py --name pm-conventions.yaml
 ```
 
-Read `task.contract.level` and `task.contract.sections` (which ticket carries the contract, and the headings of its requirements, done and QA sections), `task.mirror.type` and the adapter it names, and the `qa` block — `environments`, `report_dir`, `severity`, `frequency`, `close`.
+Read `task.contract.level` and `task.contract.sections` (which ticket carries the contract, and the headings of its requirements, done and QA sections), `task.mirror.type` and the adapter it names, and the `qa` block — `environments`, `ready_stages`, `report_dir`, `severity`, `frequency`, `close`.
 
 - **`task.contract.level: none`, or no tracker at all** — there is no written contract to verify against. Say so in one line and offer `/fig:design-qa` (if the baseline is a design) or writing the contract first with `/pm:task publish --contract`. Do not invent a checklist and call it the contract.
 - The tracker is read through its adapter, never with calls of your own:
@@ -54,7 +54,7 @@ From the tracker, in full:
 - The target's body — every section, including the notes and anything struck through
 - Its children: title, state, and their own done conditions (a child's done conditions often say which screen or rule it owns, which is what step 2 maps by)
 - Its comments, oldest first — decisions taken after the lines were written live here
-- Its board column and milestone, if the tracker has them
+- Its stage — the board column it sits in, or its status where the tracker has no board — and its milestone, if the tracker has them
 
 Then the requirements the target points at (the `requirements` section, or the spec links in the body) — the entry titles and their one-line intent, not their full text.
 
@@ -74,27 +74,57 @@ Then look for lines that time has overtaken. For each line, check the notes, the
 
 ## 3. The line plan — agree it before clicking
 
-Sort every line into one of these, and show the plan as a table before any verification starts:
+**The parent's stage comes first.** Write the stage read in step 1 at the head of the plan — one row per parent where several were named: the parent, its stage, its children open and closed, and whether it is in this round.
+
+- **`qa.ready_stages` lists stages** → a parent at any other stage is left out of the round: no line run, no verdict, no report. Its row says why — the stage it is at, and the open children holding it there. Children mostly closed do not put it in, and neither does having been in an earlier round. Where the only target is left out, say so and end there.
+- **`qa.ready_stages` is null** → the stage is shown and no parent is left out on it.
+
+Then sort every line of a parent that is in the round into one of these, and show the plan as a table before any verification starts:
 
 | Bucket | Means |
 |---|---|
 | **run now** | Reachable on this server with the access in hand |
 | **needs a person** | A login as someone else, a real device, an app on a phone — the skill drives everything around that step, the person does that step |
+| **needs a request** | The state it needs can be produced only by someone else, away from the screen — a record made on the server, a value changed there, a setting switched on. The row says what is needed and who can produce it, where that is known |
 | **after a wait** | Depends on a scheduled job, a sync, a release — with when it can be seen, and what must be set up before then (and by when) |
 | **round 2** | Depends on a child still open — named, with its state |
 | **needs confirmation** | Overtaken by a decision (step 2), or its baseline is missing |
 | **out of scope** | Production-only, after release — with why |
 
+A line in *needs a request* is asked for while its parent is being checked (step 4, *Asking for what only someone else can produce*) — it is not filed under *round 2*, *out of scope* or a verdict of *not verified* to save the asking. Where the ticket or its comments record an earlier decision not to ask, the row quotes that decision and the user is asked whether it still stands.
+
 Anything that has to be set up before a wait (data created today for a job that runs tonight) goes to the top of the plan with its deadline. Under the table, one line says where defects will go: the name of the session this round will open for them, or that they will be handed over as text (step 4). A user who does not want a session opened says so here. The plan is a reading step — showing it is not asking for a go, unless a line would write to the server (step 4).
 
 **`plan` mode ends here.**
 
-## 4. Run it — one parent at a time, where the user can watch
+## 4. Run it — with the user, one line at a time, one parent at a time
 
+The round is run with the user following it, not ahead of them and handed over at the end.
+
+- **Each line is shown as it is run.** Before a line, one sentence in the reply says what is about to be checked. After it, the reply carries the verdict, what was seen and the evidence — then the next line. A verdict is not held back for the report.
+- **A round is not run where the user cannot follow it** — not in the background, not on a schedule, not after they have said they are stepping away. Stop at the line in hand, say which line is next, and carry on when they are back.
+- **One parent, then its report, then the user's answer.** When a parent's lines are done, write its report (step 5), show it and stop. The next parent's plan and round start only after the user has answered on that report.
+- **A "just do it" answers the question it was given to.** Said in reply to a small question inside a line — may this setting be switched off and back on — it settles that question and others of its size: a step inside a line that can be undone is taken without asking. It does not make the round an unattended one, and it does not reach past the end of the parent.
 - Run the *run now* lines in order, then the *needs a person* lines once the person is there. Follow `verification.md` throughout: the window in front, writes blocked, every line evidenced.
-- **The QA round may create data only where a line cannot be checked without it** (a record to see a scheduled change on). Show what will be created and how it will be restored or left, and wait for a go — this is the one write in the round. Everything else stays read-only.
+- **The QA round may create data only where a line cannot be checked without it** (a record to see a scheduled change on), and only what the screen itself can create — what it cannot is asked for (*Asking for what only someone else can produce*). Show what will be created and how it will be restored or left, and wait for a go — this is the one write in the round. Everything else stays read-only.
 - Settle the report folder before the first line runs (*Where it goes*, step 5) — evidence and defects are written there as the round goes. Save evidence under `{report folder}/evidence/`, named `{line}-{step}-{what}`. Keep a working list as you go: line, verdict, what was seen (values, counts, the exact message on screen), evidence files.
 - A line whose verdict changes later in the round (a conditional resolved, a defect withdrawn) keeps its history: the report says what it was first and why it moved.
+
+| The thought | What holds |
+|---|---|
+| "They said they only need the report" | One report per parent, each answered before the next parent starts |
+| "Running the rest now saves them time" | Lines nobody followed are lines run again with them |
+| "The data is not there, so the line is *not verified*" | It is asked for first; *not verified* is what an unanswered request leaves |
+| "Its children are nearly all closed" | The stage decides, not the count |
+
+### Asking for what only someone else can produce
+
+A *needs a request* line is asked for, not written off — and asked at the start of its parent's run, before the first line, so the answer can come while the round is still going.
+
+- **The request** names each line by its number and as written, what is needed for it (which record, which value, which setting, in what state), why the screen cannot produce it, and whether it should be put back afterwards. One request carries every such line of the parent. No password, token or login goes in it.
+- **Who is asked, and where**, is the user's to say — ask once per round, offering whoever the ticket or its children name for that part of the work.
+- **Preview, then go.** Show the request whole and wait for a go. After it, the text is the user's to send, in whatever channel their team asks such things in — this skill writes it nowhere itself, and the tracker stays untouched until step 6.
+- **When it is answered**, run the line like any other. **Where it is still unanswered when the report is written**, the line is *not verified* with the request as its reason — to whom, when — and it is a residual risk in section 8.
 
 ### Handing a defect over
 
@@ -164,7 +194,7 @@ The sections, and where each comes from:
 | 1 | Summary — counts (lines, pass, defect, not verified, done conditions met, evidence files) and three to five sentences: the result, the conditions left, the recommendation, the data left as found | the tables |
 | 2 | What was checked and why — the user scenario, then the requirements table with tasks and lines | step 1 and the requirements table |
 | 3 | Done conditions against results | the done-conditions table |
-| 4 | Scope — checked, not checked and why, lines removed and the decision that removed them | step 3 |
+| 4 | Scope — checked, not checked and why (a line waiting on a request names the request), lines removed and the decision that removed them | steps 3–4 |
 | 5 | Environment and method — server, build, account scope, browser and widths, how writes were blocked and how many were refused, the verdict rule, the evidence rule | step 4 |
 | 6 | Traceability — line as written (expected), what was seen (actual), verdict, requirement and task, evidence thumbnails | the lines table and the working list |
 | 7 | Defects and items needing confirmation — in the defect form of `verification.md`; withdrawn ones kept as withdrawn, each one handed over with its ticket's link in its history | step 4 and the defect files |
@@ -176,7 +206,7 @@ The verdict is one of: **pass** (every line run is pass, no open defect), **pass
 
 Write the report for the person who signs it, who did not watch the round: every number the summary states is visible in a section below, every verdict has its evidence beside it, and nothing says "verified" that section 5 does not explain how.
 
-**Where it goes.** The folder is `qa.report_dir` with `{date}-{target}` under it; where `qa.report_dir` is null, ask once and offer the current folder. The HTML reads its evidence from the `evidence/` folder beside it, so the folder travels whole. After writing it, open it for the user, and put the summary — the verdict, the counts, every defect and *needs confirmation* item with its evidence shown — in the response itself.
+**Where it goes.** The folder is `qa.report_dir` with `{date}-{target}` under it; where `qa.report_dir` is null, ask once and offer the current folder. The HTML reads its evidence from the `evidence/` folder beside it, so the folder travels whole. After writing it, open it for the user, and put the summary — the verdict, the counts, every defect and *needs confirmation* item with its evidence shown — in the response itself. Then stop: step 6, and the next parent where more than one was named, wait for the user's answer on this report.
 
 ## 6. Closing — only after the user has reviewed the report
 
@@ -196,5 +226,7 @@ and close with the go question. After the write, read the ticket back — the bo
 - **Verified** — the counts, and where the evidence is
 - **Not verified**, with the reason — no line silently skipped
 - **Changes left behind** — data created or changed and not restored, or "none, N writes refused"
+- **Requested** — each request made of someone else: the lines, to whom, when, and whether it was answered
+- **Left out** — each parent not in the round, with the stage that kept it out
 - **Handed over** — each defect with the session it went to and its ticket, or "not filed yet"
 - **Waiting** — lines after a wait or in round 2, each with when it can run

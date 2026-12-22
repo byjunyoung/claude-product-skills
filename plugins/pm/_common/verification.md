@@ -51,6 +51,7 @@ Each line ends in exactly one of these:
 - **One failure is not a defect.** Reproduce twice, varying the conditions; separate an implementation problem from a data problem by checking the same item through another path.
 - **Before calling a defect, check that no later decision removed or changed what the line asks for** — the parent's notes, the change log of the spec entry, the tracker's recent comments. A line the team has since decided against is *needs confirmation*, not a defect, and the report says which decision overtook it.
 - State-dependent checks are confirmed **only after producing that state** (an unsaved-changes warning is verified by leaving with a value changed). A state that cannot be produced yet makes the line *conditional*, never *pass*.
+- **A state only someone else can produce is asked for before it is written off.** Where a check needs something the screen cannot produce — a record made on the server, a value changed there, a setting switched on — whoever can produce it is asked during the round, with the request shown to the user before it goes to anyone. *not verified* and *conditional* are what the line ends in when that request went unanswered, with the request as the reason; neither stands in for making it.
 
 ## Evidence — every line, whatever the verdict
 

@@ -1,5 +1,9 @@
 # fig
 
+## 4.0.1 — 2026-12-22
+
+- **`_common/verification.md`: a state only someone else can produce is asked for before it is written off.** Where a check needs a record made on the server, a value changed there or a setting switched on, whoever can produce it is asked during the round, with the request shown to the user first; *not verified* and *conditional* are what the line ends in when that request went unanswered. The file is shared byte for byte with `pm`, where `/pm:qa` 0.54.0 builds its *needs a request* bucket on it
+
 ## 4.0.0 — 2026-12-18
 
 - **`/fig:qa` is now `/fig:design-qa`, and it judges only whether the screen came out as designed.** One skill was answering two questions with one checklist: does the build match the design, and does the work do what its ticket accepted it for. The second has its own written answer — the ticket's QA lines and done conditions — which `/fig:qa` never read, so a QA round either rebuilt a checklist the ticket already had or missed the lines nobody thought to re-derive. The acceptance half moves to `pm` as `/pm:qa`, which reads the ticket through `pm`'s tracker adapters; `/fig:design-qa` keeps the design half — layout and spacing measured against the frame at the version the last hand-over line pinned, copy compared as text, each drawn state produced before it is judged, each width the design draws — and writes a behaviour problem it happens on as *needs confirmation*, naming `/pm:qa`. The baseline lookup, the pinned-version read and its live-file fall-backs, the report's delivery and every `qa.*` key in `figma-conventions.yaml` are unchanged; the key keeps its name so no config has to move. Renamed, hence the major version: `/fig:qa` → `/fig:design-qa`
