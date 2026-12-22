@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Build a QA completion report (one HTML page) from a round's report.json.
 
+    python3 qa-report.py report.json report.html --single-file
     python3 qa-report.py report.json report.html
-    python3 qa-report.py report.json report-share.html --single-file
 
-The page reads its evidence from the paths given in the JSON, relative to the HTML file, so keep
-the evidence folder beside it. With --single-file the evidence is written into the page instead —
-each file once, read from beside report.json — so the one HTML file can be sent to someone who
-does not have the folder; it comes out about a third larger than the evidence it carries, and the
-script prints its size. Every section is always written, in the same order; an empty list
+With --single-file the evidence is written into the page — each file once, read from beside
+report.json — so the one HTML file opens anywhere and can be sent to someone who does not have the
+folder. It comes out about a third larger than the evidence it carries, and the script prints its
+size. Its top bar carries a button that saves a copy named after the report, ready to send.
+Without the flag the page reads its evidence from the paths given in the JSON, relative to the
+HTML file, so the evidence folder has to stay beside it, and there is no button. Every section is always written, in the same order; an empty list
 is written as "none" rather than left out, because a reader cannot tell a missing section from a
 section with nothing in it.
 
@@ -77,6 +78,7 @@ LABELS = {
     "severity": "Severity", "frequency": "Frequency", "steps": "Reproduce",
     "deviations": "Deviations from plan", "risks": "Residual risk", "risk": "Risk", "impact": "Impact", "owner": "Handed to",
     "pass": "pass", "conditional": "pass with conditions", "fail": "fail",
+    "share": "Save a copy to send",
 }
 TONE = {"pass": "pass", "met": "pass", "fixed": "pass",
         "defect": "fail", "fail": "fail", "not met": "fail", "open": "fail",
@@ -200,6 +202,7 @@ def main(src: str, dst: str, single: bool = False) -> None:
             if p not in ev and f.is_file():
                 kind = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
                 ev[p] = f"data:{kind};base64,{base64.b64encode(f.read_bytes()).decode()}"
+        nav += f'<button id="share" type="button">{E(L["share"])}</button>'
         embed = ("<script>const EV=" + json.dumps(ev).replace("</", "<\\/")
                  + ';document.querySelectorAll("img[data-k]").forEach(i=>{if(EV[i.dataset.k])i.src=EV[i.dataset.k]})</script>')
     Path(dst).write_text(f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>{title}</title><style>{CSS}</style></head>'
@@ -213,6 +216,7 @@ CSS = '''
 *{box-sizing:border-box}body{margin:0;font:14px/1.65 -apple-system,"Apple SD Gothic Neo","Segoe UI",sans-serif;color:var(--ink);background:#f5f5f7}
 nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:8px 32px;display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
 nav a{color:var(--sub);text-decoration:none}nav a:hover{color:var(--ink)}
+#share{margin-left:auto;font:inherit;font-weight:600;color:#fff;background:var(--ink);border:0;border-radius:6px;padding:3px 12px;cursor:pointer}
 main{max-width:1240px;margin:0 auto;padding:24px 32px 80px}
 header,section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 32px;margin-bottom:20px}
 .kicker{color:var(--sub);font-size:13px}h1{margin:4px 0 10px;font-size:28px}
@@ -242,7 +246,12 @@ figcaption{font-size:12px;color:var(--sub)}a{color:#0066cc}
 JS = ('document.addEventListener("click",e=>{const t=e.target,lb=document.getElementById("lb");'
       'if(t.dataset&&(t.dataset.full||t.dataset.k)){lb.querySelector("img").src=t.dataset.full||t.src;lb.querySelector("div").textContent=t.alt;lb.style.display="flex"}'
       'else if(t.closest("#lb")){lb.style.display="none"}});'
-      'document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("lb").style.display="none"})')
+      'document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("lb").style.display="none"});'
+      # the copy is this page as it was written: the pictures' bytes stay once, in EV, and are not serialised per <img>
+      'const sb=document.getElementById("share");if(sb)sb.addEventListener("click",()=>{const c=document.documentElement.cloneNode(true);'
+      'c.querySelectorAll("img[data-k],#lb img").forEach(i=>i.removeAttribute("src"));c.querySelector("#lb").removeAttribute("style");'
+      'const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["<!DOCTYPE html>"+c.outerHTML],{type:"text/html"}));'
+      'a.download=(document.title.replace(/[\\\\/:*?"<>|]+/g," ").trim()||"report")+".html";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})')
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if a != "--single-file"]

@@ -51,6 +51,8 @@ with tempfile.TemporaryDirectory() as t:
     check("no picture in the single file points at a path", 'src="evidence/' not in page)
     check("a missing evidence file is warned about, not fatal", "gone.png not found" in r.stderr and r.returncode == 0, r.stderr)
     check("the size is printed", "MB" in r.stdout, r.stdout)
+    check("the single file carries the button that saves a copy", 'id="share"' in page and "Save a copy to send" in page)
+    check("the folder page has no such button, since it could not carry its evidence", 'id="share"' not in (t / "round" / "report.html").read_text())
 
     r = subprocess.run([sys.executable, str(SCRIPT), str(src)], capture_output=True, text=True)
     check("a missing argument prints the usage with the flag", r.returncode != 0 and "--single-file" in r.stderr, r.stderr)
