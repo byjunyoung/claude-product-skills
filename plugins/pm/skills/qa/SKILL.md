@@ -1,7 +1,7 @@
 ---
 name: qa
 description: Verifies finished work on a dev or staging server against what it was accepted on — the QA lines and done conditions on its ticket — one parent at a time, with evidence for every line, then writes a completion report and, only after review, ticks the lines and leaves the sign-off. Triggers - "/pm:qa", "QA this epic", "run the acceptance checks", "write the QA report", "QA 해줘", "에픽 QA 해줘", "QA 리스트 돌려줘", "인수 검수 해줘", "QA 보고서 만들어줘".
-allowed-tools: AskUserQuestion, Read, Write, Edit, Bash, Glob, mcp__claude_ai_Notion__notion-fetch, mcp__claude_ai_Notion__notion-search, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__browser_batch, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__find, mcp__claude-in-chrome__read_page, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__gif_creator, mcp__claude-in-chrome__read_console_messages, mcp__claude-in-chrome__read_network_requests
+allowed-tools: AskUserQuestion, Read, Write, Edit, Bash, Glob, ListAgents, SendMessage, mcp__claude_ai_Notion__notion-fetch, mcp__claude_ai_Notion__notion-search, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__browser_batch, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__find, mcp__claude-in-chrome__read_page, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__gif_creator, mcp__claude-in-chrome__read_console_messages, mcp__claude-in-chrome__read_network_requests
 ---
 
 # qa — acceptance QA against the ticket, with a report a reviewer can sign
@@ -22,7 +22,7 @@ Work is finished when the conditions it was accepted on are true on a running bu
 
 - Checking a screen against its design — layout, spacing, copy, states as drawn → `/fig:design-qa`
 - Writing the QA lines or done conditions in the first place → `/pm:task publish --contract`
-- Filing the defects found as tickets → `/pm:task draft`, with the report as the source
+- Filing or fixing the defects found → the round's defect session, which runs `/pm:task` (step 4, *Handing a defect over*). This skill hands them over and carries on
 
 ## Inputs
 
@@ -85,7 +85,7 @@ Sort every line into one of these, and show the plan as a table before any verif
 | **needs confirmation** | Overtaken by a decision (step 2), or its baseline is missing |
 | **out of scope** | Production-only, after release — with why |
 
-Anything that has to be set up before a wait (data created today for a job that runs tonight) goes to the top of the plan with its deadline. The plan is a reading step — showing it is not asking for a go, unless a line would write to the server (step 4).
+Anything that has to be set up before a wait (data created today for a job that runs tonight) goes to the top of the plan with its deadline. Under the table, one line says where defects will go: the name of the session this round will open for them, or that they will be handed over as text (step 4). A user who does not want a session opened says so here. The plan is a reading step — showing it is not asking for a go, unless a line would write to the server (step 4).
 
 **`plan` mode ends here.**
 
@@ -93,8 +93,58 @@ Anything that has to be set up before a wait (data created today for a job that 
 
 - Run the *run now* lines in order, then the *needs a person* lines once the person is there. Follow `verification.md` throughout: the window in front, writes blocked, every line evidenced.
 - **The QA round may create data only where a line cannot be checked without it** (a record to see a scheduled change on). Show what will be created and how it will be restored or left, and wait for a go — this is the one write in the round. Everything else stays read-only.
-- Save evidence under `{report folder}/evidence/`, named `{line}-{step}-{what}`. Keep a working list as you go: line, verdict, what was seen (values, counts, the exact message on screen), evidence files.
+- Settle the report folder before the first line runs (*Where it goes*, step 5) — evidence and defects are written there as the round goes. Save evidence under `{report folder}/evidence/`, named `{line}-{step}-{what}`. Keep a working list as you go: line, verdict, what was seen (values, counts, the exact message on screen), evidence files.
 - A line whose verdict changes later in the round (a conditional resolved, a defect withdrawn) keeps its history: the report says what it was first and why it moved.
+
+### Handing a defect over
+
+**This session neither files nor fixes a defect.** It hands it to a separate session, one for the whole round, and goes on to the next line — so the round keeps its pace, and whoever fixes a thing is not the one who signs it off. That holds for a one-line fix too.
+
+What is handed over depends on the verdict:
+
+| Verdict | Then |
+|---|---|
+| **defect** | Handed over now — by `verification.md` it has been reproduced twice and checked against its baseline and later decisions |
+| **needs confirmation** | Asked of the user first, with its evidence, while the next lines go on. Handed over only once they call it a defect |
+| **intermittent**, **conditional**, **not verified** | Stays in the round and in the report |
+
+**1. Write it down** as `{report folder}/defects/{id}.md`. The file is what is handed over, whichever way it travels:
+
+```
+{the defect, in the defect form of verification.md — evidence as absolute paths,
+ expected with the baseline's sentence quoted and linked}
+
+· Parent: the ticket under QA, with its link
+· QA line: number, and the line exactly as written
+· Seen on: server, build, account by its role, the data used
+· Do not touch: records, stores, settings or screens the user put off limits, or "none named"
+· Already decided: decisions that bear on this, with where each was made, or "none"
+```
+
+No password, token or login goes in the file or in a message. An account is named by its role; the user signs in.
+
+**2. Hand it over.** The session's name is `{parent id} QA defects {round date}` — the id as the tracker writes it (`#123`), the date being the one in the report folder's name, so the same round always finds the same session.
+
+- **`ListAgents` lists that name** → `SendMessage` to it: the defect's one-line summary first, then the file's absolute path.
+- **It is not listed, and `claude --bg` runs here** → open it from the folder this session runs in, so it finds the same config, then send it that same message once it is listed. The message is what gives it an address to reply to. Write every path in the prompt out in full: the new session does not know what `${CLAUDE_PLUGIN_ROOT}` stands for.
+
+```bash
+claude --bg -n "{parent id} QA defects {round date}" "Read ${CLAUDE_PLUGIN_ROOT}/skills/qa/defect-session.md and follow it. Round folder: {report folder, absolute}"
+```
+
+- **Either tool is missing, or a send or the opening fails** → give the user the quoted prompt above, filled in, to paste into a new session opened in this same folder, and carry on. Later defects go into the same folder; name each one as it is added.
+
+Tell the user in one line what was handed over and where — the ticket's preview and its go will be asked in that session, not here. Then the next QA line.
+
+**3. When a result comes back** — a message, or a `## Result` in the defect's file. Read that section in every defect file before building the report and again before closing, since a message can be missed.
+
+- **Fixed on the server** → the message is a reason to look, not the verdict. Read the build from the page, run the line again here with new evidence, and run again any line already passed that *Also touched* reaches. Passes → the line is *pass* and the defect *fixed*. Still fails → it stays a defect, and goes back to the same session: add a `## Sent back` section to its file — the build, what was seen, the new evidence — then send the message as before, or tell the user to pass it on.
+- **Filed, not fixed here** → the line stays a defect, the defect stays *open*, and its history carries the ticket's link.
+- **Not a defect** → put the reason to the user. They decide whether it is withdrawn.
+
+Every change keeps its history: the first verdict, the ticket, the build it was fixed on, the date. A build that moved during the round is a deviation from plan — the report's head names the latest build, and its deviations say which lines were run on which. Where the report was already written, rebuild it; where the user had already reviewed it, the changed report is reviewed again before step 6.
+
+The round does not wait for fixes. The report is written with whatever is open, and the sign-off stays in this session.
 
 ## 5. The completion report
 
@@ -117,7 +167,7 @@ The sections, and where each comes from:
 | 4 | Scope — checked, not checked and why, lines removed and the decision that removed them | step 3 |
 | 5 | Environment and method — server, build, account scope, browser and widths, how writes were blocked and how many were refused, the verdict rule, the evidence rule | step 4 |
 | 6 | Traceability — line as written (expected), what was seen (actual), verdict, requirement and task, evidence thumbnails | the lines table and the working list |
-| 7 | Defects and items needing confirmation — in the defect form of `verification.md`; withdrawn ones kept as withdrawn | step 4 |
+| 7 | Defects and items needing confirmation — in the defect form of `verification.md`; withdrawn ones kept as withdrawn, each one handed over with its ticket's link in its history | step 4 and the defect files |
 | 8 | Deviations from plan, and residual risk — what moved and why; each risk with its impact and where it was handed | steps 2–4, and every coverage gap from step 2 |
 | 9 | Sign-off and history — the ticket's timeline as the tracker shows it, the review, the signal left | step 1 and step 6 |
 | A | Evidence gallery, in line order | the evidence folder |
@@ -146,4 +196,5 @@ and close with the go question. After the write, read the ticket back — the bo
 - **Verified** — the counts, and where the evidence is
 - **Not verified**, with the reason — no line silently skipped
 - **Changes left behind** — data created or changed and not restored, or "none, N writes refused"
+- **Handed over** — each defect with the session it went to and its ticket, or "not filed yet"
 - **Waiting** — lines after a wait or in round 2, each with when it can run
