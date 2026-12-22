@@ -107,7 +107,7 @@ The round is run with the user following it, not ahead of them and handed over a
 - **A "just do it" answers the question it was given to.** Said in reply to a small question inside a line — may this setting be switched off and back on — it settles that question and others of its size: a step inside a line that can be undone is taken without asking. It does not make the round an unattended one, and it does not reach past the end of the parent.
 - Run the *run now* lines in order, then the *needs a person* lines once the person is there. Follow `verification.md` throughout: the window in front, writes blocked, every line evidenced.
 - **The QA round may create data only where a line cannot be checked without it** (a record to see a scheduled change on), and only what the screen itself can create — what it cannot is asked for (*Asking for what only someone else can produce*). Show what will be created and how it will be restored or left, and wait for a go — this is the one write in the round. Everything else stays read-only.
-- Settle the report folder before the first line runs (*Where it goes*, step 5) — evidence and defects are written there as the round goes. Save evidence under `{report folder}/evidence/`, named `{line}-{step}-{what}`. Keep a working list as you go: line, verdict, what was seen (values, counts, the exact message on screen), evidence files.
+- Settle the report folder before the first line runs (*Where it goes*, step 5) — evidence and defects are written there as the round goes. Save evidence under `{report folder}/evidence/`, named `{line}-{step}-{what}`. Keep a working list as you go: line, verdict, what was done step by step, what was seen (values, counts, the exact message on screen), and each evidence file with what it shows — the report's steps, observations and captions are written from this list (step 5, *How it is written*).
 - A line whose verdict changes later in the round (a conditional resolved, a defect withdrawn) keeps its history: the report says what it was first and why it moved.
 
 | The thought | What holds |
@@ -196,15 +196,30 @@ The sections, and where each comes from:
 | 3 | Done conditions against results | the done-conditions table |
 | 4 | Scope — checked, not checked and why (a line waiting on a request names the request), lines removed and the decision that removed them | steps 3–4 |
 | 5 | Environment and method — server, build, account scope, browser and widths, how writes were blocked and how many were refused, the verdict rule, the evidence rule | step 4 |
-| 6 | Traceability — line as written (expected), what was seen (actual), verdict, requirement and task, evidence thumbnails | the lines table and the working list |
+| 6 | Traceability — the line as written (expected); what was done, what was seen and notes (actual); verdict; requirement and task; evidence thumbnails, each with its caption and marked a recording or a capture | the lines table and the working list |
 | 7 | Defects and items needing confirmation — in the defect form of `verification.md`; withdrawn ones kept as withdrawn, each one handed over with its ticket's link in its history | step 4 and the defect files |
 | 8 | Deviations from plan, and residual risk — what moved and why; each risk with its impact and where it was handed | steps 2–4, and every coverage gap from step 2 |
 | 9 | Sign-off and history — the ticket's timeline as the tracker shows it, the review, the signal left | step 1 and step 6 |
-| A | Evidence gallery, in line order | the evidence folder |
+| A | Evidence gallery, in line order, each picture under its caption | the evidence folder |
 
 The verdict is one of: **pass** (every line run is pass, no open defect), **pass with conditions** (pass, but a done condition or a risk has to be met before release — name it), **fail** (an open defect at the top two severities). The recommendation is the sentence a reviewer acts on — release, release after X, or hold.
 
 Write the report for the person who signs it, who did not watch the round: every number the summary states is visible in a section below, every verdict has its evidence beside it, and nothing says "verified" that section 5 does not explain how.
+
+**How it is written.** The working list is notes; the report is a document. Nothing is pasted across — each entry is rewritten into the slots below, in the written register of the language the team writes its documents in.
+
+| Slot in `report.json` | Holds | Written as |
+|---|---|---|
+| a line's `steps` | what was done to reach the result | one action per item, in order — they come out numbered |
+| a line's `actual` | what the screen or the response showed | a list, one observation per item, each a full sentence carrying its value |
+| a line's `notes` | everything else about the line: the build, what was restored, where a defect was handed, an inference, said to be one | a list, one thing per item |
+| an evidence entry's `caption` | what the picture shows, so the recording and the captures of one line can be told apart without opening them | a noun phrase, written when the file is saved |
+| every other cell — a defect's expected, actual and history, a done condition's grounds, a method row, a risk and its impact | one thing | a sentence; a cell that needs a second sentence is a list, one thing per item |
+
+- **Full sentences, in the document register.** Each has its subject, object and verb, and uses the ticket's and the spec's words. Where the language marks formality in how a sentence ends, every sentence takes the plain form its documents are written in — the report is not a message to the reviewer, so it does not take the polite form a message or a reply would. Note shorthand — clipped endings, an arrow or `=` standing in for a verb, numbered asides inside a sentence, the tester's own word for a state — belongs to the working list. `sale switch off, 2x, ok` is a note. In the report it is `The sale switch is off.` under `actual`, and `Checked twice; both responses carried onSale false.` under `notes`.
+- **What is quoted is quoted exactly**: the QA line in `expected`, a message read off the screen, a sentence from the spec. Its wording is not the report's to change.
+- **The summary's sentences, the scope lists, the deviations and the recommendation** are written the same way, one fact per item.
+- The script warns about a cell left as one long paragraph and about evidence without a caption. Build the report until it warns about neither.
 
 **Where it goes.** The folder is `qa.report_dir` with `{date}-{target}` under it; where `qa.report_dir` is null, ask once and offer the current folder. The evidence stays in the `evidence/` folder as the round's record, and the page carries its own copy of it, so `report.html` opens on its own. After writing it, open it for the user, and put the summary — the verdict, the counts, every defect and *needs confirmation* item with its evidence shown — in the response itself. Then stop: step 6, and the next parent where more than one was named, wait for the user's answer on this report.
 
