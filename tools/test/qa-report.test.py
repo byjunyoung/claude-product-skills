@@ -51,7 +51,7 @@ with tempfile.TemporaryDirectory() as t:
     check("no picture in the single file points at a path", 'src="evidence/' not in page)
     check("a missing evidence file is warned about, not fatal", "gone.png not found" in r.stderr and r.returncode == 0, r.stderr)
     check("the size is printed", "MB" in r.stdout, r.stdout)
-    check("the contents bar comes after the title and the verdict, not above them", 0 < page.index("</header>") < page.index("<nav>") < page.index("<main>"))
+    check("the contents bar comes after the title and the verdict, not above them", 0 < page.index("<main>") < page.index("</header>") < page.index("<nav>") < page.index("<section"))
     check("a jump to a section or a line stops below the bar", "scroll-margin-top" in page)
     linked = t / "round" / "linked.json"
     linked.write_text(json.dumps({**REPORT, "share_url": "https://example.com/r/1", "labels": {"download": "Save"}}))

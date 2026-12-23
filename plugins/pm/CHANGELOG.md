@@ -1,5 +1,9 @@
 # pm
 
+## 0.57.1 — 2026-12-23
+
+- **`/pm:qa`'s contents bar is a card in the page's column.** 0.57.0 moved it under the header but left it a band across the whole window, its first link at the window's edge while everything else on the page sat in the centred column — on a wide window it read as a stray strip between two cards. It is now as wide as the cards, drawn like them, with its links starting where their text starts, and it stays that width when it sticks to the top
+
 ## 0.57.0 — 2026-12-23
 
 - **`/pm:qa`'s report no longer carries a Share button.** Its **Download** made a second copy of a file the reader already had when the page was opened from disk, and did nothing on a published page, where the host blocks downloads. Publishing the page for a link went with it: a round's recordings put the single file past what a page host takes for one page more often than not, so the link could not be promised. `qa-report.py` drops the button, its menu, `share_url` and the labels `share`, `download`, `download_hint`, `copy_link` and `copied`; a `report.json` that still carries them builds as before, and they are ignored. To pass a report on, the skill gives the path of `report.html` and the user sends the file. `allowed-tools` loses the two publishing tools

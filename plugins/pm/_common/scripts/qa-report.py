@@ -256,7 +256,7 @@ def main(src: str, dst: str, single: bool = False) -> None:
         embed = ("<script>const EV=" + json.dumps(ev).replace("</", "<\\/")
                  + ';document.querySelectorAll("img[data-k]").forEach(i=>{if(EV[i.dataset.k])i.src=EV[i.dataset.k]})</script>')
     Path(dst).write_text(f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>{title}</title><style>{CSS}</style></head>'
-                         f'<body><div class="top">{S[0]}</div><nav>{nav}</nav><main>{"".join(S[1:])}</main><div id="lb"><img alt=""><div></div></div>{embed}<script>{JS}</script></body></html>')
+                         f'<body><main>{S[0]}<nav><div>{nav}</div></nav>{"".join(S[1:])}</main><div id="lb"><img alt=""><div></div></div>{embed}<script>{JS}</script></body></html>')
     if single:
         print(f"{dst}: {Path(dst).stat().st_size / 1048576:.1f} MB, {len(ev)} evidence files inside")
 
@@ -264,9 +264,10 @@ def main(src: str, dst: str, single: bool = False) -> None:
 CSS = '''
 :root{--ink:#1d1d1f;--sub:#6e6e73;--line:#e3e3e8;--pass:#1a7f37;--passbg:#e8f5ec;--fail:#c62828;--failbg:#fdecea;--later:#9a6700;--laterbg:#fff4d6}
 *{box-sizing:border-box}body{margin:0;font:14px/1.65 -apple-system,"Apple SD Gothic Neo","Segoe UI",sans-serif;color:var(--ink);background:#f5f5f7;word-break:keep-all;overflow-wrap:anywhere}
-nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:8px 32px;display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;font-size:13px}
-nav a{color:var(--sub);text-decoration:none}nav a:hover{color:var(--ink)}section,tr[id]{scroll-margin-top:56px}
-.top{max-width:1240px;margin:0 auto;padding:24px 32px 0}main{max-width:1240px;margin:0 auto;padding:24px 32px 80px}
+nav{position:sticky;top:8px;z-index:5;margin-bottom:20px;font-size:13px}nav:before{content:"";position:absolute;left:-1px;right:-1px;top:-8px;height:22px;background:#f5f5f7}
+nav div{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 32px;display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+nav a{color:var(--sub);text-decoration:none}nav a:hover{color:var(--ink)}section,tr[id]{scroll-margin-top:68px}
+main{max-width:1240px;margin:0 auto;padding:24px 32px 80px}
 header,section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 32px;margin-bottom:20px}
 .kicker{color:var(--sub);font-size:13px}h1{margin:4px 0 10px;font-size:28px}
 .meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--sub);font-size:13px}
@@ -295,7 +296,7 @@ figcaption{font-size:12px;line-height:1.45;color:var(--sub);margin-top:4px}a{col
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
 #lb img{max-width:94vw;max-height:90vh;border-radius:6px}#lb div{position:absolute;bottom:16px;color:#ddd;font-size:13px}
 @media (max-width:900px){.cols,.cols2{grid-template-columns:1fr}.cards{grid-template-columns:repeat(3,1fr)!important}}
-@media print{nav,#lb{display:none}body{background:#fff}section,header{break-inside:avoid;border:0}}'''
+@media print{nav,#lb{display:none}body,nav:before{background:#fff}section,header{break-inside:avoid;border:0}}'''
 JS = ('document.addEventListener("click",e=>{const t=e.target,lb=document.getElementById("lb");'
       'if(t.dataset&&(t.dataset.full||t.dataset.k)){lb.querySelector("img").src=t.dataset.full||t.src;lb.querySelector("div").textContent=t.alt;lb.style.display="flex"}'
       'else if(t.closest("#lb")){lb.style.display="none"}});'
