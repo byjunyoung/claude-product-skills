@@ -7,10 +7,9 @@
 With --single-file the evidence is written into the page — each file once, read from beside
 report.json — so the one HTML file opens anywhere and can be sent to someone who does not have the
 folder. It comes out about a third larger than the evidence it carries, and the script prints its
-size. Its top bar carries a Share button: Download saves a copy named after the report, and Copy
-link is there once report.json carries share_url.
+size. To pass the report on, that file is what is sent.
 Without the flag the page reads its evidence from the paths given in the JSON, relative to the
-HTML file, so the evidence folder has to stay beside it, and there is no button. Every section is always written, in the same order; an empty list
+HTML file, so the evidence folder has to stay beside it. Every section is always written, in the same order; an empty list
 is written as "none" rather than left out, because a reader cannot tell a missing section from a
 section with nothing in it.
 
@@ -31,7 +30,6 @@ recording or a capture (told from its extension); evidence without one is counte
 {
   "labels": {...},                 # optional: overrides for any heading or word below (see LABELS)
   "title": "…",                    # what was verified, in the team's words
-  "share_url": "https://…",        # optional: where the report is published; adds Copy link to Share (--single-file)
   "kicker": "…",                   # the line above the title — release or milestone, "QA completion report"
   "ticket": {"id": "#123", "url": "…"},
   "meta": ["dev-server", "build abc123", "2026-01-31", "run by …", "reviewed by …"],
@@ -95,8 +93,6 @@ LABELS = {
     "severity": "Severity", "frequency": "Frequency", "steps": "Reproduce",
     "deviations": "Deviations from plan", "risks": "Residual risk", "risk": "Risk", "impact": "Impact", "owner": "Handed to",
     "pass": "pass", "conditional": "pass with conditions", "fail": "fail",
-    "share": "Share", "download": "Download", "download_hint": "Download this report as one file, with its evidence inside",
-    "copy_link": "Copy link", "copied": "Link copied",
 }
 RECORDED = {".gif", ".apng", ".mp4", ".webm", ".mov"}  # evidence that moves; anything else is a capture
 LONG = 160  # a line's or a defect's cell, or one item of its list, past this many characters is warned about
@@ -257,18 +253,10 @@ def main(src: str, dst: str, single: bool = False) -> None:
             if p not in ev and f.is_file():
                 kind = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
                 ev[p] = f"data:{kind};base64,{base64.b64encode(f.read_bytes()).decode()}"
-        ico = lambda d: (f'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="{d}" fill="none" stroke="currentColor" '
-                         'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-        down, up, chain = "M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 12.5h11", "M8 10V2m0 0L4.5 5.5M8 2l3.5 3.5M3 8v5.5h10V8", "M6.5 9.5l3-3M7 4.5l1-1a2.5 2.5 0 013.5 3.5l-1 1M9 11.5l-1 1A2.5 2.5 0 014.5 9l1-1"
-        url = d.get("share_url")
-        nav += (f'<div id="sharewrap"><button id="share" type="button" aria-haspopup="menu" aria-expanded="false">{ico(up)}{E(L["share"])}</button>'
-                f'<div id="sharemenu" role="menu" hidden><button id="dl" type="button" role="menuitem" title="{A(L["download_hint"])}">{ico(down)}{E(L["download"])}</button>'
-                + (f'<button id="cl" type="button" role="menuitem" data-url="{A(url)}" data-done="{A(L["copied"])}">{ico(chain)}<span>{E(L["copy_link"])}</span></button>' if url else "")
-                + "</div></div>")
         embed = ("<script>const EV=" + json.dumps(ev).replace("</", "<\\/")
                  + ';document.querySelectorAll("img[data-k]").forEach(i=>{if(EV[i.dataset.k])i.src=EV[i.dataset.k]})</script>')
     Path(dst).write_text(f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>{title}</title><style>{CSS}</style></head>'
-                         f'<body><nav>{nav}</nav><main>{"".join(S)}</main><div id="lb"><img alt=""><div></div></div>{embed}<script>{JS}</script></body></html>')
+                         f'<body><div class="top">{S[0]}</div><nav>{nav}</nav><main>{"".join(S[1:])}</main><div id="lb"><img alt=""><div></div></div>{embed}<script>{JS}</script></body></html>')
     if single:
         print(f"{dst}: {Path(dst).stat().st_size / 1048576:.1f} MB, {len(ev)} evidence files inside")
 
@@ -276,12 +264,9 @@ def main(src: str, dst: str, single: bool = False) -> None:
 CSS = '''
 :root{--ink:#1d1d1f;--sub:#6e6e73;--line:#e3e3e8;--pass:#1a7f37;--passbg:#e8f5ec;--fail:#c62828;--failbg:#fdecea;--later:#9a6700;--laterbg:#fff4d6}
 *{box-sizing:border-box}body{margin:0;font:14px/1.65 -apple-system,"Apple SD Gothic Neo","Segoe UI",sans-serif;color:var(--ink);background:#f5f5f7;word-break:keep-all;overflow-wrap:anywhere}
-nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:8px 32px;display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
-nav a{color:var(--sub);text-decoration:none}nav a:hover{color:var(--ink)}
-#sharewrap{margin-left:auto;position:relative}#share{font:inherit;font-weight:600;color:#fff;background:var(--ink);border:0;border-radius:6px;padding:3px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-#sharemenu{position:absolute;right:0;top:calc(100% + 6px);min-width:170px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:4px}#sharemenu[hidden]{display:none}
-#sharemenu button{display:flex;align-items:center;gap:8px;width:100%;font:inherit;color:var(--ink);background:none;border:0;border-radius:5px;padding:7px 10px;cursor:pointer;text-align:left;white-space:nowrap}#sharemenu button:hover{background:#f2f2f5}
-main{max-width:1240px;margin:0 auto;padding:24px 32px 80px}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:8px 32px;display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;font-size:13px}
+nav a{color:var(--sub);text-decoration:none}nav a:hover{color:var(--ink)}section,tr[id]{scroll-margin-top:56px}
+.top{max-width:1240px;margin:0 auto;padding:24px 32px 0}main{max-width:1240px;margin:0 auto;padding:24px 32px 80px}
 header,section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 32px;margin-bottom:20px}
 .kicker{color:var(--sub);font-size:13px}h1{margin:4px 0 10px;font-size:28px}
 .meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--sub);font-size:13px}
@@ -314,21 +299,8 @@ figcaption{font-size:12px;line-height:1.45;color:var(--sub);margin-top:4px}a{col
 JS = ('document.addEventListener("click",e=>{const t=e.target,lb=document.getElementById("lb");'
       'if(t.dataset&&(t.dataset.full||t.dataset.k)){lb.querySelector("img").src=t.dataset.full||t.src;lb.querySelector("div").textContent=t.alt;lb.style.display="flex"}'
       'else if(t.closest("#lb")){lb.style.display="none"}});'
-      'document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("lb").style.display="none"});'
-      # Share opens a menu. Download saves this page as it was written: the pictures' bytes stay once, in EV, and are
-      # not serialised per <img>; the menu is closed in the copy. Copy link is there only when report.json carries share_url.
-      'const sb=document.getElementById("share"),sm=document.getElementById("sharemenu");if(sb){'
-      'const shut=()=>{sm.hidden=true;sb.setAttribute("aria-expanded","false")};'
-      'sb.addEventListener("click",e=>{e.stopPropagation();sm.hidden=!sm.hidden;sb.setAttribute("aria-expanded",String(!sm.hidden))});'
-      'document.addEventListener("click",e=>{if(!e.target.closest("#sharewrap"))shut()});'
-      'document.addEventListener("keydown",e=>{if(e.key==="Escape")shut()});'
-      'document.getElementById("dl").addEventListener("click",()=>{shut();const c=document.documentElement.cloneNode(true);'
-      'c.querySelectorAll("img[data-k],#lb img").forEach(i=>i.removeAttribute("src"));c.querySelector("#lb").removeAttribute("style");'
-      'const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["<!DOCTYPE html>"+c.outerHTML],{type:"text/html"}));'
-      'a.download=(document.title.replace(/[\\\\/:*?"<>|]+/g," ").trim()||"report")+".html";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});'
-      'const cl=document.getElementById("cl");if(cl)cl.addEventListener("click",async()=>{const u=cl.dataset.url,s=cl.querySelector("span"),w=s.textContent;'
-      'try{await navigator.clipboard.writeText(u)}catch(_){const x=document.createElement("textarea");x.value=u;document.body.appendChild(x);x.select();document.execCommand("copy");x.remove()}'
-      's.textContent=cl.dataset.done;setTimeout(()=>{s.textContent=w;shut()},1200)})}')
+      'document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("lb").style.display="none"});')
+
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if a != "--single-file"]

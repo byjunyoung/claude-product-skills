@@ -1,7 +1,7 @@
 ---
 name: qa
 description: Verifies finished work on a dev or staging server against what it was accepted on — the QA lines and done conditions on its ticket — one parent at a time, with evidence for every line, then writes a completion report and, only after review, ticks the lines and leaves the sign-off. Triggers - "/pm:qa", "QA this epic", "run the acceptance checks", "write the QA report", "QA 해줘", "에픽 QA 해줘", "QA 리스트 돌려줘", "인수 검수 해줘", "QA 보고서 만들어줘".
-allowed-tools: AskUserQuestion, Read, Write, Edit, Bash, Glob, ListAgents, SendMessage, mcp__claude-artifacts__guide, mcp__claude-artifacts__publish_files, mcp__claude_ai_Notion__notion-fetch, mcp__claude_ai_Notion__notion-search, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__browser_batch, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__find, mcp__claude-in-chrome__read_page, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__gif_creator, mcp__claude-in-chrome__read_console_messages, mcp__claude-in-chrome__read_network_requests
+allowed-tools: AskUserQuestion, Read, Write, Edit, Bash, Glob, ListAgents, SendMessage, mcp__claude_ai_Notion__notion-fetch, mcp__claude_ai_Notion__notion-search, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__browser_batch, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__find, mcp__claude-in-chrome__read_page, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__gif_creator, mcp__claude-in-chrome__read_console_messages, mcp__claude-in-chrome__read_network_requests
 ---
 
 # qa — acceptance QA against the ticket, with a report a reviewer can sign
@@ -224,12 +224,7 @@ Write the report for the person who signs it, who did not watch the round: every
 
 **Where it goes.** The folder is `qa.report_dir` with `{date}-{target}` under it; where `qa.report_dir` is null, ask once and offer the current folder. The evidence stays in the `evidence/` folder as the round's record, and the page carries its own copy of it, so `report.html` opens on its own. After writing it, open it for the user, and put the summary — the verdict, the counts, every defect and *needs confirmation* item with its evidence shown — in the response itself. Then stop: step 6, and the next parent where more than one was named, wait for the user's answer on this report.
 
-**Sending it.** Built with `--single-file`, `report.html` carries its evidence and opens wherever it lands. When the user wants the report to reach someone else, offer the two ways out:
-
-- **A file.** The **Share** button at the top right of the page opens a menu, and its **Download** saves a copy named after the report into the browser's download folder (`labels.share` and `labels.download` rename them). The user sends that copy, or `report.html` itself, through whatever channel they like.
-- **A link.** Where this session has a tool that publishes a page and hands back a link, publish `report.html` with it, following that tool's own rules, and give the user the link. Then write the link into `report.json` as `share_url` and build `report.html` again, so the page's own Share menu carries **Copy link** from then on. It is published private where the tool allows; who may open it is the user's to set, and is never set here. No such tool, or a file past the tool's size limit → say which, and fall back to the file.
-
-Before either leaves the team, say in one line that every capture of the round goes with it. Sending, and opening a link up to anyone, are the user's. A report rebuilt after a verdict moved is a new file: a copy already sent, or a page already published, is out of date until it is sent or published again — say so.
+**Sending it.** Built with `--single-file`, `report.html` carries its evidence and opens wherever it lands. When the user wants the report to reach someone else, that file is what is sent: give its path, and the user sends it through whatever channel they like. Before it leaves the team, say in one line that every capture of the round goes with it. Sending is the user's. A report rebuilt after a verdict moved is a new file: a copy already sent is out of date until it is sent again — say so.
 
 ## 6. Closing — only after the user has reviewed the report
 
