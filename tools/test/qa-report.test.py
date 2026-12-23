@@ -51,13 +51,13 @@ with tempfile.TemporaryDirectory() as t:
     check("no picture in the single file points at a path", 'src="evidence/' not in page)
     check("a missing evidence file is warned about, not fatal", "gone.png not found" in r.stderr and r.returncode == 0, r.stderr)
     check("the size is printed", "MB" in r.stdout, r.stdout)
-    check("the single file carries Share with Download under it", 'id="share"' in page and "Share</button>" in page and "Download</button>" in page)
-    check("with no share_url there is no Copy link", 'id="cl"' not in page)
+    check("the contents bar comes after the title and the verdict, not above them", 0 < page.index("</header>") < page.index("<nav>") < page.index("<main>"))
+    check("a jump to a section or a line stops below the bar", "scroll-margin-top" in page)
     linked = t / "round" / "linked.json"
-    linked.write_text(json.dumps({**REPORT, "share_url": "https://example.com/r/1"}))
+    linked.write_text(json.dumps({**REPORT, "share_url": "https://example.com/r/1", "labels": {"download": "Save"}}))
     subprocess.run([sys.executable, str(SCRIPT), str(linked), str(out), "--single-file"], capture_output=True, text=True)
-    check("share_url puts Copy link in the menu, carrying the link", 'id="cl"' in out.read_text() and 'data-url="https://example.com/r/1"' in out.read_text())
-    check("the folder page has no such button, since it could not carry its evidence", 'id="share"' not in (t / "round" / "report.html").read_text())
+    check("neither page carries a Share button, and a share_url or label left in an older report.json is ignored",
+          not any(w in p for p in (page, out.read_text(), (t / "round" / "report.html").read_text()) for w in ("share", "Download", "example.com/r/1")))
 
     # Cells written as lists, a line's steps and notes, and captioned evidence.
     (t / "round" / "evidence" / "3-1-save.gif").write_bytes(PNG)
