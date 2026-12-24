@@ -59,7 +59,12 @@
  *            page that holds their masters"). This audit never grades them, and a draft component's
  *            colours turn up nowhere else. No half changes pass or a count.
  *   collect  { dictionary: { [hex]: [{ key, scopes }] },
- *              unbound: [{ hex, kind, count, nodes, grade, nearest, tokens }], inInstance: [{ hex, count, source }], note? }
+ *              unbound: [{ hex, kind, count, nodes, grade, nearest, tokens }], inInstance: [{ hex, count, source }],
+ *              collections: [{ key, name, remote, count }], note? }
+ *            collections says where the colour variables bound on the page come from: a row per variable
+ *            collection, count the paints bound to it anywhere on the page (the dictionary's reach),
+ *            sorted by count then key. key is what search_design_system returns as variableSetKey, so
+ *            /fig:tokens can name the library the page is drawn with, not just one the file is connected to.
  *            The dictionary keeps each token's scopes beside its key (null where they cannot be read).
  *            unbound has a row per colour and kind ("fill", "text", "stroke", "effect"), split again
  *            where the tokens that fit differ (a frame's fill and a shape's), so every token a row
@@ -295,10 +300,14 @@ if (scope && scope.missing) {
 // ── The dictionary: colour key → the keys of the colour variables that resolve to it ──
 // `seenAs` keeps, per bound variable, the colours its paints show. That is the evidence that stands in
 // where the variable's own value cannot be read — a library collection the sandbox does not return.
-const seenAs = new Map();
+const seenAs = new Map(), uses = new Map();   // uses: variable id → paints bound to it
 const gather = n => {
   for (const c of coloursOf(n))
-    if (c.varId) { if (!seenAs.has(c.varId)) seenAs.set(c.varId, new Set()); seenAs.get(c.varId).add(c.key); }
+    if (c.varId) {
+      if (!seenAs.has(c.varId)) seenAs.set(c.varId, new Set());
+      seenAs.get(c.varId).add(c.key);
+      uses.set(c.varId, (uses.get(c.varId) || 0) + 1);
+    }
   if (n.children) for (const ch of n.children) gather(ch);
 };
 for (const n of page.children) gather(n);
@@ -358,7 +367,7 @@ const withNote = (o, extra) => {
 
 if (scope && scope.excluded) {
   const why = `section ${SEC} is excluded by pages.exclude_sections; nothing audited`;
-  return COLLECT ? withNote({ dictionary, unbound: [], inInstance: [] }, why) : withNote({ pass: true, findings: [] }, why);
+  return COLLECT ? withNote({ dictionary, unbound: [], inInstance: [], collections: [] }, why) : withNote({ pass: true, findings: [] }, why);
 }
 if (!dictKeys.length && !COLLECT)
   return { pass: true, findings: [], note: found
@@ -443,7 +452,15 @@ if (COLLECT) {
     .sort((x, y) => byCount(x, y) || cmp(x.kind, y.kind) || x.grade - y.grade);
   const inInstance = [...inInst].map(([k, count]) => { const [source, hex] = k.split("\n"); return { hex, count, source }; })
     .sort((x, y) => byCount(x, y) || cmp(x.source, y.source));
-  return withNote({ dictionary, unbound, inInstance }, dictKeys.length || found ? null : "no colour tokens found in this file");
+  const from = new Map();
+  for (const [id, count] of uses) {
+    const v = await getVar(id), col = v && v.resolvedType === "COLOR" ? await getCol(v.variableCollectionId) : null;
+    if (!col) continue;
+    if (!from.has(col.key)) from.set(col.key, { key: col.key, name: col.name, remote: col.remote === true, count: 0 });
+    from.get(col.key).count += count;
+  }
+  const collections = [...from.values()].sort((x, y) => y.count - x.count || cmp(x.key, y.key));
+  return withNote({ dictionary, unbound, inInstance, collections }, dictKeys.length || found ? null : "no colour tokens found in this file");
 }
 
 // One finding per node, colour and outcome: the kinds that colour grades the same for on that node are

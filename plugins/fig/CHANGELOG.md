@@ -1,5 +1,9 @@
 # fig
 
+## 4.1.0 — 2026-12-24
+
+- **On `library: auto`, `/fig:tokens` picks the library the page is drawn with, not one the file is connected to.** A file halfway through a design-system move has the old and the new version connected at once, so the connected list cannot say which one its tokens should come from, and teams wrote the library name and its token groups into the config by hand — where both went stale at the next version. The scan now returns `collections`, the variable collections the page's colour tokens come from with how many paints use each, and the skill matches the most used one to its library by key. An empty `token_prefixes` searches that whole library. A page that binds no token yet gets a question instead of a guess. A library or groups the config names are used as before, and `/fig:lint`'s findings do not change
+
 ## 4.0.1 — 2026-12-22
 
 - **`_common/verification.md`: a state only someone else can produce is asked for before it is written off.** Where a check needs a record made on the server, a value changed there or a setting switched on, whoever can produce it is asked during the round, with the request shown to the user first; *not verified* and *conditional* are what the line ends in when that request went unanswered. The file is shared byte for byte with `pm`, where `/pm:qa` 0.54.0 builds its *needs a request* bucket on it

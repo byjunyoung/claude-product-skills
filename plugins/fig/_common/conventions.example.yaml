@@ -186,8 +186,8 @@ annotations:
   max_per_screen: 2          # more pins than this on one screen is a warning
   same_text_screens: 3       # the same pin text on this many screens or more is a warning (clone residue)
 design_system:
-  library: auto                               # auto = detect the library the file is connected to
-  token_prefixes: []                          # token groups to look up  e.g. ["fill/", "border/", "icon/"]
+  library: auto                               # auto = the library whose tokens the page already uses
+  token_prefixes: []                          # token groups to look up  e.g. ["fill/", "border/", "icon/"]; empty = the whole library
   # Largest per-channel difference (0–255, opacity aside) at which an unbound colour counts as near
   # a token scoped for its property. /fig:lint blocks only an exact match, colour and opacity both,
   # with a token scoped for that property; a near one is a warning, since snapping it changes the

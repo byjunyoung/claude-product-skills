@@ -250,7 +250,7 @@ test("no colour tokens → pass with note, no findings", async () => {
 });
 
 test("collect mode returns the dictionary and graded aggregates", async () => {
-  const C2 = { id: "c2", defaultModeId: "light" };
+  const C2 = { id: "c2", key: "set:lib", name: "Color", remote: true, defaultModeId: "light" };
   const lib = {
     collections: [C1, C2],
     vars: [
@@ -287,8 +287,31 @@ test("collect mode returns the dictionary and graded aggregates", async () => {
       { hex: "#FF0000", kind: "fill", count: 1, nodes: ["id:Alert"], grade: 3, nearest: null, tokens: [] },
     ],
     inInstance: [],
+    collections: [{ key: "set:lib", name: "Color", remote: true, count: 1 }],
     note: "3 colour variables could not be resolved to a colour and were left out of the dictionary",
   });
+});
+
+test("collect says which collections the page's tokens come from, most used first", async () => {
+  // Two versions of one design system bound on a page: the counts tell which one it is drawn with.
+  const lib = {
+    collections: [{ id: "old", key: "set:old", name: "Semantic Colors", remote: true, defaultModeId: "m" },
+      { id: "new", key: "set:new", name: "Color", remote: true, defaultModeId: "m" }],
+    vars: [colorVar("fill/primary", { m: value("#3366FF") }, "old"), colorVar("color/bg/base", { m: value("#FFFFFF") }, "new"),
+      colorVar("color/text/primary", { m: value("#111111") }, "new"), colorVar("lost", { m: value("#222222") }, "gone")],
+    local: [],
+  };
+  const out = await run([section("01. Home", [frame("Home-Default", { fills: [bound("#FFFFFF", "color/bg/base")] }, [
+    node("RECTANGLE", "Left over", { fills: [bound("#3366FF", "fill/primary")] }),
+    node("TEXT", "Title", { fills: [bound("#111111", "color/text/primary")] }),
+    node("TEXT", "Unread", { fills: [bound("#222222", "lost")] }),              // its collection cannot be read: left out
+  ])])], lib, { MODE: "collect" });
+  assert.deepStrictEqual(out.collections, [
+    { key: "set:new", name: "Color", remote: true, count: 2 },
+    { key: "set:old", name: "Semantic Colors", remote: true, count: 1 },
+  ]);
+  const none = await run([section("01. Home", [frame("Home-Default")])], lib, { MODE: "collect" });
+  assert.deepStrictEqual(none.collections, []);
 });
 
 test("collect counts the colours held inside instances apart", async () => {
