@@ -127,7 +127,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/adapter.py --name pm-conventio
 
 ### Written for the people who will act on it
 
-These are the title rules. A task is read by whoever picks the work up, and by everyone downstream who has to know what it covers — the person drawing the screens, the one deciding what is in scope this release, the one answering for it once it ships. Most of them do not read the system it is built on. So the title and the sentences under it say **what somebody will see or do**, not what the machine does underneath — a record's title in `draft`, which follows the first three below; a ticket in `publish`, which follows them all; and what `sync` reports as *Reads as internals*.
+These are the title rules. A task is read by whoever picks the work up, and by everyone downstream who has to know what it covers — the person drawing the screens, the one deciding what is in scope this release, the one answering for it once it ships. Most of them do not read the system it is built on. So the title and the sentences under it say **what somebody will see or do**, not what the machine does underneath — a record's title in `draft`, which follows the first four below; a ticket in `publish`, which follows them all; and what `sync` reports as *Reads as internals*.
 
 - **The title names the work, as a noun phrase.** A word only the internals use — a layer, a gate, a
   flag, a surface — reads as precise to whoever coined it and as nothing at all to everybody else.
@@ -136,12 +136,21 @@ These are the title rules. A task is read by whoever picks the work up, and by e
   symptom; it is what a defect is called, and a task named that way stops reading as something
   somebody is doing. The work is named, and what it is being done to — the grammar the list already
   uses for that is right there in the neighbours
+- **The title is in the written, official register.** Plain is about which things are named; register
+  is how they are named, and a title is a line in a record, not a remark. Use the noun a formal
+  document in that language would use for the action — *removal*, *replacement*, *restriction* — not
+  the spoken verb turned into a noun — *taking out*, *swapping*, *keeping people from*. In Korean
+  that is `문제 매장 라벨 제거`, not `문제 매장 라벨 빼기`; `중복 선택 제한`, not `이미 고른 것 못 고르게 막기`.
+  The formal word still has to be one the reader uses: an internal term does not come back in
+  because it sounds official, and a name shown on the screen stays exactly as the screen has it
 - **Read the sibling titles before writing one.** A list that has been kept by hand has a shape —
   most often `<what> <verb-as-noun>`, and a dash before the part that narrows it. Matching that shape
   is what makes a new row look like it belongs; a title in a grammar of its own reads as an import
-  even when every word in it is plain
-- **The record's title is the default, not a verdict.** Where it was written in that vocabulary, say
-  so in the preview and offer a plainer one beside it. Never change it quietly: the title is the
+  even when every word in it is plain. Take the shape from the neighbours, never their register:
+  where they are worded the way people talk, the new title is still written formally, and the old
+  ones are left as they are
+- **The record's title is the default, not a verdict.** Where it was written in the vocabulary of the
+  internals, or in the spoken register, say so in the preview and offer a reworded one beside it. Never change it quietly: the title is the
   record's under `task.field_owner`, and a rename nobody saw is how the two sides start disagreeing
   about what a ticket is called
 - **The grounds go under the notes heading.** A clause number, a spec path, a decision id — these say
