@@ -79,6 +79,8 @@ They are drafted the same way whatever level carries them. What changes with `ta
 - **Every row of the spec's behaviour table.** Each is a condition unless another line already covers it
 - **Every row of its states and cases** — empty, loading, error, no permission, and whatever else that table carries
 - **Every rule and exception** — inheritance, defaults, value constraints, and what happens where two rules meet
+- **Every type, where the fields or the rules differ by type.** A form that asks for different fields, or saves by a different rule, depending on what is being registered is several behaviours under one name. List the types from the entry, and give each one that differs its own line. Types that behave alike share one line, which names them
+- **Everything held back for now** — a field hidden, an action blocked, until something else is ready. *Held back for now* below says what it becomes
 - **Every state variant actually drawn** in the design that the spec did not already produce a line for
 - **The round trip.** After a create, edit or delete, where the result has to appear: the list it came from, and the other screens reading the same value
 
@@ -98,6 +100,7 @@ One checkbox per line.
 
 - The subject is the user or the screen, and the result is something a checker can see
 - **One condition per line.** Nothing joined by "and"
+- **One reading per line.** Where a qualifier could reach one item or all of them, each item is written out: *search by part of the ID or name* is read both as part of either and as the whole ID or part of the name. For search and filtering, say for each field whether it matches exactly or by containing the text. Take which one from the entry; where the entry reads both ways too, it is a question for step 3
 - **It has to come out true or false.** "Works properly", "displays correctly", "behaves naturally" cannot be checked, and a line containing one is not a condition
 - **Behaviour, state, thresholds and copy are written as words.** These are exactly what a design cannot settle on its own — a toast that disappears after three seconds is not visible in a still frame, and two people read the same empty screen differently
 - **What is confirmed by comparing a value against the design is not written.** `contract.design_match_line` covers all of it in one line
@@ -158,6 +161,7 @@ Derived from the done conditions, **after** those are settled.
 - **Write the whole path every time.** "Same as above" hides the step that actually differs. The one exception is a variant sitting on a path already written out in full and differing by a single value — there, name the variant and that value
 - **The expected result is what gets looked at, not a verdict.** "The tab opens" is not one. "The tab lists only used items" is
 - A condition reachable several ways — another role, another device, an empty account — is several steps, not one step with a list inside it
+- **A type with its own fields or its own save rule is its own step, carried through to the saved result** — filled in, saved, and found again where it should appear. One type saved says nothing about the next: the one nobody tried is where a required field left off the form stops the save
 - Device or OS goes last, and only where it changes the verdict
 - **Nothing that needs internal state or a server response.** That is engineering's own verification, not an acceptance step
 
@@ -175,9 +179,33 @@ Entry paths come from the design's flow where it has one, and from the spec's be
 
 **Where the materials settle which side is right, fix the draft. Where they do not, the pair goes into step 3's round**, quoted, with the fact that would settle it. Nothing here is filed as it stands to be found by somebody else.
 
+#### Held back for now
+
+**A temporary state is never the condition; the end of it is.** Where the entry, its open items, or the material says something is hidden or blocked until something else is ready, write the behaviour that was decided as the condition, with what it waits on — *Once the server accepts an empty threshold, the threshold field shows for every type* — and a QA step that confirms it. Written as it stands today, it passes QA and stays that way.
+
+- **Where lifting it is outside this ticket**, no condition is written here. The preview names the ticket that carries it, or says that none does — a note on a merged change is not a place anybody returns to
+- **Where nothing says whether it was decided or is temporary**, ask in step 3
+
 #### What the entries leave to engineering
 
 **Where an entry the contract is drafted from has open items owned by engineering, they travel with the ticket.** `/pm:prd` leaves an item to engineering when its answer decides whether the entry can be built as written — whether the system knows a value the screen shows, say. The condition it decides is not written, since the materials do not settle it; the item is listed instead, one line each: the entry, what is open, and when it is needed by. They go under `contract.sections.open` where that is set, so engineering meets each question on the ticket it works from rather than in the spec it may not open. Where it is null, the preview and the report list them for whoever carries them across.
+
+#### One reader who did not write it
+
+Whoever drafted the contract fills its gaps from memory, and QA checks only the lines that are there — a requirement that never became a line is never missed. So where this run writes or rewrites the contract's lines, one agent that did not draft them reads them against the entries before step 3. Skipped for a wording-only edit, a tick, and `level: none`.
+
+Give it the draft of both sections, the spec entries they were drafted from, the policy entries those name, and the rows already listed as skipped with their reasons. Leave out this conversation and any suspected problem. It opens nothing else and writes nothing. It looks for:
+
+- A sentence in an entry — who may see or do something above all — that no line carries and no skipped row names
+- A line the entries do not support, or say differently
+- A done condition no step confirms, or a step whose expected result does not confirm it
+- A type, role or state the entries treat differently and the lines treat as one
+- A line two people would check differently
+- A temporary state written as the condition
+
+It returns at most fifteen findings, most serious first. Each quotes the entry's sentence and the line, or says that no line exists, then says what would pass QA while being wrong. No consequence, no finding.
+
+Settle what the materials settle, take what needs a person into step 3, and drop the rest with a reason; the preview lists all three. A finding never adds a condition the entries do not support: where the gap is in the entry, it is offered back to the entry, as step 6 does for an empty kind. After a fix, only the lines that changed are read again. If no agent can be started, the preview says the check did not run.
 
 #### Grouping, and when to split instead
 
@@ -383,6 +411,10 @@ Not in design: {n} — {condition} → {frame}: {what is missing there}
                (or "none", or "not checked — no pinned version" / "— design not readable")
 Read as built: {n} fixed from the materials · {n} asked in step 3
                {line} ↔ {line, or entry}: {what does not hold}
+Second reader: {n} fixed · {n} asked in step 3 · {n} dropped — {finding}: {reason}
+               (or "did not run — {why}")   ← only where this run wrote contract lines
+Held back    : {what} until {what it waits on} → {line here, #n that carries it, or "no ticket carries it"}
+               ← only where something is
 Open with engineering: {n} — {entry}: {what is open} (needed by {when})
                → {contract.sections.open}, or "listed here only — the key is unset"
 Materials    : {entry name} ({entry kind})
