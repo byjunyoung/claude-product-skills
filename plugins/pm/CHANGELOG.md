@@ -1,5 +1,9 @@
 # pm
 
+## 0.60.0 — 2026-12-24
+
+- **A GitHub board's ids are read from the board by name, instead of being copied into the config.** `task.mirror_extras` had to list the node id, five field ids and an option id for every column and project label — values no screen shows, copied once by `/pm:setup` and wrong the day the board gained a column. The adapter now takes the board's number, its owner and the field names, and reads the rest in one query before the first write that needs it. A name that is not on the board stops the write and lists the ones that are. An id written in the config is used as before, so an existing config needs no change, and `/pm:setup` writes names from now on
+
 ## 0.59.0 — 2026-12-24
 
 - **`/pm:task publish` has the contract read by an agent that did not draft it.** QA checks the lines that are on the ticket, so a sentence of the spec that never became a line passes unseen, and whoever drafted the lines is the one least likely to notice. One agent now reads both sections against the entries before the interview; what it finds is fixed, asked or dropped with a reason, and the preview lists all three.

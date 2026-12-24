@@ -23,6 +23,38 @@ gh api "repos/{owner}/{repo}/contents/{path}?ref={ref}" --jq '.content' | base64
 **A 404 here is usually the token, not the path** — a doc in another repo needs a token scoped
 to that repo. Say which document could not be read rather than proceeding as if none was named.
 
+## Board ids
+
+The writes below address the board by id. **An id the config carries is used as it is; one it leaves
+out is read from the board by name**, once per session, before the first write that needs it — so a
+column or a project added to the board needs no config change. The names live in
+`task.mirror_extras` beside `project_number` and `project_owner`:
+
+| Name key | Stands in for | Left out |
+|---|---|---|
+| `project_field` | `project_field_id`, `project_field_options` | the board's project field is not set |
+| `status_field` | `status_field_id`, `status_field_options` | `Status`, the name every GitHub board starts with |
+| `start_field`, `end_field` | `start_date_field`, `end_date_field` | that date is not set |
+| — | `project_node_id` | read from the number and the owner |
+| — | `epic_issue_type` | the issue type named like `task.hierarchy.parent_kind` |
+
+```bash
+# the node id, every field with its options, and the org's issue types, in one read
+gh api graphql -f query='{ organization(login: "{extras.project_owner}") {
+  projectV2(number: {extras.project_number}) { id fields(first: 100) { nodes {
+    ... on ProjectV2Field { id name }
+    ... on ProjectV2SingleSelectField { id name options { id name } } } } }
+  issueTypes(first: 20) { nodes { id name } } } }' --jq '.data.organization
+  | {node: .projectV2.id, types: (.issueTypes.nodes | map({(.name): .id}) | add),
+     fields: (.projectV2.fields.nodes | map(select(.name)
+       | {(.name): {id, options: ((.options // []) | map({(.name): .id}) | add)}}) | add)}'
+```
+
+**Match a name exactly, and stop where it is missing.** A field, a column or a label's option that is
+not on the board means it was renamed or the config is wrong: say which name, list the ones that are
+there, and write nothing. A near match is how a ticket lands in the wrong column. For a personal
+account, swap `organization(login:)` for `user(login:)` and drop `issueTypes`.
+
 ## Reading
 
 ```bash
@@ -366,7 +398,8 @@ is not in this read.
 
 ## Finding the ids for `mirror_extras`
 
-`/pm:setup` runs these for you. They are here so the values can be checked by hand.
+Rarely needed: *Board ids* above reads them by name. These are here so a value can be checked by
+hand, or pinned where two fields share a name.
 
 ```bash
 # project node id
