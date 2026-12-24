@@ -1,5 +1,9 @@
 # pm
 
+## 0.61.0 — 2026-12-24
+
+- **`/pm:task` writes titles in the written, official register.** The title rules asked for plain words and for the grammar of the neighbouring titles, and said nothing about register, so titles came out the way people talk — *taking out the label* rather than *removal of the label* — and each one became the neighbour the next was modelled on. A title now uses the noun a formal document would use, takes only its shape from the neighbours, and a record's title in the spoken register gets a reworded one offered in the preview. Existing titles are not renamed
+
 ## 0.60.0 — 2026-12-24
 
 - **A GitHub board's ids are read from the board by name, instead of being copied into the config.** `task.mirror_extras` had to list the node id, five field ids and an option id for every column and project label — values no screen shows, copied once by `/pm:setup` and wrong the day the board gained a column. The adapter now takes the board's number, its owner and the field names, and reads the rest in one query before the first write that needs it. A name that is not on the board stops the write and lists the ones that are. An id written in the config is used as before, so an existing config needs no change, and `/pm:setup` writes names from now on
