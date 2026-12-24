@@ -1,5 +1,10 @@
 # pm
 
+## 0.58.0 — 2026-12-24
+
+- **`/pm:prd` has every new or changed entry read by two agents that did not write it.** The checks in step 3 were run by whoever wrote the entry, who fills its gaps from memory, and everything after the spec — design, build, QA — takes the spec as the answer, so what it left out passes them all. One agent walks the entry as a first-time user, the other runs `coherence.md`. Trying it on a spec with six rules taken out, neither found all six and each missed a different one, so both read and a finding needs only one of them.
+- **`/pm:prd` asks whether a rule taken from the build was decided or is temporary.** A field hidden while a server catches up reads like a rule once it is in the spec, and every later check then passes it. The temporary state now goes in open items, with what ends it and who owns that.
+
 ## 0.57.1 — 2026-12-23
 
 - **`/pm:qa`'s contents bar is a card in the page's column.** 0.57.0 moved it under the header but left it a band across the whole window, its first link at the window's edge while everything else on the page sat in the centred column — on a wide window it read as a stray strip between two cards. It is now as wide as the cards, drawn like them, with its links starting where their text starts, and it stays that width when it sticks to the top

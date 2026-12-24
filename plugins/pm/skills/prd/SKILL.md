@@ -1,7 +1,7 @@
 ---
 name: prd
 description: Writes a product requirements document against a format, or fills out an existing one, in markdown files by default or in a repo or Notion by config. Triggers - "/pm:prd", "write the PRD", "draft the requirements", "PRD 작성", "PRD 만들어줘", "기능 항목 추가", "PRD 보강", "사용자 그룹 추가".
-allowed-tools: Read, Write, Edit, Bash, Glob, Grep, AskUserQuestion, WebSearch, WebFetch, mcp__claude_ai_Slack__slack_read_thread, mcp__claude_ai_Slack__slack_read_channel, mcp__plugin_figma_figma__get_metadata, mcp__claude_ai_Notion__notion-fetch, mcp__claude_ai_Notion__notion-search, mcp__claude_ai_Notion__notion-duplicate-page, mcp__claude_ai_Notion__notion-create-pages, mcp__claude_ai_Notion__notion-update-page, mcp__claude_ai_Notion__notion-query-data-sources
+allowed-tools: Read, Write, Edit, Bash, Glob, Grep, Agent, AskUserQuestion, WebSearch, WebFetch, mcp__claude_ai_Slack__slack_read_thread, mcp__claude_ai_Slack__slack_read_channel, mcp__plugin_figma_figma__get_metadata, mcp__claude_ai_Notion__notion-fetch, mcp__claude_ai_Notion__notion-search, mcp__claude_ai_Notion__notion-duplicate-page, mcp__claude_ai_Notion__notion-create-pages, mcp__claude_ai_Notion__notion-update-page, mcp__claude_ai_Notion__notion-query-data-sources
 ---
 
 # prd — writing and extending a format-based requirements document
@@ -55,7 +55,7 @@ A `null` setting means "skip that collection, integration or check". Do not stop
 ```
 1. Prepare            mode (new / extend) + gather material + confirm the format
 2. Draft & interview  decide the entries → absorb the material → recommended answers, adopted with "go"
-3. Verify             terminology · voice · shape · length · evidence · completeness · coherence (zero writes)
+3. Verify             terminology · voice · shape · length · evidence · completeness · coherence · two fresh readers (zero writes)
 4. Preview & publish  preview → "go" → write (in stages)
 ```
 
@@ -202,6 +202,23 @@ On the entries that propose something not built yet, ask the five questions in `
 | Changes nothing anybody sees | Nowhere in the spec |
 
 This does not stand in for engineering's own review; it moves the questions that review reliably asks to before the handover.
+
+### 3.3 Two fresh readers
+
+Required for every entry that is new or whose behaviour changed; skipped for wording-only edits. Whoever wrote an entry fills its gaps from memory, so two agents that did not write it read it, in parallel and without seeing each other:
+
+| Reader | Reads as |
+|---|---|
+| First-time user | The user group the entry serves. Walks each job from start to finish, once per type where fields or rules differ by type, and says where it got stuck, what the document never says, and what would leave a real user in trouble |
+| Checker | `coherence.md`, every item in order |
+
+Give each the draft entries, and the user groups and policy entries they name. Leave out the references, the decision log, this conversation and any suspected problem. They open nothing else and write nothing.
+
+Each returns at most fifteen findings, most serious first. A finding quotes the sentence or names what is missing, then says what a builder would guess and what a person would meet if the guess is wrong. No consequence, no finding.
+
+Merge the two lists; one reader finding it is enough, never a vote. Settle what the material settles, ask what needs a person, drop the rest with a reason. The preview lists all three. After a fix, only the entries that changed are read again.
+
+If no agent can be started, say the check did not run. This finds gaps in the document only: a conflict with the code is still 3.1 item 6 and 3.2, and neither reader replaces the person who approves it.
 
 ---
 
