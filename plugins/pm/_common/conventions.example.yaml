@@ -454,14 +454,16 @@ task:
     split_offer_at: null     # e.g. 4
 
   # --- Whatever your tracker needs and no other does -----------------------------
-  # Board ids, custom field ids, issue-type ids. Written once, read back verbatim.
-  # Nothing here is interpreted, so a tracker this plugin has never seen still works.
-  # A github board, for example, needs these — every one of them is an id no screen
-  # shows you, which is why /pm:setup queries them for you:
-  #   project_number, project_owner, project_node_id
+  # Read back verbatim, and only the tracker's adapter says what a key means, so a
+  # tracker this plugin has never seen still works.
+  # A github board is named, and its ids are read from the board when they are needed:
+  #   project_number, project_owner                  # from the board's url
+  #   project_field, start_field, end_field          # the field names as the board shows them
+  #   status_field                                   # only where it is not "Status"
+  # An id written here still wins over the name:
+  #   project_node_id, epic_issue_type, start_date_field, end_date_field
   #   project_field_id, project_field_options: {label: option id}
   #   status_field_id,  status_field_options:  {column name: option id}
-  #   start_date_field, end_date_field, epic_issue_type
   mirror_extras: {}
 
   notion:

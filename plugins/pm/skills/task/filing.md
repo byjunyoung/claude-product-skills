@@ -59,7 +59,7 @@ it `mirror`, this is the only time this skill touches the status, and every late
 whoever runs the board. The reason to seat it at all is that a task whose spec is already written
 lands in the backlog column otherwise, and the mirror's readers act on that.
 
-Anything under `task.mirror_extras` is read verbatim. This skill does not interpret it, which is what lets a tracker it has never seen still work.
+Anything under `task.mirror_extras` is read verbatim. This skill does not interpret it — the tracker's adapter says what each key means and how an id left out is found — which is what lets a tracker it has never seen still work.
 
 ## Write the link back
 

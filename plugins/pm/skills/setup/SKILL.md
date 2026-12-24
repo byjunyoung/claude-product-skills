@@ -227,9 +227,8 @@ Exit 3 means no adapter exists for that type, exit 4 that the one there answers 
 | Read | Fills |
 |---|---|
 | Label list | `task.label_map.project` and `.priority` candidates |
-| Board fields and their single-select options | `task.mirror_extras` — field ids, option ids |
-| Board node id | `task.mirror_extras` |
-| Issue types available | `task.mirror_extras`, where the tracker has typed issues |
+| Board number, owner and field names | `task.mirror_extras` — names where the adapter reads ids by name, ids only where it does not |
+| Issue types available | whether one is named like `task.hierarchy.parent_kind`; its id goes in `task.mirror_extras` only where none is |
 | Collaborators | `task.assignee_map` right-hand side |
 | A handful of existing tickets | `task.ticket.title` pattern, `task.hierarchy.parent_kind` and `parent_title` |
 | Milestones | `task.hierarchy.milestone_format`, `milestone_projects` |
@@ -237,7 +236,7 @@ Exit 3 means no adapter exists for that type, exit 4 that the one there answers 
 
 **A template is found, not asked for.** Where the tracker publishes ticket templates, list them and match one to each level — the task's, and the parent kind's. Two candidates for a level is a question, not a guess. Where there are none, both keys stay `null` and the section names in the config decide alone, which is the ordinary answer for a tracker nobody has set a template on.
 
-**These queries are the reason this skill exists.** Board field ids and single-select option ids are not visible in any user interface, and a person configuring by hand simply cannot find them.
+**Write the name, not the id, wherever the adapter can look the id up.** Board field ids and single-select option ids are not visible in any user interface, and a copied list goes stale the day the board gains a column. The query still runs here, to prove that every name resolves.
 
 Three things have to line up for them, and only the first shows in any error message: the account `gh` is logged in to can see the repo — a personal account against a company org gets a 404 that reads as if the repo did not exist; that account is a member of the org; and its token carries `read:project`, without which the repo answers and the board queries come back empty. The preflight row for `gh` names the account and the scopes. Read it before reading a 404 as a missing repo.
 
@@ -317,7 +316,7 @@ task:
     milestone_on: parent                  # no task carries a milestone; 8 parents do
   status_map: {}                          # not settled — which column should a finished spec sit in? ask whoever runs the board
   mirror_extras:
-    project_node_id: null                 # unreachable from this machine — run `side: mirror` where gh can see the org
+    project_number: null                  # unreachable from this machine — run `side: mirror` where gh can see the org
 ```
 
 **A `null` is not a gap to be filled later by guessing.** It says the schema did not settle it, so the check or the step is skipped until a person writes a value.
