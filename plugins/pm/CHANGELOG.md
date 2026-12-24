@@ -1,5 +1,12 @@
 # pm
 
+## 0.59.0 — 2026-12-24
+
+- **`/pm:task publish` has the contract read by an agent that did not draft it.** QA checks the lines that are on the ticket, so a sentence of the spec that never became a line passes unseen, and whoever drafted the lines is the one least likely to notice. One agent now reads both sections against the entries before the interview; what it finds is fixed, asked or dropped with a reason, and the preview lists all three.
+- **A type with its own fields or save rule gets its own line and its own QA step, through to the saved result.** One type was registered and the whole line passed, while another type could not be saved at all.
+- **A line that can be read two ways is written out per item.** A search line with *part of* in front of two fields was read as covering both, and a build that followed the spec was filed as a defect.
+- **Something hidden or blocked for now becomes the condition that ends it.** Written as it stands, a temporary state passes QA and stays. Where lifting it belongs to another ticket, the preview names that ticket or says none carries it.
+
 ## 0.58.0 — 2026-12-24
 
 - **`/pm:prd` has every new or changed entry read by two agents that did not write it.** The checks in step 3 were run by whoever wrote the entry, who fills its gaps from memory, and everything after the spec — design, build, QA — takes the spec as the answer, so what it left out passes them all. One agent walks the entry as a first-time user, the other runs `coherence.md`. Trying it on a spec with six rules taken out, neither found all six and each missed a different one, so both read and a finding needs only one of them.
