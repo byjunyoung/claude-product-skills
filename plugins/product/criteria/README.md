@@ -82,4 +82,8 @@ files:
 - Keep the layer's id and the date in quotes. Without them `12:34` is read as a number, and the run stops to say so.
 - A rule can also be switched off, or given another grade, for one Figma file only: write `off` or `severity` under that file's `criteria`.
 
+## When a review sees something no rule covers
+
+It is reported as an observation, with no grade. If you say to keep them, each is added as one dated line to `review-observations.md` in your project (the `criteria.observations` setting names the file; `null` keeps none). When three lines say the same thing, the review offers a draft rule for it. You decide whether it becomes one, and you put the file in your own folder.
+
 After adding files, ask Claude to check them. The command it runs is `python3 _common/scripts/lib/criteria.py --check`, from the plugin's folder, with the full path to that script when run from your project. It prints one line for each thing wrong and nothing when all is well.

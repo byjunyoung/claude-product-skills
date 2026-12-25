@@ -1,0 +1,49 @@
+# The report
+
+Read by `SKILL.md`, step 4. The two tracks rest on different kinds of evidence — one measured, one judged — so they are reported under two headings and counted on two lines. They are never added together.
+
+## Order
+
+1. **Header** — the file's label or name, the page, the sections in scope, and which settings ran: `meta.profile`, and the layers the lookup read (`defaults only` when no `product.yaml` was found).
+2. **Rules** — the script findings by category (structure, inside a screen, flow, components, colour tokens), blocking first and warnings beneath them, never interleaved. Each line: tag, frame, one-line reason, and the job that repairs it in words. Then the missing required states (✋), kept apart from the script findings, each marked `type settled` or `type unclear`. Print every `note` a script returned, each on its own line.
+3. **Usability** — the findings, blocking first, each with its seven parts (`usability.md`, section 4). Then the observations, one line each.
+4. **Excepted** — every finding an exception let through, from either track, with its recorded reason and date.
+5. **Stale exceptions** — exceptions that matched nothing, and why (`usability.md`, section 7). Leave the heading out when there are none.
+6. **Not looked at, and why** — always present. What a track was not run on, a check a `null` setting skipped, a criterion that could not be judged from a still frame, a section the settings exclude, a spec that was not found, and the line that contrast and touch-target sizes are not measured.
+7. **Verdict** — the last three lines, below.
+
+A track that was not asked for is named under *Not looked at* and its count line reads `not run`.
+
+## The verdict
+
+Exactly one of three words, on a line of its own, followed by one count line per track:
+
+```
+GATE PASS
+rules — blocking: N · warning: N · excepted: N
+usability — blocking: N · warning: N · excepted: N · observations: N
+```
+
+| Verdict | When |
+|---|---|
+| `PASS` | No blocking finding and no warning, in either track |
+| `GATE PASS` | No blocking finding in either track; at least one warning is open |
+| `BLOCKED` | At least one blocking finding, in either track |
+
+- Excepted findings and observations count towards neither grade. They are counted so nobody takes the page for clean.
+- A missing required state is blocking where the screen's type is settled and a warning where it is unclear, and is counted in the rules line.
+- A script's `note` never changes a count or the verdict. One case has no verdict at all: the section asked for is excluded by `pages.exclude_sections`, so nothing was audited — print that note in place of the verdict, never `PASS`.
+- A track that stopped on an error (settings that do not parse, a criteria file at fault) has no count: print the error line in its place and give no verdict, since half a review is not a pass.
+- The verdict is about the sections in scope. Say in the header when that was less than the page.
+
+## Language
+
+The report is written in `meta.language` (the language of the conversation when that is `auto`). Tags, criterion ids, node ids and the three verdict words stay as they are, so they can be searched for.
+
+## After the report
+
+Nothing is written unless the person asks.
+
+- **An exception** — when the person says a finding is intended. See *Exceptions* in `rules.md` and section 7 of `usability.md`.
+- **Observations kept** — when `criteria.observations` names a file (it does by default; `null` keeps none) and there were observations, ask once whether to keep them. On a go, append one line per observation to that file: the date, the file's label, the frame, and what was seen. Create the file if it is not there. Without a go, nothing is appended.
+- **A criterion proposed** — when that file now holds three lines about the same thing, say so and offer a draft criterion: a file in the format `${CLAUDE_PLUGIN_ROOT}/criteria/README.md` describes, shown in full in the conversation. The person places it in a folder their `criteria.extra_dirs` names. A criterion is never written into the plugin's own folder, and never added without being read.

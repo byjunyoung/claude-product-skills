@@ -316,6 +316,7 @@ CHANGELOG_010 = "# product\n\n## 0.1.0 — 2026-12-25\n\n- **First entry.**\n"
 
 
 def plant_unregistered(r):
+    shutil.rmtree(r / "plugins" / "product", ignore_errors=True)      # the real one has skills by now
     write(r, "plugins/product/.claude-plugin/plugin.json", PJ)
     write(r, "plugins/product/CHANGELOG.md", CHANGELOG_010)
 

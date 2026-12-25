@@ -1,5 +1,13 @@
 # product
 
+## 0.8.0 — 2026-12-25
+
+- **`/product:review` — the first skill.** It reads one Figma design page without changing it and reports in two tracks that are never added together. The rules track is what the design plugin's audit did: placement, flow arrows, component defaults and colours left off their tokens, each finding graded by the script that found it. The usability track is new: each screen is judged against the written criteria, and a finding gives the rule's id, the layer, what was seen, the spec entry it touches, its grade, the change recommended and what happens if it is left. The report ends in one verdict — `PASS`, `GATE PASS` or `BLOCKED` — with one count line per track, and always says what it did not look at and why
+- **A scan of hand-typed colours is answered by the review.** Asking which colours are typed by hand used to be sent from the audit to the binding skill and back. The review lists them with the tokens that fit and binds nothing; binding is a write and comes with the drawing skill
+- **Something that looks wrong and fits no rule is an observation, with no grade.** If you say to keep them they go to `review-observations.md` (the new `criteria.observations` setting; `null` keeps none), and the third line about the same thing is the cue to draft a rule. A rule is never added to the plugin on its own
+- **Before a finding recommends removing something**, the review reads the background of that entry in the spec and says where the job is done instead. With no spec it says the background was not checked
+- Accessibility numbers (contrast, touch-target size) are not measured yet, and every report says so
+
 ## 0.7.0 — 2026-12-25
 
 - **The four checks that read a design page are here.** Structure, flow arrows, components and colour tokens are the scripts the design plugin ran, with the same tests now run against both copies. Nothing calls them yet; the review skill that does comes next

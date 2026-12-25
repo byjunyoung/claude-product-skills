@@ -723,7 +723,6 @@ qa:
     #   ref   a file, a folder holding one file per product, or a Notion page or collection url.
     #         null means the PRD this plugin writes, where prd above says it lives
     # Usually written per file, under files.<fileKey>, where each design file has its own PRD.
-    # Whether it stays is an open question (docs/design/2026-12-25-defaults-sorted.md).
     prd:    { type: markdown, ref: null }
     design: figma                             # design source — figma | none
     # Where past decisions and reversals are kept, as { type, ref }.
@@ -797,8 +796,8 @@ lint:
 # The rules a screen is judged against, one file each in the plugin's criteria/ folder, whose
 # README.md describes them. All are on at the grade warning until changed here. An id no
 # criterion has stops the run and is named. off and severity may also be written under
-# files.<fileKey> below, for one Figma file; extra_dirs is read at this level only; exceptions are
-# written under files.<fileKey> only, and are refused here.
+# files.<fileKey> below, for one Figma file; extra_dirs and observations are read at this level
+# only; exceptions are written under files.<fileKey> only, and are refused here.
 criteria:
   off: []                    # ids switched off, e.g. [short-placeholder]. Empty or null: every rule is on
   severity: {}               # another grade for a rule, e.g. { state-has-an-exit: blocking }. warning reports it,
@@ -809,6 +808,10 @@ criteria:
                              # with the node id and the date in quotes. A node id means something in one Figma
                              # file only, so they go under files.<fileKey>.criteria — never fill it at this
                              # level. Empty or null: none
+  observations: "./review-observations.md"   # where a review keeps what looked wrong and fit no rule, one dated
+                             # line each, and only when you say to keep them. Three lines about the same thing
+                             # are the cue to write a rule for it. A path from the folder you run in. null: none
+                             # are kept
 
 # --- Per-file overrides --------------------------------------------------------
 # Everything above is the default; values written here under a fileKey override

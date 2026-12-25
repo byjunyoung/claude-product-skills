@@ -16,6 +16,16 @@ Each layer covers the one above it. `product.yaml` (a plain text settings file) 
 
 Apart from these layers, a few values are read from the design file while the work runs: the tokens (named colours and sizes) a screen uses, and the library (shared components) they come from.
 
+## Skills
+
+| Skill | What it does |
+|---|---|
+| `/product:review` | Reviews a Figma design page without changing it, in two tracks. **Rules**: scripts measure placement, flow arrows, component defaults and colours left off their tokens (the design system's named colours). **Usability**: each screen is judged against the written criteria in `criteria/`, and a finding names its rule, the layer, what was seen and the fix to decide on. The report ends in a verdict: `PASS`, `GATE PASS` (nothing blocks, warnings are open) or `BLOCKED` |
+
+The other skills are not written yet.
+
+`/product:review` runs with no settings file. Hand Claude a Figma link and ask it to review the page. The rules track is proved by tests on a page with planted violations. The usability track is judged, not measured, so its proof is a recorded run on a page with known problems, described under `skills/review/proof/` — that run has not been made yet.
+
 ## Status
 
 Unreleased. It is still being built and cannot be installed yet.

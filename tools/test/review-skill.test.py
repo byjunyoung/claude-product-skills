@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""The shape of product's review skill — what its four documents have to say for the report to
+come out in two tracks with a verdict.
+
+    python3 tools/test/review-skill.test.py
+
+A sentence cannot be tested for truth; these hold the parts another skill, or a person reading the
+report, relies on by name.
+"""
+import re, sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+D = REPO / "plugins" / "product" / "skills" / "review"
+
+failures = []
+
+
+def check(label, cond, detail=""):
+    print(("PASS  " if cond else "FAIL  ") + label + (f"  — {detail}" if detail and not cond else ""))
+    if not cond:
+        failures.append(label)
+
+
+def text(name):
+    p = D / name
+    return p.read_text(encoding="utf-8") if p.exists() else ""
+
+
+s, rules, u, r = (text(n) for n in ("SKILL.md", "rules.md", "usability.md", "report.md"))
+check("the four documents exist", all((s, rules, u, r)))
+check("SKILL.md is 200 lines or fewer", 0 < s.count("\n") <= 200, str(s.count("\n")))
+check("has both invoke sections", "## When to invoke" in s and "## When NOT to invoke" in s)
+check("names its three companions", all(f in s for f in ("rules.md", "usability.md", "report.md")))
+everything = s + rules + u + r
+check("no old plugin names", not re.search(r"/(fig|pm):", everything), str(re.findall(r"/(?:fig|pm):[\w-]+", everything)[:5]))
+check("names no skill that does not exist yet",
+      set(re.findall(r"/product:([a-z-]+)", everything)) <= {"review"}, str(set(re.findall(r"/product:([a-z-]+)", everything))))
+check("nothing that writes to Figma is named", "token-bind" not in everything and "arrow-build" not in everything)
+tools = re.search(r"^allowed-tools:\s*(.*)$", s, re.M)
+check("allowed-tools carries the Figma read tools and no other Figma tool",
+      bool(tools) and "use_figma" in tools.group(1) and "get_screenshot" in tools.group(1)
+      and not re.search(r"generate_|create_new_file", tools.group(1)))
+
+check("the three verdicts are named", all(f"`{v}`" in r for v in ("PASS", "GATE PASS", "BLOCKED")))
+check("two count lines, never one",
+      "rules — blocking: N · warning: N · excepted: N" in r
+      and "usability — blocking: N · warning: N · excepted: N · observations: N" in r)
+check("the report has its fixed parts",
+      all(h in r for h in ("Rules", "Usability", "Excepted", "Stale exceptions", "Not looked at")))
+check("an observation is written only on a go", "criteria.observations" in r and re.search(r"\bgo\b", r) is not None)
+check("a proposed criterion is never written into the plugin", "criteria.extra_dirs" in r)
+
+check("a finding's seven parts are listed",
+      all(w in u for w in ("criterion id", "node id", "evidence", "spec entry", "grade", "recommended", "if left")))
+check("observations carry no grade", "observation" in u and "no grade" in u)
+check("criteria are loaded for the file", "criteria.py" in u and "<fileKey>" in u and "--locale" in u)
+check("a removal is checked against the spec first", "background" in u and re.search(r"remov|hid", u) is not None)
+check("what cannot be judged is said, not guessed", "not looked at" in u.lower())
+check("a stale exception is listed, not counted", "stale" in u.lower())
+
+check("the rules track keeps its severity table", "## Severity" in rules and "| `[membership]` | blocking |" in rules)
+check("the colour scan is answered here", 'MODE = "collect"' in rules or 'MODE="collect"' in rules)
+check("no retired setting is named", "guide_source" not in everything and "task_tracker" not in everything)
+
+print()
+print("FAIL — " + ", ".join(failures) if failures else "PASS")
+sys.exit(1 if failures else 0)

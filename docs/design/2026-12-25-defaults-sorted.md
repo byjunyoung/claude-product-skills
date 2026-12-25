@@ -235,6 +235,7 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 | `criteria.off` | new | default | `[]` | Every criterion is on until a team switches one off |
 | `criteria.severity` | new | default | `{}` | Every criterion ships as a warning; a team raises the ones that should stop work |
 | `criteria.extra_dirs` | new | default | `[]` | The shipped criteria are enough to start with; a team's own sit in a folder it names |
+| `criteria.observations` | new | default | `"./review-observations.md"` | A review that keeps nothing cannot notice the same thing three times; a file in the project needs no setup |
 | `criteria.exceptions` | new | default | `[]` | An accepted place belongs to one design file, so none ships; it is accepted only under `files.<fileKey>` and refused at the top level |
 | `files` | `{}` | example | `null` | File keys, and under them document ids and node ids |
 | `pages.archive` | `null` | retired | — | Read only by the old `sync` skill, which is not carried over |
