@@ -1,5 +1,14 @@
 # product
 
+## 0.17.2 — 2026-12-25
+
+The smaller things left over from the review of 0.17.0.
+
+- `/product:log`: running twice in a day no longer turns `in progress → done` into `done`, and a calendar that was not read is written as not read, not as no meetings
+- `/product:task`: a value written over several lines is not half replaced; done conditions kept in a task's file move to the ticket with their ticks when a tracker is connected; the backlog column is said in words; a new task is listed under its spec entry
+- `/product:deck`: one text in a font that is missing here no longer stops the rest from being styled; lines are counted right in fonts with tall lines; measurements of another template are not written over
+- `/product:plan`: a spec of one feature needs one domain
+
 ## 0.17.1 — 2026-12-25
 
 From a trial run in an empty folder and a review of the four new skills.

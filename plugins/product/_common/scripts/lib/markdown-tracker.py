@@ -187,6 +187,10 @@ def op_set_link(a):
     line = f"{a.key}: {yaml_scalar(a.value)}"
     for i, l in enumerate(head):
         if l.startswith(a.key + ":"):
+            after = head[i + 1] if i + 1 < len(head) else ""
+            if after.strip() and (after[0] in " \t" or after.startswith("- ")):
+                sys.stderr.write(f"{a.key} in {a.path} has a value over several lines — change it by hand\n")
+                return 1
             head[i] = line  # the one key's line — a second key would make the file unreadable
             break
     else:

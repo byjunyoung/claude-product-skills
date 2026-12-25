@@ -28,7 +28,7 @@ Ask the adapter for *what moved on a day*. **By last edited, never by created**:
 Per task:
 
 - **Title with its address**: the ticket's url, or the file's path for a markdown record. A later review joins months of entries by it, and titles get rewritten.
-- **Status, as a change where there was one.** Look for the same address in the last ten files in `log.out.dir`: `in progress → done` says something `done` does not. Not found there: write the state alone.
+- **Status, as a change where there was one.** Look for the same address in the last ten files in `log.out.dir` from before the day being written: `in progress → done` says something `done` does not. Not found there: write the state alone.
 - Priority, project, group, progress and due date, where the task has them.
 - A task whose status is one of `task.done_statuses` and got there today also goes into the front matter's `completed`.
 
@@ -53,7 +53,7 @@ Two things are cheap to catch now and gone later:
 
 ## 5. The file
 
-`{log.out.dir}/YYYY/MM/YYYY-MM-DD.md`. The front matter holds the fields in `log.out.front_matter`: counts are counts, `completed` lists title and address. Then the sections of `log.sections`, in the order the settings give, each with something in it or with `log.empty_line`.
+`{log.out.dir}/YYYY/MM/YYYY-MM-DD.md`. The front matter holds the fields in `log.out.front_matter`: counts are counts, `completed` lists title and address, `sources` names what was read (`tasks`, `calendar`, `chat`, `notes`). **A source that was not read is no zero**: its count is `null`, and its section says `not read` instead of `log.empty_line`, or a day nobody looked at passes for a quiet one. Then the sections of `log.sections`, in the order the settings give, each with something in it or with `log.empty_line`.
 
 | Key | What goes in |
 |---|---|

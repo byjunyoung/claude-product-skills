@@ -32,7 +32,7 @@ From two places, and the preview says which: the settings (`task.ticket.default_
 
 - Under its parent, where the tracker has such a relation
 - On the board that `task.mirror_extras` names, with its project field and dates. Dates are the task's; a parent's are never touched
-- **In the right column**: the one `task.status_map` gives for the record's status. No entry: the board's own default. **A placeholder goes to the backlog**, whatever the status says
+- **In the right column**: the one `task.status_map` gives for the record's status. No entry: the board's own default. **A placeholder goes to the backlog**, whatever the status says. The backlog is the column `task.status_map` gives for its first status; with no map, leave the board's own default and say so
 
 What is under `task.mirror_extras` is read as the adapter explains it, never interpreted here. After this the column belongs to whoever `task.field_owner.status` says.
 

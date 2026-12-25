@@ -23,6 +23,7 @@ k.check("what is deleted at the end is in the preview", re.search(r"preview.{0,4
 go, write = s.find("(go / changes)"), s.find("create_new_file`, ")
 k.check("the go comes before the file is made", -1 < go < write, f"{go} {write}")
 k.check("setup measures without writing, and asks before it writes", "getLocalPaintStylesAsync" in setup and "(go / changes)" in setup)
+k.check("measurements of another template are not written over", "another folder" in setup)
 k.check("the checks run on the helpers", "isWrapped" in check and "relTo" in check)
 k.check("no count or story from one deck", bool(k.all) and not re.search(r"\b(26 slides|27 images|store1|fig10|7 stores)\b", k.all))
 k.check("may call what it names", all(any(t.endswith(x) for t in k.tools()) for x in ("use_figma", "create_new_file", "upload_assets", "get_screenshot", "whoami")))

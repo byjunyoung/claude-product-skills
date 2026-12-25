@@ -38,4 +38,6 @@ k.check("review may open a spec in Notion", "mcp__claude_ai_Notion__notion-fetch
 for other in ("sketch", "draw"):
     k.check(f"{other} looks a spec up as review does, and names who writes one",
             "section 2" in Skill(other).all and "/product:plan" in Skill(other).all)
+k.check("a spec of one feature needs no more domains than it has", "one feature" in k.text)
+k.check("readers get the draft outside the spec folder", "temporary file" in k.docs["coherence.md"])
 k.done()

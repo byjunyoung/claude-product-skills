@@ -41,7 +41,7 @@ slots: title, subtitle, body, picture, figure, each with its position and size
 
 ## 4. The files
 
-In `deck.assets_dir`. Say so before writing over files that are there.
+In `deck.assets_dir`. **Files that are there already are another measurement**, perhaps of another company's template, since the default folder serves every project. Show whose they are (the spec's first line names its template), and offer another folder or to replace them. Close with `shall I proceed? (go / changes)`.
 
 - **`template-spec.md`**: canvas and grid, type scale, colours that carry a meaning, the catalog, and which shape of content goes to which archetype
 - **`template.js`**: what is put after `deck-base.js` in a build

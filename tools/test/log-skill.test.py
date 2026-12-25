@@ -52,6 +52,8 @@ for role in ("calendar", "chat"):
                         k.block("sources")[role + "_type"], "--role", role], capture_output=True, text=True, env=env)
     k.check(f"the shipped {role} type has an adapter", r.returncode == 0, r.stderr[:200])
 k.check("no channels set means chat is skipped whole", re.search(r"chat_channels`[^.]*null[^.]*skip", daily) is not None)
+k.check("a status is compared with an earlier day", "before the day" in daily)
+k.check("what was not read is not a zero", "not read" in daily and "`null`" in daily.split("## 5.")[1])
 k.check("the first run does not fill earlier days", "no earlier file" in daily)
 k.check("the review writes after the go", -1 < review.find("(go / changes)") < review.find("On go"))
 k.done()

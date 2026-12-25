@@ -50,7 +50,7 @@ A null setting skips what it governs. Say what was skipped.
 
 - `prd.notion.reference_docs`, where set, are read for tone and format
 - **A sketch agreed in this conversation is settled material.** Its decision table goes in as decided, not asked again
-- **Domains**: as many as `prd.domains.range`, not overlapping. With `prd.domains.align_with_design` on and a design file at hand, they follow its pages, and the file wins over the count
+- **Domains**: as many as `prd.domains.range`, not overlapping. A spec of one feature has the one domain it belongs to. With `prd.domains.align_with_design` on and a design file at hand, they follow its pages, and the file wins over the count
 
 **3. Decide the entries**, by the unit test in `entries.md`, before writing any. List them for the person.
 

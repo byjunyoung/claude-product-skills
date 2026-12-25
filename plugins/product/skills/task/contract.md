@@ -95,6 +95,8 @@ Groups are `### {name}` inside it. The links stay where the record has them. A r
 
 **Into a ticket**: read its body, replace only the contract's sections and leave every other byte as it is. Missing ones go where the template has them, or else where the order of `task.contract.sections` puts them. The links section gets the rows of `task.contract.link_rows` that have a value.
 
+**A record that has a contract from before the tracker** moves it, each line with its tick, and the ticket's address takes its place in the record. Two copies would each be ticked by somebody.
+
 **A contract that is there already is reconciled, not overwritten.** A line that did not change keeps its tick, one that was dropped is removed and the preview says so, a new one arrives unticked. In a record, make those changes in place with an edit; `append-under` would write the section twice over.
 
 Read it back, and report the number of conditions and steps, where they are, and what was not covered.

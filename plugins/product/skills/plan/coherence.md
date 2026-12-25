@@ -61,7 +61,7 @@ For every entry that is new or behaves differently; not for a change of wording.
 | First-time user | The user group the entry serves. Walks each job from start to finish, once per type where fields or rules differ by type, and says where they got stuck, what the document never says, and what would leave a real person in trouble |
 | Checker | This document, every item in order |
 
-Give each the draft entries, with the user groups and policy entries they name. Leave out the references, the decision log, this conversation and any problem you suspect. They open nothing else and write nothing.
+Give each the draft entries, with the user groups and policy entries they name. Leave out the references, the decision log, this conversation and any problem you suspect. Nothing is written to the spec's folder before the go, so the draft goes to them in a temporary file, and the checker also gets this document. They open nothing else and write nothing.
 
 Each returns at most fifteen findings, most serious first. A finding quotes the sentence or names what is missing, then says what a builder would guess and what a person would meet if the guess is wrong. No consequence, no finding.
 

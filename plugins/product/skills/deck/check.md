@@ -1,6 +1,6 @@
 # Checking a deck
 
-A read-only script after each batch, and once over the whole deck. The helpers are in `deck-base.js`. What the numbers are compared with is in `template-spec.md`.
+A script that changes nothing, after each batch, and once over the whole deck. The helpers are in `deck-base.js`. What the numbers are compared with is in `template-spec.md`.
 
 ## Structure
 

@@ -96,10 +96,22 @@ test("mixed sizes and paragraph spacing are not taken for a broken line", () => 
   assert.strictEqual(api.isWrapped(text([["Big\n", 60, pct(100)], ["small", 20, pct(100)]], 100)), true);
   assert.strictEqual(api.isWrapped(text([["a\nb\nc", 20, pct(100)]], 84, 12)), false);
 });
+test("with automatic line height one line of the same font is measured, and nothing is left behind", () => {
+  const { api } = world(); let alive = 0;
+  const t = (height) => ({ ...text([["a\nb\nc\nd", 20, auto]], height), clone() {
+    alive++; return { set characters(v) {}, set fontSize(v) { this.s = v; }, get height() { return this.s * 1.448; }, remove() { alive--; } }; } });
+  assert.strictEqual(api.isWrapped(t(4 * 28.96)), false); assert.strictEqual(api.isWrapped(t(5 * 28.96)), true); assert.strictEqual(alive, 0);
+});
+test("one text whose style cannot be bound does not stop the rest", async () => {
+  const { api } = world({ styles: [{ id: "S:1", fontName: { family: "Ganada Sans", style: "Bold" }, fontSize: 80 }] });
+  const t = (fail) => ({ type: "TEXT", characters: "Title", fontName: { family: "Ganada Sans", style: "Bold" }, fontSize: 80, textStyleId: "", async setTextStyleIdAsync(id) { if (fail) throw new Error("no font"); this.textStyleId = id; } });
+  const r = await api.applyTextStyles({ type: "SLIDE", findAllWithCriteria: () => [t(true), t(false)] });
+  assert.strictEqual(r.bound, 1); assert.strictEqual(r.left, 1); assert.match(r.failed[0], /Title/);
+});
 test("named styles are bound, and what is left raw is counted", async () => {
   const { api } = world({ styles: [{ id: "S:1", fontName: { family: "Ganada Sans", style: "Bold" }, fontSize: 80 }] });
   const t = (style, fontSize, fontName = { family: "Ganada Sans", style }) => ({ type: "TEXT", fontName, fontSize, textStyleId: "", async setTextStyleIdAsync(id) { this.textStyleId = id; } });
   const all = [t("Bold", 80), t("Bold", 33), t("", 20, Symbol("mixed")), t("Bold", Symbol("mixed"))];
   const r = await api.applyTextStyles({ type: "SLIDE", findAllWithCriteria: () => all });
-  assert.deepStrictEqual(r, { bound: 1, left: 3 }); assert.strictEqual(all[0].textStyleId, "S:1");
+  assert.deepStrictEqual(r, { bound: 1, left: 3, failed: [] }); assert.strictEqual(all[0].textStyleId, "S:1");
 });

@@ -45,22 +45,25 @@ function f(style) { return { family: FAM, style: _styles[_plain(style)] || style
 
 /* ---- Named text styles -------------------------------------------------
  * After the build, bind each text to the file's own style of the same family, weight and
- * size. What is left has mixed formatting or a size outside the scale. */
+ * size. What is left has mixed formatting, a size outside the scale, or a font that does not
+ * load here, which is named in `failed`: one such text does not stop the others. */
 let _styleIdx = null;
 async function applyTextStyles(root) {
   if (!_styleIdx) {
     _styleIdx = {};
     for (const s of await figma.getLocalTextStylesAsync()) _styleIdx[`${s.fontName.family}|${s.fontName.style}|${s.fontSize}`] = s.id;
   }
-  let bound = 0, left = 0;
+  let bound = 0, left = 0; const failed = [];
   for (const t of root.type === 'TEXT' ? [root] : root.findAllWithCriteria({ types: ['TEXT'] })) {
     const mixed = typeof t.fontName === 'symbol' || typeof t.fontSize === 'symbol';
     const id = mixed ? null : _styleIdx[`${t.fontName.family}|${t.fontName.style}|${t.fontSize}`];
     if (!id) { left++; continue; }
-    if (t.textStyleId !== id) await t.setTextStyleIdAsync(id);
-    bound++;
+    try {
+      if (t.textStyleId !== id) { await figma.loadFontAsync(t.fontName); await t.setTextStyleIdAsync(id); }
+      bound++;
+    } catch (e) { left++; failed.push(`${t.characters.slice(0, 40)}: ${e.message}`); }
   }
-  return { bound, left };
+  return { bound, left, failed };
 }
 
 /* ---- Slides ------------------------------------------------------------
@@ -141,12 +144,23 @@ function alText(parent, o) {
 
 /* ---- Lines that broke by themselves -------------------------------------
  * The height the text would have if only its own line breaks counted, against the height it
- * has. Each line is as tall as its tallest run. AUTO has no number to read, so 1.2 of the
- * size stands for it: near enough to tell one line from two. */
+ * has. Each line is as tall as its tallest run. AUTO has no number to read and differs by font,
+ * so one line of the same text is measured on a copy, which is removed. Where that cannot be
+ * done, 1.2 of the size stands for it. */
+function _autoLine(t, size) {
+  let c;
+  try {
+    c = t.clone();
+    c.textAutoResize = 'WIDTH_AND_HEIGHT';
+    c.characters = 'A';
+    c.fontSize = size;
+    return c.height;
+  } catch (e) { return size * 1.2; } finally { if (c) c.remove(); }
+}
 function _lineHeights(t) {
   const out = [0]; let last = 0;
   for (const s of t.getStyledTextSegments(['fontSize', 'lineHeight'])) {
-    const lh = s.lineHeight, h = lh.unit === 'PIXELS' ? lh.value : s.fontSize * (lh.unit === 'PERCENT' ? lh.value / 100 : 1.2);
+    const lh = s.lineHeight, h = lh.unit === 'PIXELS' ? lh.value : lh.unit === 'PERCENT' ? s.fontSize * lh.value / 100 : _autoLine(t, s.fontSize);
     s.characters.split('\n').forEach((part, i, all) => {
       if (i) out.push(0);
       if (part || i < all.length - 1) out[out.length - 1] = Math.max(out[out.length - 1], h);

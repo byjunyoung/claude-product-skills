@@ -211,6 +211,16 @@ with tempfile.TemporaryDirectory() as tmp:
     check("moved on a missing dir → [] and none",
           r.returncode == 0 and parse(r) == {"paths": [], "method": "none"}, r.stdout + r.stderr)
 
+if sys.argv[1] == "product":
+    with tempfile.TemporaryDirectory() as t:
+        for name, value in (("list", "assignee:\n  - jane\n  - kim"), ("flush list", "assignee:\n- jane"), ("block", "assignee: |\n  jane")):
+            f = Path(t, "r.md"); before = f"---\ntitle: x\n{value}\nticket:\n---\nbody\n"; f.write_text(before)
+            r = run(t, "set-link", "--path", str(f), "--key", "assignee", "--value", "lee")
+            check(f"a value over several lines ({name}) is refused, not half replaced",
+                  r.returncode == 1 and f.read_text() == before and "several lines" in r.stderr, f.read_text() + r.stderr)
+        r = run(t, "set-link", "--path", str(f), "--key", "ticket", "--value", "u")
+        check("a one-line key beside it is still set", r.returncode == 0 and "\nticket: u\n" in f.read_text())
+
 print()
 print("FAILED: " + ", ".join(failures) if failures else "all passed")
 sys.exit(1 if failures else 0)
