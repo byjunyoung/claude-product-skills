@@ -17,7 +17,14 @@ python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/criteria.py --locale <tag> <fi
 
 ## 2. Read the screens
 
-First find the spec (the document that says what to build), once, since several criteria's `look_at` read it and every finding names the entry it touches. `qa.baseline.prd` names it for this file as `{ type, ref }`; where `ref` is `null`, it is the spec this plugin writes, where `prd.target` says it lives. A `type` of `none` or `null` means there is none. Where one is found, read the entries for the screens in scope. Where none is, or it cannot be opened, the track still runs: every finding's spec entry reads `no spec read`, and the report says so under *not looked at*.
+First find the spec (the document that says what to build), once, since several criteria's `look_at` read it and every finding names the entry it touches. **This is the one way every skill finds it:**
+
+1. `qa.baseline.prd` names it for this file as `{ type, ref }`. A `type` of `none` or `null` means there is none: stop here. A `ref` is the spec: a file, a folder or a page's address
+2. With `ref` at `null`, it is the spec `/product:plan` writes. Where `prd.target` is `markdown` or `git`, look in `prd.markdown.dir`, relative to the folder this runs in. Where it is `notion`, nothing says which page it is: ask for the address once, or go on without
+3. **In a folder**, one spec is one `.md` file, or one folder with an `index.md`. With one, use it. With several, use the one whose front matter `product` is this file's label or what the person named; if that does not single one out, **ask which**. Never pick the nearest name: findings against the wrong spec read exactly like findings against the right one
+4. **A spec that is a folder** is `index.md` for the user groups and the domains, then the file of each domain in scope. Policy entries may be in another domain's file; follow the links
+
+Read the entries for the screens in scope, and the policy entries they name. Where there is no spec, or it cannot be opened, the track still runs: every finding's spec entry reads `no spec read`, and the report says so under *not looked at*, **with where it was looked for**.
 
 Then, for each section in scope:
 

@@ -43,7 +43,7 @@ A list row drawn today and another in two weeks will both be reasonable and will
 
 ## 3. Copy and values come from somewhere
 
-**The spec** is looked up as `/product:review` does it: the first paragraph of section 2 in `${CLAUDE_PLUGIN_ROOT}/skills/review/usability.md`. `spec_url`, when given, comes before that. If there is none, ask for a source or note that there is none.
+**The spec** is looked up as `/product:review` does it: the start of section 2 in `${CLAUDE_PLUGIN_ROOT}/skills/review/usability.md`. `spec_url`, when given, comes before that. If there is none, ask for a source or note that there is none.
 
 Then the file's own words for the same kind of message, then the running product. Text that sounds right reads just like text that is right, and the person building it cannot tell. **What nothing gives is marked as having no source**, in the preview and in the report. Names of people and contact details are always made up, and look it.
 

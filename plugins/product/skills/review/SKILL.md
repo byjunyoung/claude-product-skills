@@ -1,7 +1,7 @@
 ---
 name: review
 description: Reviews a Figma design page read-only before it goes to engineering or right after something wrote to it, in two tracks — rule violations the scripts measure and usability findings judged against written criteria — and ends in a verdict of PASS, GATE PASS or BLOCKED. Triggers - "/product:review", "review this design", "audit this page", "is this ready to build", "which colours are hand-typed", "디자인 검토해줘", "검수해줘", "사용성 검토", "규칙 위반 검사해줘", "개발 넘겨도 되는지 봐줘".
-allowed-tools: AskUserQuestion, Bash, Read, Edit, Write, mcp__plugin_figma_figma__use_figma, mcp__plugin_figma_figma__get_metadata, mcp__plugin_figma_figma__get_screenshot
+allowed-tools: AskUserQuestion, Bash, Read, Edit, Write, mcp__plugin_figma_figma__use_figma, mcp__plugin_figma_figma__get_metadata, mcp__plugin_figma_figma__get_screenshot, mcp__claude_ai_Notion__notion-fetch
 ---
 
 # product:review — two tracks and a verdict, read-only
@@ -35,6 +35,7 @@ verdict    PASS · GATE PASS · BLOCKED
 
 - Repairing anything it finds — tidying a page, redrawing arrows, resetting an instance, binding colours to tokens. Those are writes, and belong to `/product:draw`
 - Drawing a screen → `/product:draw`. Agreeing its direction before one is drawn → `/product:sketch`
+- Writing or correcting the spec the screens are read against → `/product:plan`
 - Checking a running build against the design — that is the skill that verifies, and it reads a dev or staging server, not only the file
 - A general critique with no file to read. This skill judges a Figma page against written criteria; an opinion on a screenshot is a different conversation
 

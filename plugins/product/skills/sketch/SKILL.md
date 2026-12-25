@@ -21,6 +21,7 @@ allowed-tools: AskUserQuestion, Bash, Read, Glob, mcp__plugin_figma_figma__get_m
 - A stub that already settles the layout, where the screen it comes from fixes the rest → `/product:draw`
 - Writing anything into the design file → `/product:draw`
 - Finding out what is wrong with a screen that exists → `/product:review`
+- Writing the requirements down → `/product:plan`, which takes a sketch agreed in the same conversation as settled
 
 ## Inputs
 
@@ -32,7 +33,7 @@ allowed-tools: AskUserQuestion, Bash, Read, Glob, mcp__plugin_figma_figma__get_m
 Three things, before the first question. Say what was read in the first message, so the person can say *that is the wrong screen* early.
 
 1. **Today's screen.** Its structure with `get_metadata`, and one picture. For a new screen, the nearest one in the same feature: the new one takes its header, menu and frame from it.
-2. **The spec**: `spec_url`, or the one `/product:review` would read, looked up as the first paragraph of section 2 in `${CLAUDE_PLUGIN_ROOT}/skills/review/usability.md` says. None is fine; say so.
+2. **The spec**: `spec_url`, or the one `/product:review` would read, looked up as the start of section 2 in `${CLAUDE_PLUGIN_ROOT}/skills/review/usability.md` says. None is fine; say so.
 3. **The criteria**: the rules this screen will be judged by once it is drawn.
 
 ```
@@ -78,7 +79,7 @@ Every recommendation ends with one of these, so taste is never taken for a rule:
 Each part has a place of its own once it is agreed. A copy kept beside it is one nobody updates.
 
 ```
-decision table   ->  the spec
+decision table   ->  the spec                   /product:plan
 each moment      ->  a screen in the file       /product:draw
 tree             ->  the arrows                 /product:draw
 ```

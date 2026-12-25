@@ -63,6 +63,25 @@ in local time. An edit by an automation counts as an edit here, and a row edited
 only its latest date — so a past day read this way is short of rows. Say both in the summary.
 Assignees come back as ids; `notion-get-users` turns one into a name.
 
+## Writing back
+
+```
+# the link property, after a ticket is filed
+notion-update-page  page_id={id}  command=update_properties
+                    properties={"{task.link_property}": "{ticket url}"}
+
+# the version, copied from the milestone the ticket sits under
+notion-update-page  page_id={id}  command=update_properties
+                    properties={"{task.properties.version}": "{milestone, or version_unset}"}
+
+# a change summary, appended under what is already there
+notion-update-page  page_id={id}  command=update_content
+                    content_updates=[{old_str: "...", new_str: "..."}]
+```
+
+**Append, never replace.** Catch the end of the existing text as `old_str` and put the new dated
+line after it. Replacing the section throws away the history the section exists to keep.
+
 ## Things that bite
 
 - **A database template is not applied when a row is created through the API.** Write the body

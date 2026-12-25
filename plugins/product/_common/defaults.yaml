@@ -244,14 +244,14 @@ prd:
     user_group_rows: [Account and access, Environment, Primary domains, Key scenario,
                       Pain points, Expectations, Evidence, TBD]
 
-    # Sections inside a feature entry. Behaviour goes in a table (action, given, when, then).
+    # Sections inside a feature entry. Behaviour goes in a table (action, given, when, then), whose columns entries.md of the plan skill explains.
     feature_sections: [Background, Core requirement, Behaviour, States and cases, Rules and exceptions, References]
     policy_sections:  [Background, Rules, References]
 
     # Fixed rows of the states table. Use '—' when a row does not apply,
     # 'Other' for anything outside the list. These are the shapes any screen can
     # be in, the same list in every document. A product's own states — what a
-    # machine, a screen or an order is in right now — are not these: they belong
+    # room, a booking or an order is in right now — are not these: they belong
     # in one policy entry, and the entries using those names are read against it.
     cases: [Normal, Empty, Loading, Error, No permission]
 
@@ -272,7 +272,8 @@ prd:
 
   # --- Writing rules -------------------------------------------------------------
   # The list that keeps a product doc from turning into an engineering doc.
-  # Anything here appearing in the body is rejected at verification. The rule
+  # Anything here appearing in the body is rejected at verification, unless the
+  # spec's own terms table defines it. The rule
   # behind it: write *what* is required, and leave *how* to engineering.
   # It reads names and nothing else. A sentence carrying none of these words can
   # still describe the machine rather than the product, so the sentences are read
@@ -307,7 +308,7 @@ prd:
   markdown:
     dir: "./docs/prd"            # where documents go: {dir}/{slug(product)}.md, or with split: domain
                                  # {dir}/{slug(product)}/index.md plus {dir}/{slug(product)}/{slug(domain)}.md. null asks each time
-    front_matter: true           # prepend title, product, domain (domain files only), status and updated. null reads as false
+    front_matter: true           # prepend title, product, domain (domain files only) and updated. The other skills tell specs apart by product. null reads as false
     split: product               # product = one file per product / domain = one per domain. null reads as product
   git:
     branch_prefix: "prd/"        # branch prefix when target is git. null adds none

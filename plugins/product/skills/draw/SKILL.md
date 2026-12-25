@@ -32,6 +32,7 @@ repair   repair.md   each finding of a review, and which of the above fixes it
 
 - Finding out what is wrong, with nothing changed → `/product:review`. "Which colours are typed by hand" is that too
 - Agreeing how a screen should look or work, with nothing written yet → `/product:sketch`
+- Writing down what the screen has to do → `/product:plan`
 - Making a component, a variant set or the tokens themselves → `figma:figma-generate-library`
 - Flow across several product areas on one board → a FigJam diagram, `figma:figma-generate-diagram`
 - Building a design as code, or checking a build against it

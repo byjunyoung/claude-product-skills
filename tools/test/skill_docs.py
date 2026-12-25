@@ -41,7 +41,7 @@ class Skill:
         c("names only skills there are", bool(s) and used <= real, str(used - real))
         paths = set(re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]*\w)", self.all))
         c("every plugin path resolves", bool(paths) and all((P / x).exists() for x in paths), str([x for x in paths if not (P / x).exists()]))
-        links = [(f, l) for f, t in self.docs.items() for l in re.findall(r"\]\((?!https?:|#)([^)#]+)", t)]
+        links = [(f, l) for f, t in self.docs.items() for l in re.findall(r"\]\((?!https?:|#|\{)([^)#]+)", t)]
         c("every link between documents resolves", not [x for x in links if not (self.dir / x[1]).exists()], str(links))
         said = {}
         for f in (P / "skills").glob("*/SKILL.md"):

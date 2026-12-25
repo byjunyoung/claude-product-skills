@@ -1,5 +1,15 @@
 # product
 
+## 0.15.0 — 2026-12-25
+
+- **`/product:plan` writes the spec.** It is the old spec skill in five short documents. The names of its sections, rows and columns are now the ones in the settings; six of them used to say one thing in the skill and another in the settings
+- **There is one way to find a spec, and it is written once.** The review, the sketch and the drawing all follow it. With two specs in the folder they ask which, instead of judging a screen against the wrong one, and a spec split by domain is read as a whole
+- A spec kept in Notion can be found afterwards: the skill offers to write its address into the settings
+- Every entry has a number that is never reused, so a finding or a task that cites one stays right
+- A sketch agreed in the same conversation goes in as decided and is not asked about again
+- A word on the banned list may stay where the spec defines it, for a product that really sells tokens
+- A spec put on a branch goes on with a branch that is there, and only the spec's own files are committed
+
 ## 0.14.0 — 2026-12-25
 
 - **`/product:log` writes the day and sums up a period.** Two skills became one with two modes. The old daily skill listed phrases to say and was also switched off for speaking, so none of them ever worked; now they do
