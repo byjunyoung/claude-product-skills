@@ -2,7 +2,9 @@
 """Usability criteria — reads the criteria files, applies the config, prints them as JSON.
 
     python3 criteria.py               → {"criteria": [...], "exceptions": [...]}, sorted by tier, then id
-    python3 criteria.py --locale ko   → the same, with that language's rules added
+    python3 criteria.py <fileKey>     → the same, as that Figma file's block under files: changes it —
+                                        its accepted places, a rule it turns off, a grade it changes
+    python3 criteria.py --locale ko   → the same, with that language's rules added (ko-KR is ko)
     python3 criteria.py --check       → one line per fault, nothing where there is none
 
 The files are criteria/**/*.md in this plugin, then those in each folder of criteria.extra_dirs. A
@@ -12,8 +14,9 @@ describes the format.
 Exit codes
     0   done
     1   a file cannot be used — every one is named, on stdout under --check, on stderr otherwise
-    2   criteria.off, criteria.severity or criteria.exceptions names an id no file defines, or
-        criteria.severity gives a grade that does not exist
+    2   criteria.off, criteria.severity or criteria.exceptions names an id no file defines,
+        criteria.severity gives a grade that does not exist, or an accepted place lacks one of
+        id, node, reason and date
     otherwise the config lookup failed, and its own message and exit code are passed on
 """
 import argparse, json, re, subprocess, sys
@@ -29,6 +32,7 @@ SHIPPED = HERE.parents[2] / "criteria"
 FIELDS = ("id", "tier", "applies", "severity", "source")
 SECTIONS = {"Rule": "rule", "Look at": "look_at", "Why": "why"}
 GRADES = ("warning", "blocking")
+EXCEPTION = ("id", "node", "reason", "date")
 
 
 class Loader(yaml.SafeLoader):
@@ -38,8 +42,9 @@ class Loader(yaml.SafeLoader):
 Loader.add_constructor("tag:yaml.org,2002:timestamp", yaml.SafeLoader.construct_yaml_str)
 
 
-def config():
-    r = subprocess.run([sys.executable, str(HERE / "resolve-config.py")], capture_output=True, encoding="utf-8")
+def config(file_key=None):
+    r = subprocess.run([sys.executable, str(HERE / "resolve-config.py"), *([file_key] if file_key else [])],
+                       capture_output=True, encoding="utf-8")
     sys.stderr.write(r.stderr)               # on success too: it may say an old file is no longer read
     if r.returncode:
         sys.exit(r.returncode)
@@ -125,9 +130,15 @@ def load(folders, check):
 def config_faults(cfg, ids):
     """What the config says about a criterion that is not there, or a grade that is not one."""
     severity = cfg.get("severity") or {}
+    exceptions = cfg.get("exceptions") or []
     named = [("off", i) for i in cfg.get("off") or []] + [("severity", i) for i in severity] \
-        + [("exceptions", e.get("id") if isinstance(e, dict) else e) for e in cfg.get("exceptions") or []]
+        + [("exceptions", e.get("id") if isinstance(e, dict) else e) for e in exceptions]
+    lacking = [f"criteria.exceptions: the accepted place for `{e['id']}` has no `{k}` — each one gives "
+               f"{', '.join(EXCEPTION)}"
+               for e in exceptions if isinstance(e, dict) and str(e.get("id")) in ids
+               for k in EXCEPTION if e.get(k) in (None, "")]
     return [f"criteria.{key} names `{i}`, and no criterion has that id" for key, i in named if str(i) not in ids] \
+        + lacking \
         + [f"criteria.severity gives `{i}` the grade `{g}` — it is {' or '.join(GRADES)}"
            for i, g in severity.items() if g not in GRADES]
 
@@ -136,9 +147,11 @@ def main():
     ap = argparse.ArgumentParser(description="Print the usability criteria as JSON.")
     ap.add_argument("--locale", help="add the rules of this language, e.g. ko")
     ap.add_argument("--check", action="store_true", help="name every fault in the files, print no JSON")
+    ap.add_argument("file_key", nargs="?", help="the Figma file's key, to apply its block under files:")
     args = ap.parse_args()
+    locale = (args.locale or "").split("-")[0].lower() or None
 
-    cfg, layers = config()
+    cfg, layers = config(args.file_key)
     found, faults = load([SHIPPED, *extra_dirs(cfg, layers)], args.check)
     if faults:
         print("\n".join(faults), file=sys.stdout if args.check else sys.stderr)
@@ -153,7 +166,7 @@ def main():
     severity = cfg.get("severity") or {}
     keys = ("id", "tier", "rule", "applies", "look_at", "why", "source", "severity")
     used = [{k: severity.get(c["id"], c[k]) if k == "severity" else c[k] for k in keys} for c in found
-            if c["id"] not in (cfg.get("off") or []) and (c["tier"] != "locale" or c["locale"] == args.locale)]
+            if c["id"] not in (cfg.get("off") or []) and (c["tier"] != "locale" or c["locale"] == locale)]
     used.sort(key=lambda c: (str(c["tier"]), c["id"]))
     print(json.dumps({"criteria": used, "exceptions": cfg.get("exceptions") or []}, ensure_ascii=False, indent=2))
 

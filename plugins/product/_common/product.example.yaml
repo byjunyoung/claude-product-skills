@@ -210,3 +210,10 @@
 ##       a finding you accepted: the tag and the node id as reported, why, and when
 #       exceptions:
 #         - { tag: "[clip]", node: "12:34", reason: "map image cropped by its card", date: "2026-01-01" }
+#     criteria:
+##       a usability finding you accepted: the rule's id, the node id as reported, why, and when.
+##       Keep the node id and the date in quotes
+#       exceptions:
+#         - { id: grid-before-fill, node: "12:56", reason: "the short card is on purpose", date: "2026-01-01" }
+##       a rule this file does not use
+#       off: [short-placeholder]

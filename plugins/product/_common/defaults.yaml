@@ -787,6 +787,8 @@ tools:
 # screen's edge, an image cropped by its card. They are written behind a preview and a go, and
 # always under files.<fileKey> below — a node id like "12:34" means something in one file only, and
 # the same id in another file is some other layer. Left empty here; never fill it at this level.
+# Each is { tag, node, reason, date }, the node id and the date in quotes: `node: 12:34` without
+# them is read as a number and is refused.
 # A list is replaced whole by the layer above it, so a file's exceptions live in one layer only.
 lint:
   exceptions: []
@@ -794,17 +796,19 @@ lint:
 # --- Usability criteria ---------------------------------------------------------
 # The rules a screen is judged against, one file each in the plugin's criteria/ folder, whose
 # README.md describes them. All are on at the grade warning until changed here. An id no
-# criterion has stops the run and is named. These four are read at this level only, never from
-# files.<fileKey> below.
+# criterion has stops the run and is named. off and severity may also be written under
+# files.<fileKey> below, for one Figma file; extra_dirs is read at this level only; exceptions are
+# written under files.<fileKey> only, and are refused here.
 criteria:
   off: []                    # ids switched off, e.g. [short-placeholder]. Empty or null: every rule is on
   severity: {}               # another grade for a rule, e.g. { state-has-an-exit: blocking }. warning reports it,
                              # blocking also stops the work. Empty or null: each rule keeps the grade in its file
   extra_dirs: []             # folders of your own criteria, in the same format, found from the folder of the
                              # file that names them. Empty or null: only the shipped ones
-  exceptions: []             # places where a finding was looked at and accepted, each { id, node, reason }. A node
-                             # id means something in one Figma file only, so keep these in that project's
-                             # ./product.yaml. Empty or null: none
+  exceptions: []             # places where a finding was looked at and accepted, each { id, node, reason, date }
+                             # with the node id and the date in quotes. A node id means something in one Figma
+                             # file only, so they go under files.<fileKey>.criteria — never fill it at this
+                             # level. Empty or null: none
 
 # --- Per-file overrides --------------------------------------------------------
 # Everything above is the default; values written here under a fileKey override

@@ -1,5 +1,13 @@
 # product
 
+## 0.6.0 — 2026-12-25
+
+- **An accepted usability finding is written under the Figma file it belongs to.** `criteria.exceptions` now goes under `files.<fileKey>`, the way accepted rule findings already do, because a layer's id means something in one file only. Written at the top of `product.yaml` it is refused, with a sentence saying where it goes. Each one gives the rule's id, the layer's id, the reason and the date, and one that leaves any out is named. A rule can be switched off or regraded for one file in the same place
+- **A layer's id written without quotes is caught.** YAML reads `node: 12:34` as the number 754, so the exception used to match nothing and nobody was told. It now stops the run and says to put it in quotes, for accepted rule findings and usability findings alike
+- **A screen type of your own can ask for states.** `naming.required_states` listed three types and refused a fourth as a misspelling. `modal: [Default]` is now accepted
+- **`--locale ko-KR` loads the Korean rules**, as `ko` does
+- **The advice for a list written without brackets can be pasted.** A value with a space or a symbol in it is shown in quotes, since `[^x ]` is not something YAML reads
+
 ## 0.5.0 — 2026-12-25
 
 - **Where tasks live is written once.** The three `task_tracker` settings are gone. They came from the time the design skills and the task skills were separate plugins and each had to be told where the tracker was; in one plugin they repeated what `task.record` and `task.mirror` already say, and two places for one fact drift apart. A `product.yaml` that still writes them is stopped with the setting named.

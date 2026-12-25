@@ -65,13 +65,21 @@ criteria:
   # add your own rules: a folder of files like the one above,
   # beside this product.yaml
   extra_dirs: [our-criteria]
-  # accept one place as it is: the rule, the layer's id in the Figma file, and the reason
-  exceptions:
-    - { id: grid-before-fill, node: "12:34", reason: "the short card is on purpose" }
+
+# accept one place as it is. It goes under the Figma file it belongs to — the name is the file
+# key, the part after figma.com/design/ in the file's address
+files:
+  "AbC123":
+    criteria:
+      # the rule, the layer's id in that file, the reason, and the day it was accepted
+      exceptions:
+        - { id: grid-before-fill, node: "12:34", reason: "the short card is on purpose", date: "2026-01-01" }
 ```
 
 - A rule's id that does not exist stops the run and is named, so a misspelling cannot pass unnoticed.
 - To replace a shipped rule with your own version, switch it off and give yours another id. Two files with one id are refused.
-- Keep accepted places in the project's own `product.yaml`. A layer's id only means something in one Figma file.
+- An accepted place is written under its Figma file, as above, because a layer's id only means something in one file. Written anywhere else it is refused, with a sentence saying where it goes.
+- Keep the layer's id and the date in quotes. Without them `12:34` is read as a number, and the run stops to say so.
+- A rule can also be switched off, or given another grade, for one Figma file only: write `off` or `severity` under that file's `criteria`.
 
 After adding files, ask Claude to check them. The command it runs is `python3 _common/scripts/lib/criteria.py --check`, from the plugin's folder, with the full path to that script when run from your project. It prints one line for each thing wrong and nothing when all is well.

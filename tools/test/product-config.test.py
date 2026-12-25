@@ -194,6 +194,16 @@ with tempfile.TemporaryDirectory() as tmp:
     check("no PyYAML: one line, no .json advice", r.returncode == 1 and "pip3 install pyyaml" in r.stderr
           and ".json" not in r.stderr and len(r.stderr.splitlines()) == 1, r.stderr)
 
+    # step 2: what review reads
+    write(cwd / "product.yaml", "naming: { required_states: { modal: [Default] } }\n")
+    r = run(cwd, home); check("a new screen type is accepted", r.returncode == 0, r.stderr)
+    write(cwd / "product.yaml",
+          "files: { AbC: { lint: { exceptions: [ { tag: '[clip]', node: 12:34, reason: r, date: '2026-12-25' } ] } } }\n")
+    r = run(cwd, home, "AbC")
+    check("unquoted node in a rules exception is refused", r.returncode == 4 and "quotes" in r.stderr, r.stderr)
+    write(cwd / "product.yaml", "pages: { strict: '^x ' }\n")
+    r = run(cwd, home); check("list advice quotes the value", '["^x "]' in r.stderr, r.stderr)
+
     # old files present, no product.yaml → one line, still resolves
     (cwd / "product.yaml").unlink(); (home / ".claude" / "product.yaml").unlink()
     for old in ("figma-conventions.yaml", "pm-conventions.yaml"):

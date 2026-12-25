@@ -41,7 +41,7 @@ do not declare, a key written twice, a value of the wrong shape, a block with no
 Where neither holds a product.yaml and an old conventions file sits in ~/.claude, one line says it
 is not read.
 """
-import json, os, subprocess, sys, time
+import json, os, subprocess, sys, time, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_NAME = "product.yaml"
@@ -57,7 +57,7 @@ FREE_KEY_MAPS = (
     "files.", "qa.environments.",
     "task.mirror_extras.", "task.label_map.", "task.assignee_map.",
     "task.status_map.", "task.field_owner.", "task.required_fields.",
-    "task.hierarchy.milestone_format.", "criteria.severity.",
+    "task.hierarchy.milestone_format.", "criteria.severity.", "naming.required_states.",
 )
 
 # Blocks whose comment in defaults.yaml says null turns them off. Any other block written with
@@ -294,10 +294,16 @@ def misfits(cfg, declared, path, prefix="", under=""):
         elif isinstance(default, list) and v is not None and not isinstance(v, list):
             out.append(f"{where} takes a list — " + (
                 "start each item with a dash; _common/defaults.yaml shows the form" if isinstance(v, dict)
-                else f"put it in square brackets, {k}: [{v}]"))
+                else f"put it in square brackets, {k}: [{quoted(v)}]"))
         elif isinstance(v, dict) and default is not None and not isinstance(default, list):
             out.append(f"{where} takes one value, not lines under it — _common/defaults.yaml shows the form")
     return out
+
+
+def quoted(v):
+    """A value as it has to be written inside square brackets: a plain word as it is, anything with
+    a symbol or a space in quotes — `[^x ]` is not a list YAML can read."""
+    return v if not isinstance(v, str) or re.fullmatch(r"[\w./-]+", v) else json.dumps(v, ensure_ascii=False)
 
 
 def empty(where):
@@ -328,6 +334,30 @@ def file_misfits(files, declared, path):
     return out
 
 
+def exception_faults(cfg, path, under=""):
+    """What is wrong with the accepted places of a block: where they are written, and a node id or
+    date that YAML read as something other than the text that was typed. A node id means something
+    in one Figma file only, so a criteria exception is written under that file's key; and
+    `node: 12:34` without quotes is read as the number 754, which would match nothing."""
+    out = []
+    crit = cfg.get("criteria") if isinstance(cfg.get("criteria"), dict) else {}
+    if not under and crit.get("exceptions"):
+        out.append(f"criteria.exceptions in {path} goes under files.<fileKey>: — a layer's id means something "
+                   f"in one Figma file only; _common/product.example.yaml shows the form")
+    if under and "extra_dirs" in crit:
+        out.append(f"{under}criteria.extra_dirs in {path} is read at the top of the file only — move it out "
+                   f"of files:")
+    for block in ("criteria", "lint"):
+        own = cfg.get(block) if isinstance(cfg.get(block), dict) else {}
+        entries = own.get("exceptions") if isinstance(own.get("exceptions"), list) else []
+        for n, e in enumerate(entries, 1):
+            for field in ("node", "date"):
+                if isinstance(e, dict) and e.get(field) is not None and not isinstance(e[field], str):
+                    out.append(f"{under}{block}.exceptions in {path}: entry {n} has `{field}` read as "
+                               f"{e[field]!r}, not as text — put it in quotes")
+    return out
+
+
 def mistakes(name):
     """Every misfit in the layers above the floor."""
     floor, *layers = candidates(name)
@@ -338,6 +368,10 @@ def mistakes(name):
             cfg = load(path)
             out += misfits({k: v for k, v in cfg.items() if k != "files"}, declared, path)
             out += file_misfits(cfg.get("files"), declared, path)
+            out += exception_faults(cfg, path)
+            for key, own in (cfg.get("files") or {}).items() if isinstance(cfg.get("files"), dict) else ():
+                if isinstance(own, dict):
+                    out += exception_faults(own, path, f"files.{key}.")
     return out
 
 

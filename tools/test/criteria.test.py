@@ -101,20 +101,45 @@ with tempfile.TemporaryDirectory() as tmp:
     write(cwd / "product.yaml", "criteria: { severity: { state-has-an-exit: blocker } }\n")
     r = proc(); check("a grade that does not exist is not used", r.returncode == 2 and "blocker" in r.stderr, r.stderr)
 
-    for where in ("off: [no-such-id]", "severity: { no-such-id: warning }",
-                  "exceptions: [ { id: no-such-id, node: '1:2', reason: x } ]"):
-        write(cwd / "product.yaml", f"criteria: {{ {where} }}\n")
-        r = proc()
-        check(f"unknown id in {where.split(':')[0]}: exit 2 naming it",
+    EXC = "files: { AbC: { criteria: { exceptions: [ %s ] } } }\n"
+    for where in ("criteria: { off: [no-such-id] }", "criteria: { severity: { no-such-id: warning } }",
+                  EXC % "{ id: no-such-id, node: '1:2', reason: x, date: '2026-12-25' }"):
+        write(cwd / "product.yaml", where + "\n")
+        r = proc("AbC")
+        check(f"unknown id in {where[:30]}: exit 2 naming it",
               r.returncode == 2 and "no-such-id" in r.stderr and r.stdout == "", r.stderr)
 
     write(cwd / "product.yaml", "criteria: { of: [label-collision] }\n")
     r = proc()
     check("a config the resolver refuses is refused here", r.returncode == 4 and "criteria.of" in r.stderr, r.stderr)
 
+    # an accepted place belongs to one Figma file, so it is written under that file's key
+    write(cwd / "product.yaml", EXC % "{ id: grid-before-fill, node: '1:2', reason: 'on purpose', date: '2026-12-25' }")
+    check("per-file exception is returned for that file", run("AbC")["exceptions"][0].get("node") == "1:2")
+    check("and not for another file", run("XyZ")["exceptions"] == [])
+    check("nor with no file named", run()["exceptions"] == [])
     write(cwd / "product.yaml",
-          "criteria: { exceptions: [ { id: grid-before-fill, node: '1:2', reason: 'drawn on purpose' } ] }\n")
-    check("exceptions are passed through", run()["exceptions"][0].get("node") == "1:2")
+          "criteria: { exceptions: [ { id: grid-before-fill, node: '1:2', reason: r, date: '2026-12-25' } ] }\n")
+    r = proc()
+    check("top-level exception is refused, saying where it goes",
+          r.returncode == 4 and "files.<fileKey>" in r.stderr and len(r.stderr.splitlines()) == 1, r.stderr)
+    write(cwd / "product.yaml", EXC % "{ id: grid-before-fill, node: 12:34, reason: r, date: '2026-12-25' }")
+    r = proc("AbC")
+    check("unquoted node id is refused", r.returncode == 4 and "quotes" in r.stderr and "Traceback" not in r.stderr, r.stderr)
+    for missing in ("reason", "date", "node"):
+        entry = {"id": "grid-before-fill", "node": "'1:2'", "reason": "r", "date": "'2026-12-25'"}
+        del entry[missing]
+        write(cwd / "product.yaml", EXC % ("{ " + ", ".join(f"{k}: {v}" for k, v in entry.items()) + " }"))
+        r = proc("AbC")
+        check(f"an exception without a {missing} is refused", r.returncode == 2 and missing in r.stderr, r.stderr)
+    write(cwd / "product.yaml", "files: { AbC: { criteria: { off: [way-out] } } }\n")
+    check("per-file off applies to that file only",
+          "way-out" not in [c["id"] for c in run("AbC")["criteria"]] and "way-out" in [c["id"] for c in run()["criteria"]])
+    write(cwd / "product.yaml", "files: { AbC: { criteria: { extra_dirs: [mine] } } }\n")
+    r = proc("AbC")
+    check("extra_dirs under a file is refused", r.returncode == 4 and "extra_dirs" in r.stderr, r.stderr)
+    (cwd / "product.yaml").unlink()
+    check("ko-KR loads the Korean pack", "ko-punctuation" in [c["id"] for c in run("--locale", "ko-KR")["criteria"]])
 
     # a team's own criteria
     write(cwd / "mine" / "team-rule.md", GOOD.replace("ID", "team-rule"))
@@ -189,9 +214,9 @@ with tempfile.TemporaryDirectory() as tmp:
                              ("criteria: { extra_dirs: mine }", "criteria.extra_dirs", 4),
                              ("criteria: { off: [[label-collision]] }", "criteria.off", 2),
                              ("criteria: { extra_dirs: [5] }", "criteria.extra_dirs", 1),
-                             ("criteria: { exceptions: [ { id: [x] } ] }", "criteria.exceptions", 2)):
+                             ("files: { AbC: { criteria: { exceptions: [ { id: [x] } ] } } }", "criteria.exceptions", 2)):
         write(cwd / "product.yaml", text + "\n")
-        r = proc()
+        r = proc("AbC")
         check(f"{text}: one line, no traceback", r.returncode == code and says in r.stderr
               and len(r.stderr.splitlines()) == 1 and r.stdout == "", f"rc={r.returncode} {r.stderr}")
     write(cwd / "product.yaml", "criteria: { extra_dirs: [mine] }\nmeta: { profile: 2026-13-45 }\n")

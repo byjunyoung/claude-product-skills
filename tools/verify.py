@@ -46,7 +46,7 @@ FREE_KEY_MAPS = (
     "files.", "qa.environments.",
     "task.mirror_extras.", "task.label_map.", "task.assignee_map.",
     "task.status_map.", "task.field_owner.", "task.required_fields.",
-    "task.hierarchy.milestone_format.", "criteria.severity.",
+    "task.hierarchy.milestone_format.", "criteria.severity.", "naming.required_states.",
 )
 
 # Blocks pasted into more than one script, each between `// <name>` and `// </name>` markers.
