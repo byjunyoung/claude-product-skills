@@ -338,6 +338,16 @@ prd:
     heading_style: '{color="gray_bg"}'   # attribute put on headings. null leaves them plain
     reference_docs: null         # list of existing docs to follow for tone and format. null follows none
 
+# --- Research -------------------------------------------------------------------
+# A study is designed from the pool of methods in this plugin's methods/ folder.
+research:
+  dir: null                  # the folder studies are kept in, one folder each, and the first place looked in for
+                             # what is known already. null: asked once, offering the current folder
+  methods:
+    off: []                  # ids that are never recommended, e.g. [survey]. Empty or null: the whole pool
+    extra_dirs: []           # folders of your own methods, in the same format, found from the folder of the file
+                             # that names them. Empty or null: only the shipped ones
+
 # --- Sources -------------------------------------------------------------------
 # Draft quality scales with how much material goes in. false or null turns one off.
 sources:

@@ -75,6 +75,11 @@
 ##     documents to follow for tone and format. null: none is read
 #     reference_docs: ["0123456789abcdef0123456789abcde0"]
 
+## --- Research -------------------------------------------------------------------
+# research:
+##   the folder your studies are kept in. null: asked once
+#   dir: "~/Documents/studies"
+
 ## --- Tasks ----------------------------------------------------------------------
 # task:
 #   mirror:

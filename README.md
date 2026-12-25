@@ -65,6 +65,7 @@ flowchart LR
 
 | Skill | What it does |
 |---|---|
+| `/product:research` | Plans a user research study: what it has to decide, what has to be known, which methods answer that, and what will still not be known. It stops at the plan |
 | `/product:prd` | Writes the spec from whatever you have, offers an answer for every gap, and checks the result for contradictions and missing cases |
 | `/product:task` | Turns a request, a thread or a finding into a task, with its done conditions, and files it in your tracker if you have one |
 | `/product:wireframe` | Agrees how a screen should look and work, one question at a time, with rough pictures in text. Writes nothing |

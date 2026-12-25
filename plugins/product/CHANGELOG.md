@@ -1,5 +1,10 @@
 # product
 
+## 1.1.0 — not released
+
+- **`/product:research` plans a user research study.** Nothing here covered what a spec rests on: who the users are and what goes wrong for them. It begins with the decision, and chooses from a pool of methods, `methods/`, where each file says what the method cannot answer. A survey asked for reasons is told so before it is written. So far it stops at the plan, and the pool has four methods
+- `research.dir`, `research.methods.off` and `research.methods.extra_dirs` are new. No setting that was there has changed
+
 ## 1.0.1 — 2026-12-26
 
 The repository is now byjunyoung/product-skills, and its title and descriptions no longer carry the name of one tool. The old address still redirects. No skill, command or setting changed.
