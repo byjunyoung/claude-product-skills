@@ -94,6 +94,10 @@ repair   repair.md   each finding of a review, and which of the above fixes it
 
 `[open]` stops at the question. Who decides it, and by when, is not made up here. Nothing here says the design has been handed to engineering: that is for a person to say.
 
+## Connections
+
+**Nothing has to be connected.** What stands in for a connection that is not there, and what to do where the settings name one that does not answer: `${CLAUDE_PLUGIN_ROOT}/_common/connections.md`.
+
 ## Constraints
 
 - **Preview, then go, then write.** No exception for a small change

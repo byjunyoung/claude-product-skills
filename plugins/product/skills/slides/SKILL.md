@@ -32,6 +32,8 @@ allowed-tools: Read, Write, Edit, Bash, AskUserQuestion, Skill, mcp__plugin_figm
 
 ## Settings
 
+**Nothing has to be connected.** What stands in for a connection that is not there, and what to do where the settings name one that does not answer: `${CLAUDE_PLUGIN_ROOT}/_common/connections.md`.
+
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py
 ```

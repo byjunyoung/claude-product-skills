@@ -157,18 +157,27 @@ They are small, and set up by the author. Each says what went wrong as well.
 
 ## What you need
 
-| What | Which skills | Without it |
-|---|---|---|
-| **Claude Code** | All | |
-| **`python3` with PyYAML** (a small add-on that reads settings) | All | They stop, and say what to install |
-| **The Figma plugin for Claude Code** *(optional)* (`figma`, from Anthropic's own marketplace) | Those that read or draw a design in Figma | HTML files or pictures take its place |
-| **An edit seat in Figma** *(optional)* | `design` `slides`, to write in Figma | They offer the HTML file |
-| **Claude in Chrome** (the browser extension) | `prototype` `code` `qa`; `design` `review` `slides` to look at an HTML file; `slides` to apply a Figma template | What could not be opened is not called checked. The template you apply yourself |
-| **A Figma access token** *(optional)* | `qa`, against an older version of a design | It uses the design as it is now, and says so |
-| **The `gh` command**, logged in | `task` with GitHub Issues, `code` for a pull request | That part stops |
-| **Notion, Slack, Google Calendar** *(optional)* | `prd` `task` `worklog` `qa`, where your settings name them | Files on your computer are used. `worklog` says what it did not read |
+**No connection is needed.** Every skill finishes its work with files in your folder.
 
-A connection that is missing does not always say so by itself. If a first run looks as though it did nothing, look here first.
+| | What | For |
+|---|---|---|
+| **Needed** | Claude Code | Everything |
+| | `python3` with PyYAML (a small add-on that reads settings) | Everything. Missing, a skill stops and says what to install |
+| **Worth having** | Claude in Chrome (a browser extension) | Claude opens a screen, presses it and takes the pictures. Without it, it uses a browser on your computer by itself, or you press and tell it what you saw |
+
+The browser is the one to add first. The rest are worth it only if your work is there already:
+
+| If you use | Which skills | With it | Without it |
+|---|---|---|---|
+| **Figma** (the `figma` plugin, from Anthropic's own marketplace) | `design` `review` `prototype` `code` `qa` `slides` `wireframe` `prd` `task` | Designs are read and drawn in Figma. Drawing needs an edit seat | An HTML file in your folder, or pictures |
+| **GitHub** (the `gh` command, logged in) | `task` `code` `prototype` `review` `qa` `worklog` | Tasks become issues, and code becomes a pull request | Tasks stay files. You get the branch, and the text for the pull request |
+| **Notion** | `prd` `task` `review` `design` `wireframe` `qa` `worklog` | Specs and tasks are kept there | Files in your folder |
+| **Slack** | `prd` `task` `qa` `worklog` | A thread is read from its link, and the log has the day's messages | You paste the thread. The log says chat was not read |
+| **Google Calendar** | `worklog` | The log has the day's meetings | The log says the calendar was not read |
+
+One extra: with a Figma access token, `qa` can compare with an older version of a design. Without it, it uses the design as it is now and says so.
+
+If your settings name a tool and it does not answer, the skill says so before it starts, and asks whether to connect it or to write a file this time.
 
 Another tool, such as Jira or Linear? Ask Claude to write the support for it. [`trackers/README.md`](plugins/product/_common/trackers/README.md) says what it has to cover. Until then the skill stops on that tool's name and never guesses.
 
@@ -311,6 +320,7 @@ plugins/product/
     defaults.yaml                   every setting, with its default
     product.example.yaml            the settings only a team can fill
     design-source.md                where a design is, and how each kind is read
+    connections.md                  what each connection adds, and what stands in for it
     from-design.md                  what a prototype and a pull request share
     verification.md                 how a running build is checked
     trackers/  sources/             one document per tool: its calls, and what it cannot do

@@ -157,18 +157,27 @@ flowchart LR
 
 ## 필요한 것
 
-| 무엇 | 어느 스킬 | 없으면 |
-|---|---|---|
-| **Claude Code** | 모두 | |
-| **`python3`와 PyYAML**(설정을 읽는 작은 부품) | 모두 | 멈추고 무엇을 설치할지 말합니다 |
-| **Claude Code용 Figma 플러그인** *(선택)*(Anthropic 공식 마켓플레이스의 `figma`) | Figma의 시안을 읽거나 그리는 스킬 | HTML 파일이나 그림이 대신합니다 |
-| **Figma 편집 좌석** *(선택)* | Figma에 쓰는 `design` `slides` | HTML 파일로 하자고 제안합니다 |
-| **Claude in Chrome**(브라우저 확장) | `prototype` `code` `qa`, HTML 파일을 보는 `design` `review` `slides`, Figma 발표 템플릿을 적용하는 `slides` | 열어 보지 못한 것은 확인했다고 하지 않습니다. 템플릿은 직접 적용해야 합니다 |
-| **Figma 접근 토큰** *(선택)* | 시안의 예전 버전과 견주는 `qa` | 지금 시안을 쓰고 그렇다고 밝힙니다 |
-| **`gh` 명령**, 로그인된 상태 | GitHub Issues를 쓰는 `task`, 풀 리퀘스트를 올리는 `code` | 그 부분에서 멈춥니다 |
-| **Notion, Slack, Google Calendar** *(선택)* | 설정에 적은 경우 `prd` `task` `worklog` `qa` | 컴퓨터의 파일을 씁니다. `worklog`는 읽지 못한 것을 밝힙니다 |
+**꼭 있어야 하는 연결은 없습니다.** 모든 스킬이 폴더 안의 파일만으로 일을 끝냅니다.
 
-연결이 빠졌다고 늘 알려 주지는 않습니다. 처음 돌렸는데 아무 일도 없었던 것 같다면 여기부터 보세요.
+| | 무엇 | 쓰는 곳 |
+|---|---|---|
+| **필요한 것** | Claude Code | 전부 |
+| | `python3`와 PyYAML(설정을 읽는 작은 부품) | 전부. 없으면 멈추고 무엇을 설치할지 말합니다 |
+| **있으면 좋은 것** | Claude in Chrome(브라우저 확장) | Claude가 화면을 열고, 누르고, 사진을 남깁니다. 없으면 컴퓨터에 있는 브라우저를 직접 띄우거나, 여러분이 눌러 보고 본 것을 말해 줍니다 |
+
+하나만 더한다면 브라우저 확장입니다. 나머지는 이미 그 도구로 일하고 있을 때만 연결하면 됩니다.
+
+| 쓰고 있다면 | 어느 스킬 | 있으면 | 없으면 |
+|---|---|---|---|
+| **Figma**(Anthropic 공식 마켓플레이스의 `figma` 플러그인) | `design` `review` `prototype` `code` `qa` `slides` `wireframe` `prd` `task` | 시안을 Figma에서 읽고 그립니다. 그리려면 편집 좌석이 있어야 합니다 | 폴더 안의 HTML 파일이나 그림 |
+| **GitHub**(로그인된 `gh` 명령) | `task` `code` `prototype` `review` `qa` `worklog` | 일감은 이슈가 되고, 코드는 풀 리퀘스트가 됩니다 | 일감은 파일로 둡니다. 코드는 브랜치와 풀 리퀘스트에 넣을 글까지 만듭니다 |
+| **Notion** | `prd` `task` `review` `design` `wireframe` `qa` `worklog` | 기획서와 일감을 Notion에 둡니다 | 폴더 안의 파일 |
+| **Slack** | `prd` `task` `qa` `worklog` | 링크로 대화를 읽고, 일지에 그날 메시지를 담습니다 | 대화를 붙여 넣습니다. 일지에는 읽지 않았다고 적습니다 |
+| **Google Calendar** | `worklog` | 일지에 그날 회의를 담습니다 | 일지에 읽지 않았다고 적습니다 |
+
+하나 더 있습니다. Figma 접근 토큰이 있으면 `qa`가 시안의 예전 버전과도 견줍니다. 없으면 지금 시안을 쓰고 그렇다고 밝힙니다.
+
+설정에 적은 도구가 응답하지 않으면 시작하기 전에 알려 줍니다. 연결할지, 이번에는 파일로 쓸지 묻습니다.
 
 Jira나 Linear 같은 다른 도구를 쓴다면 Claude에게 지원 문서를 써 달라고 하세요. 무엇이 들어가야 하는지는 [`trackers/README.md`](plugins/product/_common/trackers/README.md)에 있습니다. 그전까지는 그 도구 이름에서 멈추고 짐작하지 않습니다.
 
@@ -311,6 +320,7 @@ plugins/product/
     defaults.yaml                   모든 설정과 기본값
     product.example.yaml            팀만 채울 수 있는 설정
     design-source.md                시안이 어디 있고 종류마다 어떻게 읽는지
+    connections.md                  연결마다 무엇이 좋아지고, 없으면 무엇이 대신하는지
     from-design.md                  시제품과 풀 리퀘스트가 함께 쓰는 절차
     verification.md                 돌아가는 화면을 확인하는 법
     trackers/  sources/             도구마다 문서 하나: 부르는 법과 못 하는 것

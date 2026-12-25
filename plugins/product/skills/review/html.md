@@ -19,9 +19,9 @@ It prints `{ pass, findings, waived, notes }`, a finding being `{ tag, grade, no
 | `[unbound]` | blocking where a token is that colour, a warning otherwise | A colour typed outside the tokens |
 | `[naming]` · `[external]` | warning | A name off the pattern; something loaded from an address |
 
-**In a browser**, where one is connected: open the file and send `${CLAUDE_PLUGIN_ROOT}/_common/scripts/html-measure.js`. It adds `[clip]` (blocking: something is cut off or hangs over an edge) and `[overlay]` (a warning: two texts share a place). What is meant to scroll carries `data-scroll`, and what is meant to lie on top `data-over`; a mark put there to silence a finding is one.
+**In a browser** (none connected, or it cannot reach this computer: `${CLAUDE_PLUGIN_ROOT}/_common/connections.md`, *No browser connected*): open the file and send `${CLAUDE_PLUGIN_ROOT}/_common/scripts/html-measure.js`. It adds `[clip]` (blocking: something is cut off or hangs over an edge) and `[overlay]` (a warning: two texts share a place). What is meant to scroll carries `data-scroll`, and what is meant to lie on top `data-over`; a mark put there to silence a finding is one.
 
-**Missing required states** (✋) are judged as `rules.md` says, from `naming.required_states`. A screen with `data-stub` counts as missing, and its `data-open` is quoted.
+**Missing required states** (✋) are judged as *The ✋ mark* in `rules.md` says, one of the two parts of it read here (the other is *Exceptions*), from `naming.required_states`. A kind of screen that is not in that setting, a dialog for one, has none. A screen with `data-stub` counts as missing, and its `data-open` is quoted.
 
 **Not measured for an HTML file**: component defaults, colour modes, layer names, and the inside of a layout. Say so under *Not looked at*.
 

@@ -98,6 +98,10 @@ tree             ->  the arrows                 /product:design
 [next]       what can go to /product:design now, and what has to be settled first
 ```
 
+## Connections
+
+**Nothing has to be connected.** What stands in for a connection that is not there, and what to do where the settings name one that does not answer: `${CLAUDE_PLUGIN_ROOT}/_common/connections.md`.
+
 ## Constraints
 
 - **Nothing is written**: not to the design file, not to disk, not to a page

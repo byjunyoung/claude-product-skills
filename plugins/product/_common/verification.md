@@ -14,6 +14,10 @@ How a check on a running build is run, judged and evidenced. `/product:qa` follo
 - Recordings are 16:9 — the window's inner size measured before recording starts (1440×810 is a sensible default), not assumed from the outer size.
 - A width the window cannot reach (wider than the screen, or narrower than the browser allows) is checked in a same-origin frame of that exact size inside the page, scaled down to fit when wider. Say in the report which widths were checked that way.
 
+## No browser connected
+
+`connections.md`, beside this file, has the order: a browser installed here, then the person step by step, then *not verified*. A line the person looked at is evidence as well: their words, or the picture they pasted, stand on its evidence line, marked *seen by the person*.
+
 ## A browser on another computer
 
 A page served on this computer opens only in a browser on this computer. The connected one may be on another: `curl` here answers and the page there says the connection is refused. Then never open the server to the network for it. In order: ask the person to connect the browser that is on this computer; or drive a browser that is installed here, with an empty profile of its own, and say in the report that nobody could watch; or say that it was not verified.

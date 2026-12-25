@@ -52,7 +52,7 @@ By the skill's own document.
 
 Not done until it was operated. Serve it on this computer, open it, and go through every state in scope: produce it, look at it, compare it with its screen in the design at the same size (in Figma, `get_screenshot` makes large frames smaller unless `maxDimension` is given). Boxes, gaps and colours are compared by `designed.md`, section 3, of the qa skill; text that runs a little wider in the browser is expected, a line that breaks elsewhere is reported. The console has no new error. Follow `${CLAUDE_PLUGIN_ROOT}/_common/verification.md` for the window, for logins, and under *A browser on another computer* and *Taking a capture*. A repository's page often talks to a server others share: then its *Data handling* holds as well, and a save is pressed with writes refused. Fix and go again; what cannot be fixed is reported.
 
-Short of time, cut the scope and say what was cut. Never cut this step. Without a browser connected, say that it was not verified, and do not call it working.
+Short of time, cut the scope and say what was cut. Never cut this step. Without a browser connected, follow *No browser connected* in `${CLAUDE_PLUGIN_ROOT}/_common/connections.md`. What nobody operated is *not verified*, and is not called working.
 
 ## What holds throughout
 

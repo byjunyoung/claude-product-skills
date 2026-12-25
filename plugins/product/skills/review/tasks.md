@@ -37,21 +37,26 @@ Read its scope, its done conditions, its QA steps, its open questions and its li
 | `finished before the change` | It is done, and what was built is now different | A new task that links to it. **A finished task is not reopened or reworded** |
 | `no task` | An entry in scope that has to be built, and no task for it | A new task, with the entry |
 
-- **What the spec says today is the measure, not what a finding hopes it will say.** Where a finding of this review would change the line again, it is `waits`
+- **What the spec says today is the measure, not what a finding hopes it will say.** Where a finding of this review would change the line again, it is `waits`. So a line that says 10 where the spec says 12 and the design 10 waits: the review has just said that nobody knows which is right
 - **A tick is not taken lightly.** A line that changes and was ticked says so: it has to be checked again
 - A line that only words the same thing differently is left alone
+- Lines missing from a finished task are named in the new one, as something to look at first: they may be built and never written down
 - A task that still fits is counted and named in one line, so that nobody wonders whether it was read
 
 ## 3. What each carries
 
 ```
-{title} (#{number or path}) · {status} · {kind}
+{title} ({#number, or the file's path}) · {status} · {kind}
   now      "{the line, quoted}"
   because  {entry and its sentence, or the screen}
   becomes  "{the line as proposed}"
   touches  {ticked: check again | someone is working on it | nothing yet}
 ```
 
+`line missing` and `no task` have `none` after *now*. `waits` is one line: the line of the task, and the finding it waits on. A task without QA steps is not given any here: only the line is proposed.
+
 Those somebody is working on come first: a change costs them most.
+
+**Tasks are counted, not lines, and each once**: *to change* where at least one line can change now, *new* for a task to be made, *waiting* where every open line waits, *still fit* for the rest. A *perhaps* stands under its own line and is in no count. One that was read and has nothing to do with the scope is not mentioned.
 
 Then one question, once: whether to change these tasks. On a yes, hand the list to `/product:task`, which shows each change and waits for its go. Tasks that wait on a finding are left out until it is settled.

@@ -77,4 +77,6 @@ python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/html-design.py check <file>
 
 To look at it or measure it, serve its folder with `python3 -m http.server <port> --bind 127.0.0.1` and open that address in the connected browser, since the browser tools do not open a file directly. `${CLAUDE_PLUGIN_ROOT}/_common/scripts/html-measure.js` finds what is cut off or hangs over an edge: send the whole file through `javascript_tool`. Stop the server afterwards.
 
-**No browser connected**: the words, the names, the links and the colours are still read from the file. How it looks is not, and that is said.
+**To see a whole section**, wider than any window, take the picture with a browser installed here and a window as large as the section, or screen by screen.
+
+**No browser connected**, or one on another computer that this address does not open in: `connections.md`, beside this file, has what comes in its place. The words, the names, the links and the colours are read from the file either way.

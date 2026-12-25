@@ -11,11 +11,11 @@ Run `${CLAUDE_PLUGIN_ROOT}/skills/prd/coherence.md` over the entries, every item
 | Tag | What it is | Grade |
 |---|---|---|
 | `[contradiction]` | Items 1 and 6: two sentences that cannot both be true, or a sentence against what the product does today | blocking |
-| `[missing case]` | Items 2, 4, 5, 7, 8 and 9: a branch, an ending or an undoing that somebody will meet and no entry covers | blocking |
+| `[missing case]` | Items 2, 4, 5, 7, 8 and 9: a branch, an ending or an undoing that somebody will meet and no entry covers | blocking where a person is left stuck, loses something or is told something untrue, or where undoing the wrong guess means changing what is already saved. A warning otherwise |
 | `[not countable]` | Item 3: a number with no rule around it | blocking |
 | `[undefined]` | Item 0: a role, a state or a term nothing defines | blocking where an entry's rule turns on it, a warning otherwise |
-| `[open]` | An open item. One that decides whether the entry can be built, or how | blocking |
-| `[open]` | Any other, or one with nobody named to decide it or no date | warning |
+| `[open]` | An open item. One without which the entry cannot be built at all | blocking |
+| `[open]` | Any other: the rest can be built, and the answer added. Nobody named to decide it, or no date, is said in the finding | warning |
 | `[vague]` | 'Appropriately', 'as needed', 'and so on', 'for now': a value nobody has written down | warning |
 | `[engineering]` | A question of *What engineering will ask* that the spec leaves open | warning |
 | `[no source]` | A fact, a figure or a quote with no source | warning |
@@ -24,7 +24,7 @@ Run `${CLAUDE_PLUGIN_ROOT}/skills/prd/coherence.md` over the entries, every item
 
 ## Two readers who did not write it
 
-As `coherence.md` says under *Two fresh readers*, for every entry in scope that is new or changed since it was last reviewed. They get the text as it stands. Everything in scope counts as new where nothing says when it was reviewed. No agent can be started: say so under *Not looked at*.
+As `coherence.md` says under *Two fresh readers*, for every entry in scope that is new or changed since it was last reviewed. They get the text as it stands. Everything in scope counts as new where nothing says when it was reviewed. No agent can be started: say so under *Not looked at*. In a review the change log is left out of what they get as well, the temporary file with the text is deleted afterwards, and of the checker's copy of `coherence.md` the part on fresh readers is left out, or it starts readers of its own. What the two found and you did not take up stands under the findings, a line each with the reason.
 
 ## What a finding carries
 

@@ -45,6 +45,8 @@ The other skills keep their runs in the same way: `skills/prd/proof/` for the sp
 
 ## What it runs and sends
 
+No connection is needed: files in your folder do where one is not there. [`_common/connections.md`](_common/connections.md) lists what each one adds.
+
 Everything runs on your computer, with `python3` and `bash`. Your files, designs and tickets are read by Claude as anything else you give it.
 
 - **Figma** is reached through the Figma connection you have made, and only when there is one. `/product:qa` also calls Figma's own address (`api.figma.com`) with your `FIGMA_TOKEN`, only to read an older version of a design

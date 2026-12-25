@@ -27,6 +27,8 @@ One HTML file that opens on a double click. It looks close to the design, and be
 
 ## Settings
 
+**Nothing has to be connected.** What stands in for a connection that is not there, and what to do where the settings name one that does not answer: `${CLAUDE_PLUGIN_ROOT}/_common/connections.md`.
+
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py <fileKey or the HTML design's path, where there is one>
 ```

@@ -40,6 +40,6 @@ Copy the template to the path agreed in the preview, then write the slides in ba
 3. No line that is a single word, no line broken inside a word
 4. The *Wording* part of `check.md`, over the whole text
 
-Without a browser, say that how it looks was not checked.
+Without a browser connected, `${CLAUDE_PLUGIN_ROOT}/_common/connections.md` has what comes in its place.
 
 **As PDF**: from the browser's print dialog, *Save as PDF*, with background graphics on. The page size is set in the file. The person does this step; say how.

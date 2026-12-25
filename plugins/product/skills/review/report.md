@@ -4,16 +4,16 @@ Read by `SKILL.md`, step 5. The tracks rest on different kinds of evidence — s
 
 ## Order
 
-1. **Header** — the design's label or name, its kind (Figma, HTML, pictures), the page and its address or path, the date, the sections in scope, **the spec that was read, by its path or address and its `product`** (or `no spec read`), and which settings ran: `meta.profile`, and the layers the lookup read (`defaults only` when no `product.yaml` was found).
+1. **Header** — the design's label or name, its kind (Figma, HTML, pictures), the page and its address or path, the date, the sections in scope, **the spec that was read, by its path or address and its `product`** (or `no spec read`), and which settings ran: `meta.profile`, and the layers the lookup read (`defaults only` when no `product.yaml` was found). Under it, the verdict's word and **two sentences**: what stands in the way, and what has to be decided first.
 2. **Spec** — the findings of `spec.md`, blocking first, by entry.
-3. **Rules** — the script findings by category (structure, inside a screen, flow, components, colour tokens), blocking first and warnings beneath them, never interleaved. Each line: tag, frame, node id, one-line reason, and the job that repairs it in words. Then the missing required states (✋), kept apart from the script findings, each marked `type settled` or `type unclear`. Print every `note` a script returned, each on its own line.
+3. **Rules** — the script findings by category (structure, inside a screen, flow, components, colour tokens), blocking first and warnings beneath them, never interleaved. Each line: tag, frame, node id (an HTML design has the screen's name and nothing more), one-line reason, and the job that repairs it in words. Then the missing required states (✋), kept apart from the script findings, each marked `type settled` or `type unclear`. Print every `note` a script returned, each on its own line.
 4. **Usability** — the findings, blocking first, each with its seven parts (`usability.md`, section 4). Then the observations, one line each.
 5. **Spec against design** — the findings of `match.md`, blocking first, and how many rows of each side were matched.
 6. **Tasks** — as `tasks.md`, section 3, says: first those somebody is working on. Then those that still fit, in one line, and how the list was read.
 7. **Excepted** — every finding an exception let through, from either track, with its recorded reason and date.
 8. **Stale exceptions** — exceptions of either track whose layer is no longer in the file, or whose criterion is switched off, each with which of the two it is (`usability.md`, section 7). Leave the heading out when there are none.
 9. **Not looked at, and why** — always present. What a track was not run on, a check a `null` setting skipped, a criterion that could not be judged from a still frame, a section the settings exclude, a page with no section for the flow and component checks to read, a spec that was not found, and the line that contrast and touch-target sizes are not measured.
-10. **Verdict** — the last lines, below.
+10. **Verdict** — below, and after it nothing but one question: whether to change the tasks. Where there are observations to keep, that is asked after the answer.
 
 **A heading whose track did not run is left out**; the track is named under *Not looked at* with the reason, and its count line reads `not run`. The verdict is still given, on the tracks that ran, and the header says which those were: a `PASS` or `GATE PASS` on one track, or on a design with no spec, does not say the work can be built.
 
@@ -27,7 +27,7 @@ spec — blocking: N · warning: N
 rules — blocking: N · warning: N · excepted: N
 usability — blocking: N · warning: N · excepted: N · observations: N
 match — blocking: N · warning: N
-tasks — to change: N · waiting: N · still fit: N
+tasks — to change: N · new: N · waiting: N · still fit: N
 ```
 
 | Verdict | When |

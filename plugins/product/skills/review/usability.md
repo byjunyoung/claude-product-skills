@@ -1,6 +1,6 @@
 # The usability track — what is judged against the criteria
 
-Read by `SKILL.md`, step 3. The rules track measures; this one judges. A script can say a frame left its section. It cannot say that a destructive button sits where the confirming one usually does. Each judgement here is made against a written criterion, so the same screen gets the same finding next month, and a finding can be argued with by pointing at its rule.
+Read by `SKILL.md`, step 2. The rules track measures; this one judges. A script can say a frame left its section. It cannot say that a destructive button sits where the confirming one usually does. Each judgement here is made against a written criterion, so the same screen gets the same finding next month, and a finding can be argued with by pointing at its rule.
 
 **What this track is not**: taste. Something that looks wrong and matches no criterion is reported as an observation, without a grade, and never as a finding.
 

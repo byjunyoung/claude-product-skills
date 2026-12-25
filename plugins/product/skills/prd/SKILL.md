@@ -35,11 +35,13 @@ The material is read first and turned into a **recommended answer** for every ga
 
 ## Settings
 
+**Nothing has to be connected.** What stands in for a connection that is not there, and what to do where the settings name one that does not answer: `${CLAUDE_PLUGIN_ROOT}/_common/connections.md`.
+
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py
 ```
 
-A non-zero exit prints one line: show it and stop. With no settings file it writes `./docs/prd/<product>.md`, relative to the folder it runs in. `prd.target` picks the place: `markdown` files, `git` (the same files on a branch), `notion`; null asks. If the target needs a connector that is not there, say so before the interview, not after it.
+A non-zero exit prints one line: show it and stop. With no settings file it writes `./docs/prd/<product>.md`, relative to the folder it runs in. `prd.target` picks the place: `markdown` files, `git` (the same files on a branch), `notion`; null asks.
 
 A null setting skips what it governs. Say what was skipped.
 

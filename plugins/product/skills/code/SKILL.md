@@ -22,6 +22,8 @@ allowed-tools: AskUserQuestion, Bash, Read, Write, Edit, Glob, Grep, Skill, mcp_
 
 ## Settings
 
+**Nothing has to be connected.** What stands in for a connection that is not there, and what to do where the settings name one that does not answer: `${CLAUDE_PLUGIN_ROOT}/_common/connections.md`.
+
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py <fileKey or the HTML design's path, where there is one>
 ```
@@ -70,6 +72,8 @@ All three, or it is not applied:
 Repository and branch; the files, a line each; the table as it came out; what the checks said; what was not applied and why; the text of the pull request. Close with `shall I proceed? (go / changes)`.
 
 After the go: the branch from the up-to-date default one, only the files in the preview, `git push`, `gh pr create` with `--body-file`. Its text has the design's link, the scope, the table, how it was checked and what is left. Then stop: merging is somebody else's go.
+
+**No `gh`, not logged in, or the code is not on GitHub**: the branch and the commit are made as they are, and pushed where there is somewhere to push. The text of the pull request goes into the reply, with the address that opens one where the push printed it. No repository at all: the files are changed after the go, and the table is the record.
 
 ## Ends with
 
