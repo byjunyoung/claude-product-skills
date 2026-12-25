@@ -1,0 +1,3 @@
+meta: { version: 1 }
+naming: { separator: "-", required_states: null }
+files: {}
