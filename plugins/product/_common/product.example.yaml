@@ -1,8 +1,9 @@
 ## =============================================================================
 ## product.example.yaml — the settings that belong to one product
 ##
-## Everything else already has a value in defaults.yaml, beside this file. These are the
-## keys that cannot have one until you give it: each ships null, and this file shows what
+## Almost everything else already has a value in defaults.yaml, beside this file. These are
+## the keys that cannot have one until you give it — an id, an address, an account, a name
+## your tracker uses, a distance on your own file. Each ships null, and this file shows what
 ## a filled one looks like. Every value here is invented.
 ##
 ## To use one, copy it into ~/.claude/product.yaml (all your projects) or ./product.yaml
@@ -12,20 +13,15 @@
 ## =============================================================================
 
 ## --- Page roles ---------------------------------------------------------------
-## The three axes the canonical sync works on. match: name takes the pages whose name
-## matches pattern; match: divider takes every page from an empty page named `## label ##`
-## to the next one. null: sync asks you.
-## They usually differ per file, so they are more often written under files.<fileKey> below.
+## The page everything is compared against. match: name takes the pages whose name matches
+## pattern; match: divider takes every page from an empty page named `## label ##` to the
+## next one. It usually differs per file, so it is more often written under files.<fileKey>
+## below. null: you are asked.
 # pages:
-##   the pages everything is compared against
-#   canonical: { match: name, pattern: '^\[UI\] ' }
-##   applied work, already tidied away
-#   archive:   { match: name, pattern: '^\[Update\] ' }
-##   shipped by engineering, not yet in canonical
-#   queue:     { match: divider, pattern: 'shipped to staging' }
+#   canonical: { match: name, pattern: '^\[Live\] ' }
 
 ## --- Layout, measured on your own file ------------------------------------------
-## Setup reads these off the file. null: the check that reads the value is skipped.
+## Distances in pixels, read off your own file. null: the check that reads the value is skipped.
 # layout:
 ##   horizontal pitch between screens
 #   column_grid: 1600
@@ -59,13 +55,17 @@
 ##     as references.sources above, for a new feature entry. null: skipped
 #     reference_sources: ["example-screens"]
 #   notion:
-##     the page a new document is copied from. null: created under prd.notion.parent, or asked
+##     the page a new document is copied from. null: created under parent below, or asked
 #     template: "0123456789abcdef0123456789abcdef"
+##     the page a new document is created under when there is no template. null: asked
+#     parent: "0123456789abcdef0123456789abcde1"
 #     inline_db:
 ##       the database of user groups. null: user groups are not linked
 #       users: "collection://00000000-0000-0000-0000-000000000001"
 ##       the database of features and policies. null: entries are not linked
 #       features: "collection://00000000-0000-0000-0000-000000000002"
+##     the database of tasks linked from a document. null: tasks are not linked
+#     task_db: "collection://00000000-0000-0000-0000-000000000003"
 ##     documents to follow for tone and format. null: none is read
 #     reference_docs: ["0123456789abcdef0123456789abcde0"]
 
@@ -80,11 +80,25 @@
 #     doc: "https://github.com/acme/tickets/blob/main/docs/rules.md"
 #   template:
 ##     the templates your tracker publishes. null: the section names in defaults.yaml decide alone
-#     task: ".github/ISSUE_TEMPLATE/task.md"
+#     task: ".github/ISSUE_TEMPLATE/work-item.md"
 #     parent: ".github/ISSUE_TEMPLATE/feature.md"
 #   properties:
 ##     the projects a task can belong to. null: asked each time
 #     projects: [Store App, Back Office]
+##     the status, or board column, a new task starts in. null: left to the tracker
+#     status_initial: "To do"
+##     the account a task goes to by default. null: whoever runs the skill is suggested
+#     default_assignee: octocat
+##     what your task record calls its own properties. null: that one is not read or written
+#     progress: "Done %"
+#     start: "Started on"
+#     end: "Finished on"
+#     version: "Ships in"
+##     what an open task with no version shows. null: blank
+#     version_unset: "Not planned"
+##   record status -> the board column a task is placed in when first filed. null: the board decides
+#   status_map:
+#     Ready: "Up next"
 #   hierarchy:
 ##     how each project names a milestone. One string, or a map by project. null: only open ones are offered
 #     milestone_format:
@@ -110,6 +124,16 @@
 #   ticket:
 ##     labels every task gets. They have to exist in the tracker already. null: none is added
 #     default_labels: ["kind: task"]
+#   contract:
+#     sections:
+##       headings your ticket template has for these. null: the section is left out
+#       requirements: "What it has to do"
+#       open: "Questions for engineering"
+##     a label the tracker already has, for a ticket filed before its contract is settled. null: none
+#     incomplete_label: "needs detail"
+##   the page whose body a new record copies. null: starts from the context table
+#   notion:
+#     body_template: "0123456789abcdef0123456789abcde2"
 ##   which board a ticket is placed on, and the names of its fields. null: it is placed on none
 #   mirror_extras:
 #     project_number: 7
@@ -118,15 +142,23 @@
 #     start_field: "From"
 #     end_field: "To"
 
-## --- Release notes ----------------------------------------------------------------
-# release:
-##   the chat channel release notices are posted in. null: you pass the notice's link
-#   channel: "C0123ABCDEF"
-##   the groups a reply can tag, by who uses the feature. null: nobody is tagged
-#   audience:
-#     - { name: Operations, mention: "<!subteam^S0123ABCD>" }
-##   mentions every reply ends with. null: none
-#   cc: ["<!subteam^S0456EFGH>"]
+## --- The daily log ------------------------------------------------------------------
+# log:
+#   me:
+##     your account in the tracker. null: your tasks are not told apart from the team's
+#     tracker_user_id: "user-0001"
+##   account -> the name to show. null: the accounts are shown
+#   people:
+#     "user-0002": "Sam"
+#   sources:
+##     the calendar to read. null: skipped
+#     calendar: "someone@example.com"
+##     chat channels to read. null: none
+#     chat_channels: ["C0123ABCDEF"]
+##     a channel only you write notes in. null: skipped
+#     notes_channel: "C0456GHIJKL"
+##     apps that post in that channel for you, left out of your notes. null: none
+#     notes_exclude_apps: ["U0123ABCDEF"]
 
 ## --- Verification on a running build ------------------------------------------------
 # qa:
@@ -135,12 +167,26 @@
 #     staging: "https://staging.example.com"
 ##   your tracker's words for a parent waiting for QA or in it. null: no parent is left out by its stage
 #   ready_stages: ["Ready for QA", "In QA"]
+##   the folder reports are written to. null: asked once per run
+#   report_dir: "./qa-reports"
+#   baseline:
+##     where past decisions are kept: a folder of task files, or a Notion database. null: not read
+#     tasks: { type: markdown, ref: "./decisions" }
+#   close:
+##     the mark that says QA is done: a comment, a label or a board column. null: none is left
+#     signal: { kind: label, value: "qa: passed" }
 
-## --- Your written guide ---------------------------------------------------------------
-# guide_source:
-##   needs guide_source.type beside it. null: there is no guide to read
-#   type: url
-#   ref: "https://example.com/design-guide"
+## --- Publishing a prototype -------------------------------------------------------------
+# tools:
+#   proto_publish:
+##     the repository a prototype is published to. null: it stays on your machine
+#     repo: "acme/prototypes"
+##     the GitHub account to publish with. null: the active one
+#     account: octocat
+##     your copy of that repository. null: it is cloned
+#     local: "~/code/prototypes"
+##     the address it is read back from. null: not read back
+#     pages_url: "https://acme.example.com/prototypes"
 
 ## --- Per-file overrides -----------------------------------------------------------------
 ## Any key above or in defaults.yaml, for one Figma file only. The name of each entry is the
@@ -150,7 +196,11 @@
 ##     the name used in reports
 #     label: "Store App design file"
 #     pages:
-#       canonical: { match: name, pattern: '^\[Live\] ' }
+#       canonical: { match: divider, pattern: 'current screens' }
+##     the spec this file is judged against. null for ref: the one prd in defaults.yaml points to
+#     qa:
+#       baseline:
+#         prd: { type: markdown, ref: "./docs/prd/store-app.md" }
 #     section_style: { fill: "#123ABC", stroke: "#123ABC" }
 #     lint:
 ##       a finding you accepted: the tag and the node id as reported, why, and when

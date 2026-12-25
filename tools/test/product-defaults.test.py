@@ -86,6 +86,13 @@ check("example and null keys are null", not [k for k in kind("example", "null") 
       [k for k in kind("example", "null") if new.get(k) is not None])
 check("nothing in defaults.yaml lacks a row", not (new.keys() - rows.keys()), sorted(new.keys() - rows.keys())[:8])
 
+# a null with nothing to show for it is off by choice, and choosing that is deliberate: anything a
+# product, person or tracker has to fill in is an `example`, shown in product.example.yaml
+OFF_BY_CHOICE = {f"task.ticket.link_rows.{k}" for k in ("spec", "design", "version")} \
+    | {f"task.contract.design_match_{k}" for k in ("line", "step", "max")}
+check("a null row is off by choice, anything to fill in is an example", set(kind("null")) == OFF_BY_CHOICE,
+      sorted(set(kind("null")) ^ OFF_BY_CHOICE))
+
 nulls = lambda cfg: sum(v is None for v in cfg.values())
 unset = lambda cfg: sum(v is None or v == {} or v == [] for v in cfg.values())
 merged = {**old[0], **old[1]}

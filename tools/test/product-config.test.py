@@ -116,7 +116,7 @@ with tempfile.TemporaryDirectory() as tmp:
         check(f"{old} is not read, and says so",
               r.returncode == 0 and parse(r)["naming"].get("arrow_delimiter") == FLOOR
               and r.stderr == "figma-conventions.yaml and pm-conventions.yaml are no longer read — "
-                              "run /product:setup to convert them into product.yaml\n", r.stderr)
+                              "copy what you still need into product.yaml (see product.example.yaml)\n", r.stderr)
         write(cwd / "product.yaml", 'naming: { arrow_delimiter: "_" }\n')
         check(f"{old} beside a product.yaml: no line", run(cwd, home).stderr == "")
         (cwd / "product.yaml").unlink(); (home / ".claude" / old).unlink()

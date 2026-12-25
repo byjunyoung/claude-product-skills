@@ -18,7 +18,7 @@ Usage
     python3 resolve-config.py --origin       → where this machine's config came from, nothing else
 
 A skill that cannot run without a value asks for it with --need. A null there is a config
-gap — setup writes it — and the skill stops on the key's name instead of running on nothing,
+gap — product.yaml has to say it — and the skill stops on the key's name instead of running on nothing,
 which is how a run on an unfinished config used to come back thin and look like a result.
 
 --authored is the axis beside it, and --need cannot see what it sees. A key no config of
@@ -41,29 +41,7 @@ product.yaml and an old conventions file sits in ~/.claude, one line says it is 
 """
 import json, os, subprocess, sys, time
 
-def plugin_name(here):
-    """The plugin these scripts ship in, read from the nearest .claude-plugin/plugin.json above
-    `here`. "product" where no manifest names one; never raises."""
-    try:
-        d = os.path.abspath(here)
-        while True:
-            manifest = os.path.join(d, ".claude-plugin", "plugin.json")
-            if os.path.isfile(manifest):
-                with open(manifest, encoding="utf-8") as f:
-                    name = json.load(f).get("name")
-                if name:
-                    return name
-            parent = os.path.dirname(d)
-            if parent == d:
-                break
-            d = parent
-    except (OSError, ValueError, AttributeError):
-        pass
-    return "product"
-
-
 HERE = os.path.dirname(os.path.abspath(__file__))
-PLUGIN = plugin_name(HERE)
 DEFAULT_NAME = "product.yaml"
 
 # The files the earlier plugins read. Neither is read here; a machine holding one is told.
@@ -105,8 +83,8 @@ AUTHORED_WHY = {
         "a record kept in {value} has to say which database or repository it points at, and the "
         "plugin's own default is a local folder",
     ("task_tracker.type", "task_tracker.ref"):
-        "the plugin's own default leaves {key} unset, which borrows pm's task record where there is "
-        "one, so a ref written alone no longer says which kind of tracker it points at",
+        "the plugin's own default leaves {key} unset, which means the task record named under task, "
+        "so a ref written alone no longer says which kind of tracker it points at",
 }
 AUTHORED_RULE = "{key} is read together with {trigger}, so the two are written together"
 
@@ -371,8 +349,8 @@ def main():
     args = [a for a in argv if not a.startswith("--")]
     cfg, src = resolve(args[0] if args else None, name)
     if old_files():
-        print(f"{' and '.join(OLD_NAMES)} are no longer read — run /{PLUGIN}:setup to convert "
-              f"them into {DEFAULT_NAME}", file=sys.stderr)
+        print(f"{' and '.join(OLD_NAMES)} are no longer read — copy what you still need into "
+              f"{DEFAULT_NAME} (see product.example.yaml)", file=sys.stderr)
     unknown = unknown_keys(name)
     if unknown:
         for path, k in unknown:
@@ -382,7 +360,7 @@ def main():
     gaps = unmet(cfg, need)
     if gaps:
         for k in gaps:
-            print(f"{k} is not set in {name} — this cannot run without it. /{PLUGIN}:setup fills it in, or write it by hand", file=sys.stderr)
+            print(f"{k} is not set in {name} — this cannot run without it. Write it there; _common/product.example.yaml shows the form", file=sys.stderr)
         sys.exit(2)
     borrowed = inherited(owned, name)
     if borrowed:

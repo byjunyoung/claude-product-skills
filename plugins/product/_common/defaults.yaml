@@ -14,9 +14,10 @@
 # A key this file does not declare stops the run and is named, so a typo cannot
 # pass as a setting. A list is replaced whole by the layer above it; a map is merged.
 #
-# A null below is a value only you can give: a file key, an address, an id, a spacing
-# measured off your own file. product.example.yaml, beside this file, shows each of
-# the product-specific ones with an invented value.
+# Most nulls below are values only you can give: a file key, an address, an id, an account,
+# a name your tracker uses, a spacing measured off your own file. product.example.yaml,
+# beside this file, shows each of those with an invented value. The few others are off by
+# choice, and the comment beside them says so.
 #
 # For the few keys that decide the shape of what a skill writes into somebody else's
 # tool, the default is not enough: the skill asks you to write the key yourself, and
@@ -77,26 +78,22 @@ pages:
   strict:   ['^\[UI\] ']                      # all rules apply
   free:     ['^\[Update\] ', '^\d+\. .+ @', '^\[(Pattern|패턴)\]']   # minimum rules only: release pages, "NN. task @owner", patterns
   readonly: ['^\[Archive\]']                  # writes refused
-  # Sections exempt from the audit: templates, archives, the 90s band, reference copies of
-  # today's screen. null exempts none.
-  exclude_sections: ['^(Template|템플릿)$', '^\[?[Aa]rchive', '^9\d\.', '^\d{2}\. AS-IS']
+  # Sections exempt from the audit: templates, archives, the 90s band. null exempts none.
+  exclude_sections: ['^(Template|템플릿)$', '^\[?[Aa]rchive', '^9\d\.']
   protected_numbers: ["99", "00"]             # number bands renumbering must not touch: 99 kept aside, 00 outside the flow. null protects none
 
-  # The three axes the canonical sync works on. null means sync asks you and records the
-  # answer, usually under files.<fileKey>, so it stops asking.
-  # match has two forms —
+  # The page everything is compared against, usually written under files.<fileKey>. null means it
+  # is not settled for this file, and you are asked once. match has two forms —
   #   name    : pages whose name matches pattern
   #   divider : if a divider page (an empty page named `## label ##`) matches,
   #             every page from there to the next divider. For bands that names
   #             alone cannot capture
-  canonical: null                             # the page everything is compared against
-  archive:   null                             # applied work, already tidied away
-  queue:     null                             # shipped by engineering, not yet in canonical
+  canonical: null
 
 # --- Layout tokens -------------------------------------------------------------
 # The first six are measured off a file, so they ship with no value: one file's spacing
-# as a default makes every frame in someone else's file report as a violation. Setup
-# observes and fills them. null skips the check that reads it.
+# as a default makes every frame in someone else's file report as a violation. Measure
+# them on your own file and write them in your own settings. null skips the check that reads it.
 layout:
   column_grid:          null                  # horizontal pitch between screens
   section_padding:      null                  # section edge to the screens inside it
@@ -179,10 +176,10 @@ layout_audit:
   # margin, which the design file has no equivalent for), and a label whose centre sits more than
   # 4px off its control's, as a switch does when both are pinned to the top. null skips both.
   field_pattern: "Form\\.Item|FormField"
-  # Components drawn over others on purpose — an open menu, a tooltip, a toast, a warning icon.
+  # Components drawn over others on purpose — an open menu, a tooltip, a toast.
   # Any other instance lying wholly inside a sibling instance is reported, such as a button laid
   # over a dialog that has its own. null skips the check.
-  overlay_pattern: "Dropdown|Tooltip|Popover|Toast|[Mm]essage|[Nn]otification|^icon-|Indicator"
+  overlay_pattern: "Dropdown|Tooltip|Popover|Toast|[Mm]essage|[Nn]otification"
 
 # --- Annotations ----------------------------------------------------------------
 # Clones bring their source's pins along, so a note written for one screen turns up on every
@@ -210,43 +207,17 @@ references:
                                               # name your client lists. null skips the lookup; one not connected in a
                                               # session is skipped and reported
 
-# --- Canonical sync ------------------------------------------------------------
-sync:
-  text_diff_max_len: 40                       # display only: the report and previews cut a longer string to this many characters with "…". Every string is still compared whole. null shows every string whole
-  version_page_pattern: '^\[Update\] \d{4}\.\d{2}'   # pages that hold one release's changes, named by year and month. null means the file has none
-  named_version: null                         # title of the version saved after apply. null saves none — the default,
-                                              # because saveVersionHistoryAsync is not exposed to use_figma (see handoff below)
-
-# --- Handoff --------------------------------------------------------------------
-# Dev Mode status: use_figma rejects `"devStatus" is not a supported API` and Figma's
-# REST API cannot set it, so Ready for dev is marked through Figma's web app, and only
-# where ready_for_dev below is true. Completed is never set.
-handoff:
-  # A handover has to name a moment in the file. Without one, "matches the design"
-  # moves as soon as somebody edits it again, and a ticket leaning on that line is
-  # checking against a target that shifted after it was written.
-  #
-  # Figma's own named versions are that moment — a file-level snapshot a deeplink
-  # pins with version-id — so nothing is copied and no frozen duplicate exists.
-  # Saving one goes through Figma's web app, behind its own preview and go.
-  version:
-    enabled: true                             # false or null hands over without pinning a version
-    name:  "{release} handover"               # the title given to the version in Figma's history. Needed while enabled is true
-    match: '^(.+) (handover|전달)$'            # picks handovers out of the autosaves. group 1 is the release. Change it with name; null finds none
-    ref:   "{label} · {date}"                 # how it is written into the task and the ticket. null writes the label alone
-  ready_for_dev: false                        # true marks the handed-over sections Ready for dev in Figma's web app,
-                                              # last, after the task line — it notifies whoever follows the file in Dev Mode
-
 # --- Task tracker --------------------------------------------------------------
-# Where the handover line is written: null | markdown | notion | github | none, with ref
-# pointing at the database, repository or folder. With type null the line goes to the task
-# record and mirror named under `task` below, which say the same thing — whether these three
-# keys are still needed is an open question (docs/design/2026-12-25-defaults-sorted.md).
+# Where the task that holds a design's handover lines is found, when a build is checked against
+# its design: null | markdown | notion | github | none, with ref pointing at the database,
+# repository or folder. With type null it is the task record named under `task` below, which
+# says the same thing — whether these three keys are still needed is an open question
+# (docs/design/2026-12-25-defaults-sorted.md).
 # A ref written without a type is stopped: it no longer says which kind of tracker it points at.
 task_tracker:
   type: null
   ref: null
-  ui_section_heading: null                    # the heading the line is written under. null uses task.design_heading
+  ui_section_heading: null                    # the heading those lines sit under. null uses task.design_heading
 
 # --- Presentation decks ---------------------------------------------------------
 # Template values — colours, type, coordinates, archetypes — do not belong here. They are
@@ -421,12 +392,11 @@ task:
   # null leaves the two sides unmatched, and a sync stops on it.
   link_property: ticket
 
-  # The heading of the section that holds the handover lines. The handover appends a
-  # line under it, and publishing reads the pinned design version from under it. It is
-  # matched as written and does not depend on the language of the conversation, so a team
+  # The heading of the section that holds the design link and any handover lines. Publishing
+  # reads the pinned design version from under it. It is matched as written and does not depend on the language of the conversation, so a team
   # that writes its records in another language writes the heading in that language here.
   # It is never null: a record needs some heading for the line to live under.
-  design_heading: "UI design"
+  design_heading: "Design changes"
 
   # --- The rule document the tracker is governed by ------------------------------
   # Some trackers are run by written conventions of their own — what may carry a
@@ -474,9 +444,8 @@ task:
 
   # --- Record properties. Use the words your tracker uses ------------------------
   properties:
-    status_initial: "Backlog"    # the status a new record starts in. With the tracker alone, the board
-                                 # column a new ticket is seated in, so write your board's own word if it
-                                 # differs. null leaves the status to the tracker
+    status_initial: null         # the status a new record starts in. With the tracker alone, the board
+                                 # column a new ticket is seated in. null leaves the status to the tracker
     priority: [low, medium, high, critical]   # null leaves priority off
     projects: null               # list of select options; null means ask each time
     default_assignee: null       # id of whoever owns a task by default. With the tracker alone,
@@ -520,7 +489,7 @@ task:
   # Only the statuses a task can be filed *in* need an entry; a status with none leaves
   # the mirror's own default alone, and so does null. This also tells a sync which column
   # counts as the backlog. Seating is not ownership — field_owner.status still decides who wins later.
-  status_map: {}
+  status_map: null
 
   # --- How a task sits under something bigger in the mirror ----------------------
   # Read only where a tracker is named under task.mirror.
@@ -581,9 +550,9 @@ task:
     # without the skill losing track of which slot it is.
     sections:
       project:  "Project / version"
-      summary:  "Description"          # what is in and what is out, where the title does not say
+      summary:  "Summary"              # what is in and what is out, where the title does not say
       done:     "Definition of done"
-      links:    "Notes"
+      links:    "Spec and design"
       schedule: "Schedule"
 
     link_rows:                   # what appears under the task's links slot. null drops that row
@@ -600,11 +569,10 @@ task:
     # A draft of a planning and design task starts from these. Lines that do not apply
     # are dropped at the preview rather than left in. null starts from an empty section.
     done_defaults:
-      - "The feature and policy entries it touches are updated"
-      - "The screens and their states are drawn in Figma"
-      - "The sections are handed over and the version is named"
-      - "The parent's spec and design section carries the links"
-      - "The parent's requirements, QA checklist and definition of done are filled in"
+      - "The spec entries it touches are updated"
+      - "The screens and their states are drawn and handed over"
+      - "The parent's links section is updated"
+      - "The parent's definition of done and QA checklist are filled in"
 
   # --- The contract ---------------------------------------------------------------
   # Two sections decide when work is finished: what has to be true, and how somebody
@@ -627,11 +595,12 @@ task:
     # with. At level task they are the task's own done and QA sections and
     # ticket.sections.done is dropped, since there is only one. A null leaves that section out.
     sections:
-      requirements: "Requirements"   # what the work has to do, as against when it is done.
-                                 # It holds pointers into the spec — an entry's name, a line,
-                                 # a link — never a copy of it
-      qa:    "QA checklist"
+      requirements: null         # what the work has to do, as against when it is done.
+                                 # Set it where the tracker's template carries the two
+                                 # apart. It holds pointers into the spec — an entry's name,
+                                 # a line, a link — never a copy of it
       done:  "Definition of done"
+      qa:    "QA checklist"
       open:  null                # the questions a spec entry left to engineering — one
                                  # line each, the entry, what is open, when it is needed.
                                  # The contract rewrites this section whole on every write,
@@ -641,7 +610,7 @@ task:
       links: "Spec and design"   # where the contract's level also carries the shared
                                  # links. null leaves that section alone
     link_rows:                   # rows written under contract.sections.links. null drops that row
-      spec:   "Features and policies"
+      spec:   "Spec"
       design: "Design"
 
     # The contract decides when work is finished. A ticket can still be filed before
@@ -654,7 +623,7 @@ task:
     # items, as a quote rather than a checkbox — a checkbox invites ticking, and that
     # is how "TBD" came to mean nothing. {missing} is filled from what the coverage
     # pass could not settle, {date} from today. null writes no note.
-    incomplete_note: "Not settled — the requirements, QA checklist and definition of done are filled in before work starts. Missing: {missing} (filed {date})"
+    incomplete_note: "not settled — written before work starts. missing: {missing} (filed {date})"
 
     # A label carrying the same fact, so the whole set is one filter away instead of a
     # search through bodies. It has to already exist in the tracker — this skill never
@@ -727,11 +696,11 @@ log:
   empty_line: "- Nothing of note"   # what a section with nothing in it says. null leaves it blank
   sources:
     calendar: null             # calendar id, or null to skip
-    chat_channels: []          # channel ids to read for the day. empty or null reads none
+    chat_channels: null        # list of channel ids to read for the day. null reads none
     notes_channel: null        # where you type notes to yourself — meetings, memos.
                                # a channel only you write in, so nothing has to be tagged. null skips it
-    notes_exclude_apps: []     # user ids of apps that post there on your behalf.
-                               # their output is not something you wrote. empty or null excludes none
+    notes_exclude_apps: null   # list of user ids of apps that post there on your behalf.
+                               # their output is not something you wrote. null excludes none
   backfill:
     business_days: 3           # how many past days to re-check for gaps. null re-checks none
 
@@ -746,53 +715,9 @@ log:
     unknown_metric: "metric unconfirmed"   # stands in where you had no figure to give. null leaves the figure out
 
 # =============================================================================
-# Release notes
-# =============================================================================
-# Engineering announces a release in its own words — ticket numbers and short
-# titles. The people who run the product cannot tell from that what changes for
-# them, or whether a customer has to hear about it. This turns one release notice
-# into notes those readers can act on: an entry per feature, written as the change
-# it makes, with a recording of the real screen, and a short reply on the notice
-# linking to them. The tickets come from task.mirror; the spec from prd.
-release:
-  channel: null                # chat channel id where release notices are posted. null = pass the notice's
-                               # link every time; set, "the latest <product> release" finds it there
-  lead_time_hours: 12          # how long before the release the notes should be up. past it, the preview says so. null = no check
-  quiet_hours: ["21:00", "09:00"]   # a reply saved in this window is flagged, since its mentions notify people. null = no check
-  notes:
-    target: markdown           # markdown | notion — where the notes are written. null asks each time
-    dir: "./docs/release-notes"  # markdown: <dir>/<slug(product)>/<date>-<slug(release)>.md, recordings beside it. null asks each time
-    section: "Release notes"   # notion: the heading, on the product's spec page, of the section that holds the
-                               # release-notes table, one row per release. A spec without it gets the section
-                               # copied from prd.notion.template, behind a go of its own. null asks where they go
-    # How the notes speak to their readers, in a sentence. null = plain and polite, in meta.language
-    voice: "friendly polite form, spoken to the people who run the product; present tense before the release, past tense after"
-  actions: [Tell customers, Know it, None]
-                               # the three labels for what the readers have to do, in this order:
-                               #   1. a customer meets it — something is blocked or works differently — so someone
-                               #      tells them first. Judged from the customer's side; set apart at the top of the reply
-                               #   2. no customer is caught out, but the readers get something new, or need to know it
-                               #      to answer a question
-                               #   3. nothing reaches them
-                               # every entry carries one, and the third is written rather than left out.
-                               # null writes the notes without labels
-  customers_operate: false     # true where your customers' own staff run some of the same screens yours do.
-                               # A change that blocks them then takes the first action even where the spec
-                               # names an internal role as the audience. null reads as false
-  audience: null               # list of the groups the reply tags, picked per feature by who uses it. null = no tags
-  cc: null                     # list of mentions every reply ends with, e.g. your own team's group. null = none
-  # Engineering words that never reach the readers, in English and Korean. A menu or button name
-  # shown on screen exactly so is the exception. null skips the check
-  forbidden_terms: [API, DB, QA, server, database, field, modal, epic, task, ticket, front-end,
-                    프론트, 서버, 데이터베이스, 필드, 모달, 티켓]
-  capture:
-    dir: "~/Downloads/release-notes"   # recordings go to <dir>/<slug(product)>-<version>/. null asks each time
-    seconds: [10, 17]          # how long one recording runs. null sets no length
-
-# =============================================================================
 # Verification on a running build
 # =============================================================================
-# Two passes over one target: as designed (against the design it was handed over as) and
+# Two passes over one target: as designed (against its design, at the pinned version where there is one) and
 # as accepted (against the QA lines and done conditions of the ticket task.contract names).
 # Labels and field names are whatever your bug tracker calls them — change them here and
 # reports come out in those words.
@@ -852,10 +777,8 @@ qa:
 # Tools and exceptions
 # =============================================================================
 tools:
-  figma_token_env: FIGMA_TOKEN                # env var holding the Figma access token, for reading back a saved version (scope
-                                              # file_versions:read), the Ready for dev mark and a pinned version's image (scope
-                                              # file_content:read on it too). null skips those read-backs
-  frame_count_guard: 20                       # above this many frames, confirm before collecting screenshots. null never asks
+  figma_token_env: FIGMA_TOKEN                # env var holding the Figma access token, for reading the image of a pinned
+                                              # version (scope file_content:read). null reads as FIGMA_TOKEN
   proto_output_dir: "."                       # where working prototypes are written. null asks each time
   proto_publish:                              # an unset repo stays local and never offers to publish
     repo: null                                # <owner>/<repo>
@@ -864,13 +787,6 @@ tools:
     visibility: private                       # public puts the screen behind a URL anyone can hold. null reads as private
     pages_url: null                           # where the published file is read back from. null skips the read-back
     landing: index.html                       # the file holding the project cards. null adds no card
-
-# --- Guide source (optional) ---------------------------------------------------
-# If your team keeps a written guide, point at it here. It is not fetched on
-# every run — setup absorbs it once to help fill the values above.
-guide_source:
-  type: none                                  # notion | file | url | none. null reads as none
-  ref: null                                   # the page, path or address. null while type is none
 
 # --- Accepted exceptions --------------------------------------------------------
 # Findings a person looked at and recorded as drawn on purpose: a carousel slide parked past the
@@ -884,6 +800,6 @@ lint:
 # --- Per-file overrides --------------------------------------------------------
 # Everything above is the default; values written here under a fileKey override
 # it for that file only (deep merge). Put things that genuinely differ per file
-# here — the three sync axes are the usual case. null means no file has any.
+# here — the canonical page and the spec it is judged against are the usual case. null means no file has any.
 # fileKey is the value in figma.com/design/<fileKey>/...
 files: null
