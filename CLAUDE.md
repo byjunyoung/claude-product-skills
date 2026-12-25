@@ -18,17 +18,18 @@ works — it is finished when the sentences that describe it are still true.
    | A check `/fig:lint` runs | root READMEs: *What `/fig:lint` looks at* |
    | Anything crossing `fig` ↔ `pm` | root READMEs: *Where the two meet*, and `.github/two-plugins.html` if the picture names it; re-render a changed picture with `bash tools/render-images.sh <name>` |
    | A default that ships on or off | wherever a README states that default — a promise turned off in code stays a promise in prose |
-   | A config key a document names | `_common/conventions.example.yaml`, whose comments are the schema's own guide |
+   | A config key a document names | `_common/conventions.example.yaml`, whose comments are the schema's own guide (for `product` it is `_common/defaults.yaml`) |
 
 3. **Both root READMEs, every time.** `README.md` is the original and `README.ko.md` is the same
    document, not a summary of it. Write the English first, then carry the change over.
 4. **Generalize it before it ships.** Whatever prompted the change is one team's instance of it,
    not its definition. A rule goes in as the general shape — a canonical page and an archive of it,
    a tracker that may be any tool, a state list each team writes for itself — and the value that
-   made you think of it goes in `conventions.example.yaml` as an example, or nowhere. Where a
-   convention cannot be assumed at all, the key ships `null` and the check is skipped, rather than
-   firing on every file that does it differently. This is the step with no checker behind it: the
-   string check below sees names, never framing.
+   made you think of it goes in `conventions.example.yaml` as an example, or nowhere. A
+   convention that can be stated without naming a product ships as the default, so a fresh install
+   checks something. Only what belongs to one product — a file key, an address, a field id — ships
+   `null`, with an invented example in `product.example.yaml`. This is the step with no checker
+   behind it: the string check below sees names, never framing.
 5. `bash tools/verify-all.sh` — every check CI runs. A `pre-push` hook runs this same script and
    blocks the push on failure, so a missed CHANGELOG entry is caught here rather than in a follow-up
    commit after CI fails. It only fires once this clone has run `git config core.hooksPath .githooks`

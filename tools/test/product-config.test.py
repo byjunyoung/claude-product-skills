@@ -48,16 +48,19 @@ with tempfile.TemporaryDirectory() as tmp:
     (home / ".claude").mkdir(parents=True)
     cwd.mkdir()
 
+    # the key these fixtures override, and what the shipped defaults.yaml says for it
+    FLOOR = " --> "
+
     # no override anywhere → the floor's value, not null, not an error
     r = run(cwd, home); cfg = parse(r)
-    check("no override: defaults resolve", r.returncode == 0 and cfg["naming"].get("separator") == "-", r.stderr)
+    check("no override: defaults resolve", r.returncode == 0 and cfg["naming"].get("arrow_delimiter") == FLOOR, r.stderr)
     check("no override, no old files: nothing on stderr", r.stderr == "", r.stderr)
 
     # ~/.claude/product.yaml covers the floor; ./product.yaml covers that
-    write(home / ".claude" / "product.yaml", 'naming: { separator: "/" }\n')
-    check("home layer wins over defaults", parse(run(cwd, home))["naming"].get("separator") == "/")
-    write(cwd / "product.yaml", 'naming: { separator: "_" }\n')
-    check("project layer wins over home", parse(run(cwd, home))["naming"].get("separator") == "_")
+    write(home / ".claude" / "product.yaml", 'naming: { arrow_delimiter: "/" }\n')
+    check("home layer wins over defaults", parse(run(cwd, home))["naming"].get("arrow_delimiter") == "/")
+    write(cwd / "product.yaml", 'naming: { arrow_delimiter: "_" }\n')
+    check("project layer wins over home", parse(run(cwd, home))["naming"].get("arrow_delimiter") == "_")
 
     # the layers used, floor first; --where names the strongest of them
     layers = [Path(p) for p in parse(run(cwd, home))["meta"].get("layers", [])]
@@ -68,39 +71,39 @@ with tempfile.TemporaryDirectory() as tmp:
     check("--where names the strongest layer", bool(layers) and out == str(layers[-1]), out)
 
     # a mistyped key is named, with the file it sits in
-    write(cwd / "product.yaml", 'naming: { seperator: "_" }\n')
+    write(cwd / "product.yaml", 'naming: { arow_delimiter: "_" }\n')
     r = run(cwd, home)
     check("unknown key: exit 4 naming it",
-          r.returncode == 4 and "naming.seperator" in r.stderr and "product.yaml" in r.stderr
+          r.returncode == 4 and "naming.arow_delimiter" in r.stderr and "product.yaml" in r.stderr
           and r.stdout == "", f"rc={r.returncode} {r.stderr}")
 
     # also in the home layer, when the project layer is clean
-    write(cwd / "product.yaml", 'naming: { separator: "_" }\n')
+    write(cwd / "product.yaml", 'naming: { arrow_delimiter: "_" }\n')
     write(home / ".claude" / "product.yaml", 'nonsense: 1\n')
     r = run(cwd, home)
     check("unknown key in the home layer: exit 4", r.returncode == 4 and "nonsense" in r.stderr, r.stderr)
-    write(home / ".claude" / "product.yaml", 'naming: { separator: "/" }\n')
+    write(home / ".claude" / "product.yaml", 'naming: { arrow_delimiter: "/" }\n')
 
     # members under a key the defaults leave null are not unknown
-    write(cwd / "product.yaml", 'naming: { required_states: { list: [empty] } }\n')
+    write(cwd / "product.yaml", 'component_audit: { body_offset: { left: 1 } }\n')
     r = run(cwd, home)
     check("member under a null default accepted", r.returncode == 0, r.stderr)
 
     # a key under a free map is not unknown
-    write(cwd / "product.yaml", 'files: { AbC123: { naming: { separator: "." } } }\n')
+    write(cwd / "product.yaml", 'files: { AbC123: { naming: { arrow_delimiter: "." } } }\n')
     r = run(cwd, home)
     check("free-key map member accepted", r.returncode == 0, r.stderr)
     check("files.<fileKey> override applies",
-          parse(run(cwd, home, "AbC123"))["naming"].get("separator") == ".")
+          parse(run(cwd, home, "AbC123"))["naming"].get("arrow_delimiter") == ".")
 
     # the messages that point at the schema point at defaults.yaml
     bare = Path(tmp) / "bare"
     (bare / ".claude").mkdir(parents=True)
-    r = run(bare, bare, "--authored", "naming.separator")
+    r = run(bare, bare, "--authored", "naming.arrow_delimiter")
     check("--authored names defaults.yaml", r.returncode == 3 and "_common/defaults.yaml" in r.stderr, r.stderr)
 
     # broken YAML names the file
-    write(cwd / "product.yaml", 'naming: { separator: "\n')
+    write(cwd / "product.yaml", 'naming: { arrow_delimiter: "\n')
     r = run(cwd, home)
     check("broken yaml: non-zero, names the file",
           r.returncode != 0 and "product.yaml" in r.stderr and "Traceback" not in r.stderr, r.stderr)
@@ -108,13 +111,13 @@ with tempfile.TemporaryDirectory() as tmp:
     # old files present, no product.yaml → one line, still resolves
     (cwd / "product.yaml").unlink(); (home / ".claude" / "product.yaml").unlink()
     for old in ("figma-conventions.yaml", "pm-conventions.yaml"):
-        write(home / ".claude" / old, "naming: { separator: '+' }\n")
+        write(home / ".claude" / old, "naming: { arrow_delimiter: '+' }\n")
         r = run(cwd, home)
         check(f"{old} is not read, and says so",
-              r.returncode == 0 and parse(r)["naming"].get("separator") == "-"
+              r.returncode == 0 and parse(r)["naming"].get("arrow_delimiter") == FLOOR
               and r.stderr == "figma-conventions.yaml and pm-conventions.yaml are no longer read — "
                               "run /product:setup to convert them into product.yaml\n", r.stderr)
-        write(cwd / "product.yaml", 'naming: { separator: "_" }\n')
+        write(cwd / "product.yaml", 'naming: { arrow_delimiter: "_" }\n')
         check(f"{old} beside a product.yaml: no line", run(cwd, home).stderr == "")
         (cwd / "product.yaml").unlink(); (home / ".claude" / old).unlink()
 

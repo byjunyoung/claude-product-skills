@@ -1,0 +1,158 @@
+## =============================================================================
+## product.example.yaml — the settings that belong to one product
+##
+## Everything else already has a value in defaults.yaml, beside this file. These are the
+## keys that cannot have one until you give it: each ships null, and this file shows what
+## a filled one looks like. Every value here is invented.
+##
+## To use one, copy it into ~/.claude/product.yaml (all your projects) or ./product.yaml
+## (this project, wins), with the lines above it that it sits under, and take the "# " off
+## the front. Lines starting "##" are explanation. Leave out what you do not need — a key
+## you do not write stays null, and what null does is said beside each one.
+## =============================================================================
+
+## --- Page roles ---------------------------------------------------------------
+## The three axes the canonical sync works on. match: name takes the pages whose name
+## matches pattern; match: divider takes every page from an empty page named `## label ##`
+## to the next one. null: sync asks you.
+## They usually differ per file, so they are more often written under files.<fileKey> below.
+# pages:
+##   the pages everything is compared against
+#   canonical: { match: name, pattern: '^\[UI\] ' }
+##   applied work, already tidied away
+#   archive:   { match: name, pattern: '^\[Update\] ' }
+##   shipped by engineering, not yet in canonical
+#   queue:     { match: divider, pattern: 'shipped to staging' }
+
+## --- Layout, measured on your own file ------------------------------------------
+## Setup reads these off the file. null: the check that reads the value is skipped.
+# layout:
+##   horizontal pitch between screens
+#   column_grid: 1600
+##   section edge to the screens inside it
+#   section_padding: 100
+##   between two screens in a section
+#   frame_gap: 100
+##   between two sections side by side
+#   section_gap_same_row: 200
+##   between one domain's row of sections and the next
+#   domain_row_gap: 400
+##   smallest and largest padding around the content when a section is resized
+#   section_resize_margin: [60, 140]
+
+## The width of your side navigation and the height of your top bar. What lies inside that
+## band is not examined. null: the whole frame is read.
+# component_audit:
+#   body_offset: { left: 200, top: 64 }
+
+## --- Outside references ---------------------------------------------------------
+## Screen-reference services connected to your Claude, by the name your client lists.
+## Looked at only when the file has no precedent. null: the lookup is skipped.
+# references:
+#   sources: ["example-screens"]
+
+## --- The spec -------------------------------------------------------------------
+# prd:
+#   precedent:
+##     a folder of your own research, read before the web. null: skipped
+#     archive_dir: "~/Documents/research"
+##     as references.sources above, for a new feature entry. null: skipped
+#     reference_sources: ["example-screens"]
+#   notion:
+##     the page a new document is copied from. null: created under prd.notion.parent, or asked
+#     template: "0123456789abcdef0123456789abcdef"
+#     inline_db:
+##       the database of user groups. null: user groups are not linked
+#       users: "collection://00000000-0000-0000-0000-000000000001"
+##       the database of features and policies. null: entries are not linked
+#       features: "collection://00000000-0000-0000-0000-000000000002"
+##     documents to follow for tone and format. null: none is read
+#     reference_docs: ["0123456789abcdef0123456789abcde0"]
+
+## --- Tasks ----------------------------------------------------------------------
+# task:
+#   mirror:
+##     the tracker engineering works in. Needs task.mirror.type beside it. null: one tracker only
+#     type: github
+#     ref: "acme/tickets"
+#   policy:
+##     the written rules your tracker is run by. null: there are none
+#     doc: "https://github.com/acme/tickets/blob/main/docs/rules.md"
+#   template:
+##     the templates your tracker publishes. null: the section names in defaults.yaml decide alone
+#     task: ".github/ISSUE_TEMPLATE/task.md"
+#     parent: ".github/ISSUE_TEMPLATE/feature.md"
+#   properties:
+##     the projects a task can belong to. null: asked each time
+#     projects: [Store App, Back Office]
+#   hierarchy:
+##     how each project names a milestone. One string, or a map by project. null: only open ones are offered
+#     milestone_format:
+#       Store App: "Store App vX.Y"
+#       Back Office: "Back Office YYYY-MM"
+##     the projects that use milestones. null: none do
+#     milestone_projects: [Store App, Back Office]
+##     where a new parent waits until a release is agreed. null: asked
+#     backlog_milestone:
+#       Store App: "Store App later"
+##   what your tracker calls each project and priority. null: nothing is mapped, and a value with no
+##   label stops the run rather than inventing one
+#   label_map:
+#     project:
+#       Store App: "area: store"
+#       Back Office: "area: office"
+#     priority:
+#       high: "P1"
+#       low: "P3"
+##   record user id -> username in the tracker. null: nobody is mapped
+#   assignee_map:
+#     "user-0001": octocat
+#   ticket:
+##     labels every task gets. They have to exist in the tracker already. null: none is added
+#     default_labels: ["kind: task"]
+##   which board a ticket is placed on, and the names of its fields. null: it is placed on none
+#   mirror_extras:
+#     project_number: 7
+#     project_owner: acme
+#     project_field: "Area"
+#     start_field: "From"
+#     end_field: "To"
+
+## --- Release notes ----------------------------------------------------------------
+# release:
+##   the chat channel release notices are posted in. null: you pass the notice's link
+#   channel: "C0123ABCDEF"
+##   the groups a reply can tag, by who uses the feature. null: nobody is tagged
+#   audience:
+#     - { name: Operations, mention: "<!subteam^S0123ABCD>" }
+##   mentions every reply ends with. null: none
+#   cc: ["<!subteam^S0456EFGH>"]
+
+## --- Verification on a running build ------------------------------------------------
+# qa:
+##   the addresses you test on, by name. null: the address is asked for every run
+#   environments:
+#     staging: "https://staging.example.com"
+##   your tracker's words for a parent waiting for QA or in it. null: no parent is left out by its stage
+#   ready_stages: ["Ready for QA", "In QA"]
+
+## --- Your written guide ---------------------------------------------------------------
+# guide_source:
+##   needs guide_source.type beside it. null: there is no guide to read
+#   type: url
+#   ref: "https://example.com/design-guide"
+
+## --- Per-file overrides -----------------------------------------------------------------
+## Any key above or in defaults.yaml, for one Figma file only. The name of each entry is the
+## file key, the part after figma.com/design/ in the file's address. null: no file has any.
+# files:
+#   "AbC123":
+##     the name used in reports
+#     label: "Store App design file"
+#     pages:
+#       canonical: { match: name, pattern: '^\[Live\] ' }
+#     section_style: { fill: "#123ABC", stroke: "#123ABC" }
+#     lint:
+##       a finding you accepted: the tag and the node id as reported, why, and when
+#       exceptions:
+#         - { tag: "[clip]", node: "12:34", reason: "map image cropped by its card", date: "2026-01-01" }
