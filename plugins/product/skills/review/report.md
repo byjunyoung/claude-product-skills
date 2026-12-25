@@ -12,7 +12,7 @@ Read by `SKILL.md`, step 4. The two tracks rest on different kinds of evidence �
 6. **Not looked at, and why** — always present. What a track was not run on, a check a `null` setting skipped, a criterion that could not be judged from a still frame, a section the settings exclude, a page with no section for the flow and component checks to read, a spec that was not found, and the line that contrast and touch-target sizes are not measured.
 7. **Verdict** — the last three lines, below.
 
-A track that was not asked for is named under *Not looked at* and its count line reads `not run`.
+A track that was not asked for is named under *Not looked at* and its count line reads `not run`. The verdict is still given, on the track that ran, and the header says it rests on one track: a `PASS` or `GATE PASS` on one track does not say the page can be built.
 
 ## The verdict
 

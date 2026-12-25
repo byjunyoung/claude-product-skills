@@ -22,7 +22,7 @@ First find the spec (the document that says what to build), once, since several 
 Then, for each section in scope:
 
 1. Take **one screenshot of the whole section**, so screens are seen beside the ones they lead to.
-2. Read the section's frame tree with `get_metadata`: frame names, layer names, text, sizes and positions. Where a criterion's `look_at` asks for a number (a gap, a size, a count), read it from the tree, not from the picture.
+2. Read the section's frame tree. `get_metadata` gives frame names, layer names, sizes and positions, and no text: a text layer's name is often cut short or is not what the layer says. Read the text itself (`characters`), with its colour, size and weight, with one read-only `use_figma` script. Where a criterion's `look_at` asks for a number (a gap, a size, a count), read it from the tree, not from the picture.
 3. Take a second, closer screenshot of one screen only where its text is too small to read in the first.
 
 Screens in a section that `pages.exclude_sections` matches are not read, as in the rules track.
@@ -34,7 +34,7 @@ Screens in a section that `pages.exclude_sections` matches are not read, as in t
 Go through the criteria in the order given (tier 1 first). For each:
 
 - **Does `applies` hold for this screen?** A rule about forms is not asked of a list. Where it does not hold, the criterion is skipped for that screen and nothing is written.
-- **Can it be judged from what was read?** A criterion about what happens after a tap, a state nobody drew, a transition, or content that only exists at run time cannot be judged from a still frame. It goes to *not looked at*, with the reason — never to a guess, and never to "looks fine".
+- **Can it be judged from what was read?** A criterion about what happens after a tap, a state nobody drew, a transition, or content that only exists at run time cannot be judged from a still frame. It goes to *not looked at*, with the reason — never to a guess, and never to "looks fine". The same holds for a criterion whose answer is in the spec when no spec was read, even where its rule treats an unconfirmed answer as a no: here nobody has been asked yet. And for a criterion about a change (something added, moved or removed) when nothing shows what the page was before.
 - **Is `rule` true of the screen?** Follow `look_at`: it names the place to read. Where the rule is true, write nothing. Where it is false, write a finding.
 
 One criterion broken in the same way on several screens is one finding that lists the screens, not one per screen.

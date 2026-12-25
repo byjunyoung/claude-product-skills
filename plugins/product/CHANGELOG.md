@@ -1,5 +1,12 @@
 # product
 
+## 0.9.2 — 2026-12-25
+
+- **The usability track has its first recorded run.** An agent that was not told about the planted problems reviewed the proof page, found all eight, invented none, and reported the oddity as an observation. The report is kept as it was written in `skills/review/proof/run-2026-12-25.md`. Eight of the twenty criteria are covered so far
+- **The review reads the words on a screen from the layers that hold them.** The text said a tool returned them that returns layer names only, which are often cut short
+- **A review of one track says its verdict rests on one track**, so half a review is not read as ready to build
+- **A rule about a change is not judged on a page with nothing to compare it with**, and one whose answer is in the spec is not judged when no spec was read. Both go under what was not looked at
+
 ## 0.9.1 — 2026-12-25
 
 - **The review reads a page that has no sections.** The usability track went section by section, so screens left loose on the page were never judged. They are read now, and the flow and component checks, which read sections only, are listed as not looked at instead of passing in silence

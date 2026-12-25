@@ -24,7 +24,7 @@ Apart from these layers, a few values are read from the design file while the wo
 
 The other skills are not written yet.
 
-`/product:review` runs with no settings file. Hand Claude a Figma link and ask it to review the page. The rules track is proved by tests on a page with planted violations. The usability track is judged, not measured, so its proof is a recorded run on a page with known problems, described under `skills/review/proof/` — that run has not been made yet.
+`/product:review` runs with no settings file. Hand Claude a Figma link and ask it to review the page. The rules track is proved by tests on a page with planted violations. The usability track is judged, not measured, so its proof is a recorded run on a page with known problems, kept under `skills/review/proof/`. The first run, on 2026-12-25, found all eight planted problems and invented none. It covers eight of the twenty criteria, on one small page.
 
 ## Status
 

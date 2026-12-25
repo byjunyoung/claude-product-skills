@@ -46,6 +46,7 @@ usability — blocking: 0 · warning: 8 · excepted: 0 · observations: 1
 
 - A row of the table missing from the report: **missed**.
 - A finding citing a criterion that is not in the table: **invented**, unless its evidence is something the page really shows and `seeded-page.md` overlooked — then this file is corrected and the correction recorded with the run.
+- An observation beyond the one listed does not count against the run when the page really shows it and it carries no grade. The number in the verdict's last line may then be higher than 1.
 - The oddity reported as a finding: **stretched**.
 - A finding that recommends removing an element without the line `background not checked — no spec`.
 - A verdict other than `GATE PASS`, or the two tracks added into one count.

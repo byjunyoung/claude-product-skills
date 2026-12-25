@@ -74,6 +74,9 @@ check("the layer holding an exception list is found from every layer read",
       "meta.layers" in rules and "--where" not in rules)
 check("the spec is found before anything is judged",
       "qa.baseline.prd" in u and u.index("qa.baseline.prd") < u.index("## 3."))
+check("text is read with a tool that returns it, not from layer names", "`use_figma`" in u.split("## 3.")[0] and "characters" in u.split("## 3.")[0])
+check("a verdict on one track says so", "one track" in r)
+check("criteria about a change have a rule for a page with no before", "about a change" in u)
 seeded, expected = text("proof/seeded-page.md"), text("proof/expected.md")
 ids = set(re.findall(r"^\| \d+ \| `([a-z-]+)`", expected, re.M))
 shipped = {p.stem for p in (REPO / "plugins" / "product" / "criteria").rglob("*.md")}
