@@ -12,7 +12,7 @@
       append-under --path FILE --heading TEXT --line TEXT        TEXT of - reads stdin
       moved --dir DIR --date YYYY-MM-DD [--today YYYY-MM-DD]
                                                   stdout: {"paths": [...], "method": ...}
-    exit 0 done · 1 usage · 2 DIR exists and is not a directory · 4 FILE missing
+    exit 0 done · 1 usage, or a value set-link cannot replace · 2 DIR exists and is not a directory · 4 FILE missing
     (set-link: or without front matter)
 
 Text somebody else wrote comes in on stdin, never as an argument: inside a command the shell
@@ -37,7 +37,7 @@ class Parser(argparse.ArgumentParser):
 
 def slug(name):
     s = unicodedata.normalize("NFC", name).lower()
-    s = re.sub(r'[\s/\\:*?"<>|#%]+', "-", s)
+    s = re.sub(r'[^\w-]+', "-", s)               # letters of any language, digits, hyphens: safe in a command
     s = re.sub(r"-{2,}", "-", s).strip("-")
     s = s[:60].strip("-")
     return s or "untitled"
@@ -173,6 +173,15 @@ def op_new(a):
     return 0
 
 
+def front(lines):
+    """The front matter as a mapping, or None where it cannot be read as one."""
+    try:
+        d = yaml.safe_load("\n".join(lines))
+    except yaml.YAMLError:
+        return None
+    return d if isinstance(d, dict) else None
+
+
 def op_set_link(a):
     try:
         text, crlf, bom = read_file(a.path)
@@ -187,8 +196,13 @@ def op_set_link(a):
     line = f"{a.key}: {yaml_scalar(a.value)}"
     for i, l in enumerate(head):
         if l.startswith(a.key + ":"):
+            old, new = front(head), front(head[:i] + [line] + head[i + 1:])
             after = head[i + 1] if i + 1 < len(head) else ""
-            if after.strip() and (after[0] in " \t" or after.startswith("- ")):
+            if old is None:           # not readable as it is: go by the next line
+                spread = after.strip() and (after[0] in " \t" or after.startswith("- "))
+            else:
+                spread = new is None or {**old, a.key: None} != {**new, a.key: None} or new[a.key] != front([line])[a.key]
+            if spread:
                 sys.stderr.write(f"{a.key} in {a.path} has a value over several lines — change it by hand\n")
                 return 1
             head[i] = line  # the one key's line — a second key would make the file unreadable

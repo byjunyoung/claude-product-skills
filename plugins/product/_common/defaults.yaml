@@ -775,13 +775,14 @@ qa:
                                               # board. A parent at any other stage is left out of the round, and the plan
                                               # says why. null = the stage is shown in the plan and no parent is left out on it
 
-  # What the round leaves on the ticket once the report has been reviewed. Both are
+  # What the round leaves on the ticket, or in the task's own file, once the report has been reviewed. Both are
   # shown in one preview, written after a go, and read back. Nothing here runs before
   # the review: on many trackers a tick or a comment sets off automation that closes
   # the ticket.
   close:
-    tick: false                # true ticks the checkbox of each QA line that passed, in the
-                               # ticket's body. Lines not passed stay unticked, and the
+    tick: false                # true ticks the checkbox of each QA line that passed, and of each
+                               # done condition all of whose lines passed, in the ticket's body or
+                               # the task's own file. The others stay unticked, and the
                                # preview says why for each. null reads as false
     signal: null               # the one mark that says QA is done, where your team uses one.
                                # null leaves no mark. Otherwise { kind, value }:

@@ -17,7 +17,8 @@ in one place:
 python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/markdown-tracker.py <op> ...
 ```
 
-Exit codes: `0` done, `1` usage, `2` `{dir}` exists and is not a directory, `4` the file is
+Exit codes: `0` done, `1` usage (for `set-link`, or the
+value there spans several lines: change it by hand), `2` `{dir}` exists and is not a directory, `4` the file is
 missing (for `set-link`, or has no front matter).
 
 ## The shape of a record

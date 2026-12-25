@@ -2,7 +2,7 @@
   "name": "product",
   "displayName": "product — from spec to shipped",
   "description": "Being built to cover product work from spec to shipped in one plugin, and not installable yet.",
-  "version": "0.18.0",
+  "version": "0.18.1",
   "author": {
     "name": "Junyoung Kim",
     "url": "https://www.linkedin.com/in/byjunyoung/"

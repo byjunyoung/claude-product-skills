@@ -5,11 +5,12 @@
 """
 import base64, re, subprocess, tempfile
 from pathlib import Path
-from skill_docs import Skill
+from skill_docs import P, Skill
 
 k = Skill("build")
 k.common(["prototype.md", "repo.md"])
 s, proto, repo = k.text, k.docs.get("prototype.md", ""), k.docs.get("repo.md", "")
+rules = (P / "_common/verification.md").read_text(encoding="utf-8")
 k.check("both modes are named", "`prototype`" in s and "`code`" in s)
 for key in ("proto_output_dir", *(f"proto_publish.{x}" for x in k.block("tools.proto_publish"))):
     k.check(f"tools.{key} is named", f"tools.{key}" in k.all)
@@ -28,8 +29,16 @@ if m:
         go = lambda: subprocess.run(["python3", "-", str(html), f"__IMG_MAP__={png}"], input=m[2], capture_output=True, text=True)
         html.write_text('<img src="__IMG_MAP__">'); r = go()
         k.check("a picture goes in as data", r.returncode == 0 and base64.b64encode(b"\x89PNG").decode() in html.read_text(), r.stderr)
+        svg = Path(t, "a.svg"); svg.write_text("<svg/>"); html.write_text('<img src="__IMG_ICON__">')
+        r = subprocess.run(["python3", "-", str(html), f"__IMG_ICON__={svg}"], input=m[2], capture_output=True, text=True)
+        k.check("a drawing goes in as what it is", "data:image/svg+xml;base64," in html.read_text(), r.stderr)
         html.write_text("<img>"); r = go()
         k.check("a missing placeholder stops it", r.returncode != 0 and "__IMG_MAP__" in r.stderr, r.stderr)
         html.write_text('<img src="__IMG_MAP__"><img src="__IMG_LOGO__">'); r = go()
         k.check("one that was left over stops it", r.returncode != 0 and "__IMG_LOGO__" in r.stderr, r.stderr)
+k.check("trying a repository's page does not write to a shared server", "Data handling" in s)
+k.check("drawn icons are fetched too, and by what", "get_design_context" in proto and "vector" in s)
+k.check("a browser on another computer is told apart", "another computer" in rules)
+k.check("the page can be measured and the tab closed", all(t in s for t in ("javascript_tool", "tabs_close_mcp")))
+k.check("rules nobody wrote are kept small and named", "stand-in" in proto)
 k.done()

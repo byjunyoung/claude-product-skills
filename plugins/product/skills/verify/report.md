@@ -2,7 +2,7 @@
 
 ## Where it goes
 
-`{qa.report_dir}/{date}-{target}/`, with `evidence/` and `defects/` in it. Null: ask once, offering the current folder. Settle it before the first line. Files are `{line}-{step}-{what it shows}`. In a folder that git tracks, say that captures may show real people's data, and offer to have it ignored.
+`{qa.report_dir}/{date}-{target}/`, with `evidence/` and `defects/` in it. `{target}` is the ticket's number or a short name of letters, digits and hyphens, never a title copied out: it goes into commands. Null: ask once, offering the current folder. Settle it before the first line. Files are `{line}-{step}-{what it shows}`. In a folder that git tracks, say that captures may show real people's data, and offer to have it ignored.
 
 ## Building it
 
@@ -23,12 +23,12 @@ The fields are described at the top of that script; read them there. It warns ab
 | Scope | Checked; not checked and why; removed, with the decision |
 | Environment and method | Login by its role, browser and widths, how writes were refused and how many |
 | Lines | As written; steps, seen, notes; verdict; evidence. `group` says which pass: *As designed: Booking form* |
-| Defects | In the form of `verification.md`. Severity in the words of `qa.severity`, frequency in those of `qa.frequency`, fields as in `qa.report_fields`; a null one falls back to that form, without grades |
+| Defects | In the form of `verification.md`. Severity in the words of `qa.severity`, frequency in those of `qa.frequency`, fields as in `qa.report_fields`; null grades leave the grades out, and null fields make it a plain sentence with its evidence |
 | Usability findings | `usability`: criterion, where, seen, change, left, grade. Observations after them |
 | Deviations, risks | What moved and why; each risk with who has it |
 | History, evidence | The task's own, and every picture |
 
-**The verdict**: `pass`, every line that was run passed and no defect is open. `conditional`, passed, but something has to be true before release: name it. A line left *not verified* or *needs confirmation* makes it at best this. `fail`, an open defect of the first two grades of `qa.severity`; with no grades, any open defect that breaks a done condition. An open defect below that is `conditional`.
+**The verdict**: `pass`, every line that was run passed and no defect is open. `conditional`, passed, but something has to be true before release: name it. A line left *not verified* or *needs confirmation*, or judged *intermittent* or *conditional*, makes it at best this. `fail`, an open defect of the first two grades of `qa.severity`; with no grades, any open defect that breaks a done condition. An open defect below that is `conditional`.
 
 **It is a document, not your notes.** For somebody who was not there: whole sentences in the written register of the team's language, one thing per item, what is quoted quoted exactly. *Sale switch off, 2x, ok* becomes *The sale switch is off* and, as a note, *Checked twice, with the same result*.
 
@@ -36,10 +36,10 @@ Show the summary, every defect and every finding in the reply as well, **with th
 
 ## Closing
 
-Only after the person has **read the report**. A go said before that is not one. Then one preview, whole:
+Only after the person has **read the report**. A go said before that is not one. **A verdict that changed since they read it**, after a repair say, means a new report, and that one is read first. Then one preview, whole:
 
 - **Ticks**, where `qa.close.tick` is true: the QA steps that passed, and done conditions all of whose lines passed. The body is read fresh, and only those boxes change
-- **The mark**, `qa.close.signal`, by its `kind`. Null: none
+- **The mark**, `qa.close.signal`, by its `kind`. Null: none. In a comment, `{build}`, `{passed}`, `{lines}`, `{removed}` and `{report}` are filled in from the round, and the preview shows it filled
 
 | | In a ticket, by the adapter | In a task's own file |
 |---|---|---|

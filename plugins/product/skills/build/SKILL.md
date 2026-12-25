@@ -1,7 +1,7 @@
 ---
 name: build
 description: Turns a Figma design into something that runs, either a single-page prototype whose input, checks and states really work, or a branch and a pull request in the product's own code that follow that code's conventions, and proves it in a browser. Triggers - "/product:build", "make a working prototype", "make this design clickable", "implement this screen", "apply this design to the code", "프로토타입 만들어줘", "실제로 눌러보게 해줘", "시안 코드에 반영해줘", "시안대로 구현해줘".
-allowed-tools: AskUserQuestion, Bash, Read, Write, Edit, Glob, Grep, Skill, mcp__plugin_figma_figma__get_design_context, mcp__plugin_figma_figma__get_screenshot, mcp__plugin_figma_figma__get_metadata, mcp__plugin_figma_figma__get_variable_defs, mcp__plugin_figma_figma__use_figma, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__browser_batch, mcp__claude-in-chrome__read_console_messages
+allowed-tools: AskUserQuestion, Bash, Read, Write, Edit, Glob, Grep, Skill, mcp__plugin_figma_figma__get_design_context, mcp__plugin_figma_figma__get_screenshot, mcp__plugin_figma_figma__get_metadata, mcp__plugin_figma_figma__get_variable_defs, mcp__plugin_figma_figma__use_figma, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__browser_batch, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__read_console_messages
 ---
 
 # product:build — from a design to something that runs
@@ -36,7 +36,7 @@ A non-zero exit prints one line; show it and stop.
 
 ## 1. What counts as done
 
-Settle what the request leaves open, one question at a time, each with a recommendation. Say the whole list first.
+Settle what the request leaves open, one question at a time, each with a recommendation. Say the whole list first. Ask only what would change what gets built much; decide the rest, and name it at the end.
 
 - **Which screens, and which states of them**: the default only, or empty, error and locked as well
 - **The done conditions.** Look for the spec the way section 2 of `${CLAUDE_PLUGIN_ROOT}/skills/review/usability.md` says, and for the entry's tasks the way `${CLAUDE_PLUGIN_ROOT}/_common/trackers/markdown.md` says under *Reading the list*. Done conditions that are there are the definition; do not write a second one
@@ -52,8 +52,8 @@ Load `figma:figma-design-to-code` before `get_design_context`, and `figma:figma-
 |---|---|
 | Structure, sizes, the components used | `get_design_context`. Of a large frame it returns placeholders in place of the text |
 | **The words** | `${CLAUDE_PLUGIN_ROOT}/_common/scripts/text-walk.js`: every text with its position, hidden ones too, where defaults, hints and required marks often are |
-| **What is a picture** | `${CLAUDE_PLUGIN_ROOT}/_common/scripts/image-fills.js`: `kids` above 0 means something is laid over it |
-| How it looks | `get_screenshot`, of one or two typical screens |
+| **What is a picture** | `${CLAUDE_PLUGIN_ROOT}/_common/scripts/image-fills.js`: `kids` above 0 means something is laid over it. Icons and drawings are vectors, which it does not list: take those from the assets of `get_design_context` |
+| How it looks | `get_screenshot`: one or two typical screens to start with, and each frame in scope for step 4 |
 | Token names | `get_variable_defs` |
 
 Both scripts only read. Each goes to `use_figma` as `const ROOT_ID = "<frame id>";` and then the whole file.
@@ -67,7 +67,7 @@ Both scripts only read. Each goes to `use_figma` as `const ROOT_ID = "<frame id>
 
 ## 4. Prove it in a browser
 
-Not done until it was operated. Serve it on this computer, open it, and go through every state in scope: produce it, look at it, compare it with its frame at the same size. The console has no new error. Follow `${CLAUDE_PLUGIN_ROOT}/_common/verification.md` for the window and for logins. Fix and go again; what cannot be fixed is reported.
+Not done until it was operated. Serve it on this computer, open it, and go through every state in scope: produce it, look at it, compare it with its frame at the same size. The console has no new error. Follow `${CLAUDE_PLUGIN_ROOT}/_common/verification.md` for the window and for logins. A repository's page often talks to a server others share: then its *Data handling* holds as well, and a save is pressed with writes refused. Fix and go again; what cannot be fixed is reported.
 
 Short of time, cut the scope and say what was cut. Never cut this step. Without a browser connected, say that it was not verified, and do not call it working.
 
@@ -78,5 +78,5 @@ Where it is, what was operated and what it showed, what is left out, what was in
 ## Constraints
 
 - Nothing leaves this computer before a go that named where it goes and who can see it there
-- A design and a source that contradict each other stop the run: which one is current is something a person knows
+- A design and a source that contradict each other stop the run: which one is current is something a person knows. A design that contradicts itself on a detail does not: take the reading that works, and name it at the end
 - No address, account, file key or screen name of a team in these documents. They come from the settings

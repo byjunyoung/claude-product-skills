@@ -26,14 +26,16 @@ No password, token or login name.
 
 **The plan says how, and the person agreed there**: a session opened for the round, or text for them to pass on. Nobody asked for a session: do not open one.
 
-Its name is `{task} QA defects {date}`, the date being the folder's, so the same round finds the same session.
+Its name is `{target} QA defects {date}`, both as in the folder's name, so the same round finds the same session.
 
 - `ListAgents` shows it: `SendMessage`, a summary in the first line and then the file's full path
 - It does not, and one was agreed: open it from this folder. Write the paths out in full
 
 ```bash
-claude --bg -n '{task} QA defects {date}' 'Read {plugin folder}/skills/verify/defect-session.md and follow it. Round folder: {folder}'
+claude --bg -n '{target} QA defects {date}' 'Read {plugin folder}/skills/verify/defect-session.md and follow it. Round folder: {folder}'
 ```
+
+Then send it that summary too: a message gives it somebody to answer. Where that cannot be done, tell the person that results are only in the files, and have them say when one is there.
 
 - Neither works: give the person that last text to paste into a new session
 

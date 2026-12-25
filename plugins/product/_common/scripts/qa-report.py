@@ -100,7 +100,7 @@ LABELS = {
 }
 RECORDED = {".gif", ".apng", ".mp4", ".webm", ".mov"}  # evidence that moves; anything else is a capture
 LONG = 160  # a line's or a defect's cell, or one item of its list, past this many characters is warned about
-TONE = {"pass": "pass", "met": "pass", "fixed": "pass",
+TONE = {"blocking": "fail", "warning": "later", "pass": "pass", "met": "pass", "fixed": "pass",
         "defect": "fail", "fail": "fail", "not met": "fail", "open": "fail",
         "conditional": "later", "after release": "later", "intermittent": "later", "needs confirmation": "later",
         "withdrawn": "muted", "not verified": "muted", "out of scope": "muted"}
@@ -216,7 +216,7 @@ def main(src: str, dst: str, single: bool = False) -> None:
     found = ""
     if d.get("usability"):
         found = f'<h3>{E(L["usability"])}</h3>' + "".join(
-            f'<div class="defect"><h3>{E(x.get("criterion") or L["observation"])} · {E(x["where"])} {badge(x["grade"]) if x.get("grade") else ""}</h3><table class="kv"><tbody>'
+            f'<div class="defect"><h3>{E(x.get("criterion") or L["observation"])} · {E(x.get("where", ""))} {badge(x["grade"]) if x.get("grade") else ""}</h3><table class="kv"><tbody>'
             + "".join(f"<tr><th>{E(L[k])}</th><td>{cell(x[f])}</td></tr>" for k, f in (("seen", "seen"), ("change_to", "change"), ("left", "left")) if x.get(f))
             + f'</tbody></table><div class="evs">{"".join(shot(p, c) for p, c in evid(x))}</div></div>' for x in d["usability"])
     open_n = sum(1 for x in df if x.get("status") == "open")
@@ -232,6 +232,8 @@ def main(src: str, dst: str, single: bool = False) -> None:
     gal = "".join(f'<figure>{img(p, "full", c)}<figcaption><a href="#q{x["n"]}">{x["n"]}</a> · {kind(p)}{E(c or Path(p).name)}'
                   + (f' <span class="fn">{E(Path(p).name)}</span>' if c else "") + "</figcaption></figure>"
                   for x in d["lines"] for p, c in evid(x))
+    gal += "".join(f'<figure>{img(p, "full", c)}<figcaption>{E(x.get("criterion") or L["observation"])} · {kind(p)}{E(c or Path(p).name)}</figcaption></figure>'
+                   for x in d.get("usability", []) for p, c in evid(x))
     S.append(sec("a", "A", f'<div class="gallery">{gal}</div>' if gal else f'<p class="note">{E(L["none"])}</p>'))
 
     nav = "".join(f'<a href="#s{k}">{n} {E(L["s" + str(k)].split(" —")[0])}</a>' for k, n in
@@ -249,6 +251,14 @@ def main(src: str, dst: str, single: bool = False) -> None:
                 bare.append(str(x["n"]))
         if any(long(x.get(k)) for k in ("steps", "actual", "notes")):
             dense.append(f"line {x['n']}")
+    more = [(str(x["id"]), x) for x in df] + [(x.get("criterion") or L["observation"], x) for x in d.get("usability", [])]
+    for name, x in more:
+        for p, c in evid(x):
+            if not (base / p).exists():
+                print(f"warning: {name}: {p} not found beside {src if single else dst}", file=sys.stderr)
+            if not c and x not in df:
+                bare.append(name)
+    dense += [n for n, x in more[len(df):] if any(long(x.get(k)) for k in ("seen", "change", "left"))]
     dense += [str(x["id"]) for x in df if any(long(x.get(k)) for k in ("steps", "expected", "actual", "history"))]
     if bare:
         print(f"warning: {len(bare)} evidence files have no caption — lines {', '.join(dict.fromkeys(bare))}", file=sys.stderr)

@@ -7,7 +7,7 @@ and on product's; name a plugin to run one.
 Every case runs the script as a subprocess in a temp dir. The git cases pin author and committer
 dates, since "what moved on a day" is read from commit dates.
 """
-import datetime, json, os, site, subprocess, sys, tempfile
+import datetime, json, os, re, site, subprocess, sys, tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -213,11 +213,15 @@ with tempfile.TemporaryDirectory() as tmp:
 
 if sys.argv[1] == "product":
     with tempfile.TemporaryDirectory() as t:
-        for name, value in (("list", "assignee:\n  - jane\n  - kim"), ("flush list", "assignee:\n- jane"), ("block", "assignee: |\n  jane")):
+        for name, value in (("list", "assignee:\n  - jane\n  - kim"), ("flush list", "assignee:\n- jane"), ("block", "assignee: |\n  jane"),
+                            ("blank line first", "assignee: >\n\n  jane"), ("quoted", 'assignee: "jane\nkim"')):
             f = Path(t, "r.md"); before = f"---\ntitle: x\n{value}\nticket:\n---\nbody\n"; f.write_text(before)
             r = run(t, "set-link", "--path", str(f), "--key", "assignee", "--value", "lee")
             check(f"a value over several lines ({name}) is refused, not half replaced",
-                  r.returncode == 1 and f.read_text() == before and "several lines" in r.stderr, f.read_text() + r.stderr)
+                  r.returncode == 1 and f.read_text() == before and "over several lines" in r.stderr, f.read_text() + r.stderr)
+        r = run(t, "slug", "can't `id` $(x); & y")
+        check("a slug holds nothing a shell would read", re.fullmatch(r"[\w-]+", r.stdout.strip()) is not None, r.stdout)
+        f.write_text("---\ntitle: x\nticket:\n---\n")
         r = run(t, "set-link", "--path", str(f), "--key", "ticket", "--value", "u")
         check("a one-line key beside it is still set", r.returncode == 0 and "\nticket: u\n" in f.read_text())
 

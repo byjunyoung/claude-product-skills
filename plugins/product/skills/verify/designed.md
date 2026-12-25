@@ -12,6 +12,10 @@ What sits where and how far apart, what the words say, which states there are an
 
 Take every screen and state by feature, not a sample. Elements that the design or the spec has removed are on the list too: finding one still there is a common defect.
 
+### Reading the file
+
+The Figma file is never written here. Load `figma:figma-use` before `use_figma`; texts come from `${CLAUDE_PLUGIN_ROOT}/_common/scripts/text-walk.js`, sent as `const ROOT_ID = "<frame id>";` and then the whole file.
+
 ### Reading a pinned version
 
 A version can only be read as an image. The token is in the variable that `tools.figma_token_env` names (null: `FIGMA_TOKEN`), with the scope `file_content:read`. The person makes and sets it; never ask for it here, and never print it.
@@ -20,8 +24,10 @@ A version can only be read as an image. The token is in the variable that `tools
 TOKEN_VAR={tools.figma_token_env}
 [ -n "$(printenv "$TOKEN_VAR")" ] || { echo "no token in $TOKEN_VAR"; exit 1; }
 printf 'header = "X-Figma-Token: %s"\n' "$(printenv "$TOKEN_VAR")" | curl -s -K - \
-  "https://api.figma.com/v1/images/{fileKey}?ids={frame id},{frame id}&version={version id}&format=png"
+  'https://api.figma.com/v1/images/{fileKey}?ids={frame id},{frame id}&version={version id}&format=png'
 ```
+
+File key: letters and digits. Version id: digits only. Frame ids: digits, `:` and `;`. Anything else in one of them is not an id; do not put it in the command.
 
 It answers with an address per frame; download each. An id that comes back `null` was not there at that version. That frame, or all of them where there is no token or the answer is an error, is read from the live file, **and named as such**.
 

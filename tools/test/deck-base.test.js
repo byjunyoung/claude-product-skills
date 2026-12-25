@@ -102,6 +102,11 @@ test("with automatic line height one line of the same font is measured, and noth
     alive++; return { set characters(v) {}, set fontSize(v) { this.s = v; }, get height() { return this.s * 1.448; }, remove() { alive--; } }; } });
   assert.strictEqual(api.isWrapped(t(4 * 28.96)), false); assert.strictEqual(api.isWrapped(t(5 * 28.96)), true); assert.strictEqual(alive, 0);
 });
+test("the measured copy has automatic line height even where the text starts with a fixed one", () => {
+  const { api } = world(); let lh = { unit: "PIXELS", value: 100 };
+  const t = { ...text([["a", 20, { unit: "PIXELS", value: 100 }], ["\nb", 20, auto]], 100 + 2 * 28.96), clone: () => ({ set characters(v) {}, set fontSize(v) {}, set lineHeight(v) { lh = v; }, get height() { return lh.unit === "AUTO" ? 28.96 : 100; }, remove() {} }) };
+  assert.strictEqual(api.isWrapped(t), true);
+});
 test("one text whose style cannot be bound does not stop the rest", async () => {
   const { api } = world({ styles: [{ id: "S:1", fontName: { family: "Ganada Sans", style: "Bold" }, fontSize: 80 }] });
   const t = (fail) => ({ type: "TEXT", characters: "Title", fontName: { family: "Ganada Sans", style: "Bold" }, fontSize: 80, textStyleId: "", async setTextStyleIdAsync(id) { if (fail) throw new Error("no font"); this.textStyleId = id; } });

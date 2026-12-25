@@ -1,5 +1,17 @@
 # product
 
+## 0.18.1 — 2026-12-25
+
+What a review of 0.18.0 and the first runs found.
+
+- **`/product:verify` no longer lets a save through where it said none could be**: in a page inside a frame, and from a button that sends a form in its own way. What it cannot stop is listed, and the network is looked at after every save. Closing a dialog is no longer refused, nor counted as a write
+- A verdict that changed after you read the report is read again before anything is ticked
+- Titles and version ids from a ticket can no longer end up as part of a command, and file names made from titles hold only letters, digits and hyphens
+- `/product:build` refuses writes too when a repository's page talks to a shared server. Drawn icons are fetched as well as photos. Rules the design leaves open are kept few and named as made up
+- Both say what to do when the connected browser is on another computer
+- The report warns about usability findings as it does about lines, and shows a blocking one in red
+- `/product:task` refuses to replace a value spread over several lines in more forms of it
+
 ## 0.18.0 — 2026-12-25
 
 - **`/product:build` makes a design run**: as one page you can press and type into, or as a pull request in your product's code. Both read the design the same way, and neither is called done before it was operated in a browser

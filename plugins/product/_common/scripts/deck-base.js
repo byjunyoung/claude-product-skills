@@ -154,6 +154,7 @@ function _autoLine(t, size) {
     c.textAutoResize = 'WIDTH_AND_HEIGHT';
     c.characters = 'A';
     c.fontSize = size;
+    c.lineHeight = { unit: 'AUTO' };
     return c.height;
   } catch (e) { return size * 1.2; } finally { if (c) c.remove(); }
 }

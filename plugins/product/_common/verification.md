@@ -1,6 +1,6 @@
 # Verifying a build in the browser
 
-How a check on a running build is run, judged and evidenced. `/product:verify` follows all of it, in both its passes; `/product:build` follows the window and the logins when it tries out what it made. **What** is checked is theirs to say.
+How a check on a running build is run, judged and evidenced. `/product:verify` follows all of it, in both its passes; `/product:build` follows the window and the logins when it tries out what it made, and *Data handling* wherever the page talks to a server that is not on this computer. **What** is checked is theirs to say.
 
 ## Access
 
@@ -14,6 +14,10 @@ How a check on a running build is run, judged and evidenced. `/product:verify` f
 - Recordings are 16:9 — the window's inner size measured before recording starts (1440×810 is a sensible default), not assumed from the outer size.
 - A width the window cannot reach (wider than the screen, or narrower than the browser allows) is checked in a same-origin frame of that exact size inside the page, scaled down to fit when wider. Say in the report which widths were checked that way.
 
+## A browser on another computer
+
+A page served on this computer opens only in a browser on this computer. The connected one may be on another: `curl` here answers and the page there says the connection is refused. Then never open the server to the network for it. In order: ask the person to connect the browser that is on this computer; or drive a browser that is installed here, with an empty profile of its own, and say in the report that nobody could watch; or say that it was not verified.
+
 ## Data handling
 
 - **Do not create or delete.** Go as far as the modal appearing, the required-field guard, and cancel.
@@ -21,33 +25,41 @@ How a check on a running build is run, judged and evidenced. `/product:verify` f
 
 ```js
 // block-writes: refuses whatever would change something on the server, and counts it
-(() => {
-  if (window.__refusedWrites) return;
-  const refused = window.__refusedWrites = [], reads = ['GET', 'HEAD', 'OPTIONS'];
+((w) => {
+  if (w.__refusedWrites) return;
+  const refused = w.__refusedWrites = [], reads = ['GET', 'HEAD', 'OPTIONS'];
   const read = (m) => reads.includes(String(m || 'GET').toUpperCase());
   const note = (how, m, u) => { refused.push(`${how} ${m} ${u}`); };
-  const fetch0 = window.fetch;
-  window.fetch = function (u, o) {
+  const fetch0 = w.fetch;
+  w.fetch = function (u, o) {
     const m = (o && o.method) || (u && u.method);
     if (read(m)) return fetch0.apply(this, arguments);
     note('fetch', m, (u && u.url) || u); return Promise.reject(new TypeError('refused for a check'));
   };
-  const X = XMLHttpRequest.prototype, open0 = X.open, send0 = X.send;
+  const X = w.XMLHttpRequest.prototype, open0 = X.open, send0 = X.send;
   X.open = function (m, u) { this.__m = m; this.__u = u; return open0.apply(this, arguments); };
   X.send = function () {
     if (read(this.__m)) return send0.apply(this, arguments);
     note('xhr', this.__m, this.__u); throw new Error('refused for a check');
   };
-  navigator.sendBeacon = (u) => { note('beacon', 'POST', u); return true; };
-  HTMLFormElement.prototype.submit = function () { note('form', this.method, this.action); };
-  window.addEventListener('submit', (e) => {
-    if (String(e.target.method).toLowerCase() === 'get') return;
-    note('form', e.target.method, e.target.action); e.preventDefault();
+  w.navigator.sendBeacon = (u) => { note('beacon', 'POST', u); return true; };
+  const F = w.HTMLFormElement.prototype, submit0 = F.submit;
+  const posts = (f, b) => String((b && b.getAttribute('formmethod')) || f.getAttribute('method') || 'get').toLowerCase() === 'post';
+  F.submit = function () { if (!posts(this)) return submit0.call(this); note('form', 'POST', this.action); };
+  // the page's own handler goes first; the browser's own sending is stopped after it
+  const stop = (e) => { if (!e.defaultPrevented && posts(e.target, e.submitter)) { note('form', 'POST', e.target.action); e.preventDefault(); } };
+  w.addEventListener('submit', (e) => {
+    for (const k of ['stopPropagation', 'stopImmediatePropagation']) { const own = e[k]; e[k] = function () { stop(e); return own.call(e); }; }
   }, true);
-})();
+  w.addEventListener('submit', stop);
+})(window);
 ```
 
-  **It is gone after every page load**: run it again, and check `window.__refusedWrites` is there before pressing. It does not reach a web socket, a frame of another address, or a request the page's own worker sends, so look at the network list afterwards. A write that is there anyway is reported at once. A service that also *reads* by POST shows errors under it: such a line needs a go of its own, or is *not verified*. Put the count of refused writes in the report: zero sent is a claim, so it is counted.
+  **It holds for one window, and until the next page load.** Run it again after every load, and check `window.__refusedWrites` is there before pressing. A page inside a frame, one made to test a width included, is a window of its own: run it there as well, with `frame.contentWindow` in place of `window`, after each load of the frame, and check and count there.
+
+  **What it cannot stop**: a web socket, a frame of another address, the page's own worker, a form inside a shadow root (a web component), a link with `ping`, and a page that kept its own copy of `fetch` from before. So **after every press of save, look at the network list**, and count a line as checked only when no write is in it. A write that is there is reported at once, and pressing stops.
+
+  A service that also *reads* by POST shows errors under it: such a line needs a go of its own, or is *not verified*. Put the count of refused writes in the report: zero sent is a claim, so it is counted.
 - If a value was changed, **restore it before saving**, or leave without saving. Any change that could not be restored is recorded on the spot and carried into the report.
 - Content changed only on screen to produce a state (a long name injected to see it wrap) is said to be screen-only in the report; the server value is untouched.
 

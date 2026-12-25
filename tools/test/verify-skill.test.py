@@ -33,12 +33,21 @@ if m and shutil.which("node"):
     test = r"""
 const sent = [], on = {};
 class XHR { open(m, u) { this.m = m; } send() { sent.push('xhr ' + this.m); } }
-class Form { submit() { sent.push('form'); } }
-const window = globalThis; window.XMLHttpRequest = XHR; window.HTMLFormElement = Form;
+class Form { constructor(m, own) { this.m = m; this.own = own; this.action = '/a'; } getAttribute(n) { return n === 'method' ? this.m : null; } submit() { sent.push('submit ' + (this.m || 'get')); } }
+const button = (m) => ({ getAttribute: (n) => (n === 'formmethod' ? m : null) });
+// as a browser does it: window going down, the page's own handler, window coming back up, then the browser sends
+const press = (form, submitter = null) => {
+  const e = { target: form, submitter, defaultPrevented: false, stopped: false, preventDefault() { this.defaultPrevented = true; }, stopPropagation() { this.stopped = true; }, stopImmediatePropagation() { this.stopped = true; } };
+  (on.submit || []).filter((l) => l[1]).forEach((l) => l[0](e));
+  if (form.own) form.own(e);
+  if (!e.stopped) (on.submit || []).filter((l) => !l[1]).forEach((l) => l[0](e));
+  if (!e.defaultPrevented) sent.push('browser ' + ((submitter && submitter.getAttribute('formmethod')) || form.m || 'get'));
+};
+const window = globalThis; window.window = window; window.XMLHttpRequest = XHR; window.HTMLFormElement = Form;
 window.fetch = async (u, o) => { sent.push('fetch ' + ((o && o.method) || (u && u.method) || 'GET')); return 'ok'; };
 Object.defineProperty(globalThis, 'navigator', { value: { sendBeacon() { sent.push('beacon'); return true; } }, configurable: true, writable: true });
 window.WebSocket = class { send() { sent.push('socket'); } };
-window.addEventListener = (n, f) => { on[n] = f; };
+window.addEventListener = (n, f, c) => { (on[n] = on[n] || []).push([f, !!c]); };
 """ + m[1] + r"""
 (async () => {
   await fetch('/a'); await fetch('/a', { method: 'get' });
@@ -46,15 +55,27 @@ window.addEventListener = (n, f) => { on[n] = f; };
   const r = new XMLHttpRequest(); r.open('GET', '/a'); r.send();
   const w = new XMLHttpRequest(); w.open('PUT', '/a'); try { w.send(); } catch (e) {}
   navigator.sendBeacon('/a', 'x');
-  new HTMLFormElement().submit();
-  let stopped = false; on.submit({ preventDefault() { stopped = true; }, target: { method: 'post', action: '/a' } });
-  console.log(JSON.stringify({ sent, refused: window.__refusedWrites.length, stopped }));
+  new Form('post').submit();
+  press(new Form('POST')); press(new Form(null), button('post')); press(new Form('post', (e) => e.stopPropagation()));
+  const writes = window.__refusedWrites.length, before = sent.length;
+  new Form(null).submit(); press(new Form(null)); press(new Form('dialog')); press(new Form('post'), button('dialog'));
+  let seen; press(new Form('post', (e) => { seen = e.defaultPrevented; e.preventDefault(); }));
+  console.log(JSON.stringify({ sent: sent.slice(0, before), after: sent.slice(before), refused: writes, later: window.__refusedWrites.length - writes, seen }));
 })();
 """
     r = subprocess.run(["node", "-e", test], capture_output=True, text=True)
     out = json.loads(r.stdout) if r.returncode == 0 and r.stdout else {}
     k.check("reads go through and every kind of write is refused", out.get("sent") == ["fetch GET", "fetch get", "xhr GET"], str(out) + r.stderr[-300:])
-    k.check("each refusal is counted", out.get("refused") == 7, str(out))
+    k.check("each refusal is counted", out.get("refused") == 9, str(out))
+    k.check("what is no write goes through and is not counted, and the page's own handler sees nothing odd",
+            out.get("after") == ["submit get", "browser get", "browser dialog", "browser dialog"] and out.get("later") == 0 and out.get("seen") is False, str(out))
+
+k.check("a frame made to test a width gets it too", "contentWindow" in rules)
+k.check("what it cannot stop is listed", all(w in rules for w in ("shadow root", "network list", "kept")))
+k.check("names in commands are safe ones", "letters, digits and hyphens" in report and "digits only" in designed)
+k.check("a changed verdict is read again before closing", "changed since" in report)
+k.check("the mark's placeholders are filled", all("{%s}" % w in report for w in ("build", "passed", "lines", "removed", "report")))
+k.check("figma is only read, with its own skill first", "figma:figma-use" in designed and "never written" in k.all)
 
 # --- the report: usability findings beside the defects ---
 with tempfile.TemporaryDirectory() as t:
@@ -64,4 +85,9 @@ with tempfile.TemporaryDirectory() as t:
     r = subprocess.run([sys.executable, str(P / "_common/scripts/qa-report.py"), str(src), str(dst)], capture_output=True, text=True)
     page = dst.read_text() if dst.exists() else ""
     k.check("a usability finding is in the report, and no defect is open", "short-placeholder" in page and "nobody reads it" in page and "No open defects." in page, r.stderr[-300:])
+    src.write_text(json.dumps({"title": "t", "verdict": {"value": "pass", "text": "ok"}, "summary": {"cards": [], "points": []}, "context": {}, "lines": [], "defects": [],
+        "usability": [{"criterion": "", "seen": "x" * 200, "grade": "blocking", "evidence": ["evidence/gone.png"]}]}))
+    r = subprocess.run([sys.executable, str(P / "_common/scripts/qa-report.py"), str(src), str(dst)], capture_output=True, text=True)
+    k.check("a finding is held to what a line is: length, caption, file, and a missing place is no crash",
+            r.returncode == 0 and all(w in r.stderr for w in ("over 160", "no caption", "gone.png not found")) and 'class="b fail">blocking' in dst.read_text(), r.stderr[-400:])
 k.done()
