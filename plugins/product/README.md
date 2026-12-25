@@ -28,6 +28,8 @@ The other skills are not written yet.
 
 All three run with no settings file. Hand Claude a Figma link and ask it to review the page. The rules track is proved by tests on a page with planted violations. The usability track is judged, not measured, so its proof is a recorded run on a page with known problems, kept under `skills/review/proof/`. The first run, on 2026-12-25, found all eight planted problems and invented none. It covers eight of the twenty criteria, on one small page.
 
+`/product:draw` was then run on a copy of that page with four more problems added. Of ten findings that blocked the page, nine were repaired. The tenth waits for a person to decide what counts as a wrong entry. A script compared every layer before and after and found nothing changed that the preview had not named. The record, with what it does not show, is under `skills/draw/proof/`.
+
 ## Status
 
 Unreleased. It is still being built and cannot be installed yet.
