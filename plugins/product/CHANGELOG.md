@@ -1,5 +1,11 @@
 # product
 
+## 0.11.0 — 2026-12-25
+
+- **Everything the review can find now has a repair.** `skills/draw/repair.md` lists each finding, what fixes it and what a person has to decide. A component left on a default it should not have, a screen with no colour mode set, parts covering each other and unnamed layers had no fix at all before
+- **A repair is planned before it is made, and made whole or not at all.** The new script says what it would do unless told to write, and one job it cannot do stops the rest, with the reason
+- **Renaming a screen renames the arrows and labels that carry its name**, in the same step. Arrows find a screen by its name, so a tidy rename used to break them
+
 ## 0.10.0 — 2026-12-25
 
 - **The three scripts that write to a Figma file are here**: tidying a page, drawing arrows, binding colours. No skill uses them yet; the next versions bring it
