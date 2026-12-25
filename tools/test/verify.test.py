@@ -73,6 +73,19 @@ def plant_team(r):
 
 case("team string in a mode file", plant_team, 1, "team value 'ZZTEAMZZ'")
 
+
+def plant_team_criteria(r):
+    write(r, "tools/team-strings.local.txt", "ZZTEAMZZ\n")
+    write(r, "plugins/product/criteria/tier1/label-collision.md", "\nZZTEAMZZ\n", append=True)
+
+
+case("team string in a criteria file", plant_team_criteria, 1,
+     "[product] plugins/product/criteria/tier1/label-collision.md: team value 'ZZTEAMZZ'")
+
+case("unknown config key in the criteria README",
+     lambda r: write(r, "plugins/product/criteria/README.md", "\n`criteria.nonexistent_key`\n", append=True),
+     1, "plugins/product/criteria/README.md: `criteria.nonexistent_key` is not in the schema")
+
 case("no team strings file → skipped, not failed", lambda r: None, 0,
      "no tools/team-strings.local.txt — the team-value check is skipped")
 

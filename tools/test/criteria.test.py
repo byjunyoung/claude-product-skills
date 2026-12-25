@@ -162,6 +162,21 @@ with tempfile.TemporaryDirectory() as tmp:
         check(f"--check names {name}.md once, with the reason", len(hit) == 1 and says in hit[0], r.stdout)
     check("and nothing else", r.returncode == 1 and len(lines) == 6, r.stdout)
 
+    # YAML turns an unquoted date, or a bare `no`, into something that is not text
+    for f in (cwd / "mine").glob("*.md"):
+        f.unlink()
+    for field, old, new in (("applies", "applies: a form", "applies: 2026-01-01"),
+                            ("source", "source: team decision, 2026-01", "source: 2026-01-01"),
+                            ("locale", "tier: 1", "tier: locale\nlocale: no")):
+        write(cwd / "mine" / "not-text.md", GOOD.replace("ID", "not-text").replace(old, new))
+        r = proc("--check"); lines = r.stdout.splitlines()
+        check(f"{field} that is not text is one fault, naming file and field",
+              r.returncode == 1 and len(lines) == 1 and "mine/not-text.md" in lines[0] and f"`{field}`" in lines[0],
+              r.stdout + r.stderr)
+        r = proc()
+        check(f"{field} that is not text stops a normal run without a traceback",
+              r.returncode == 1 and "mine/not-text.md" in r.stderr and "Traceback" not in r.stderr, r.stderr)
+
     # a team may ship its own rule blocking; only the plugin's own files are held to warning
     for f in (cwd / "mine").glob("*.md"):
         f.unlink()

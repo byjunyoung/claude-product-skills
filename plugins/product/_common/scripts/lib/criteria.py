@@ -92,7 +92,10 @@ def load(folders, check):
             first.setdefault(str(cid), path)
             if c.get("tier") and c["tier"] not in (1, 2, "locale"):
                 say(f"tier `{c['tier']}` is not 1, 2 or locale")
-            if c.get("tier") == "locale" and not c.get("locale"):
+            for k in ("applies", "source", "locale"):
+                if c.get(k) is not None and not isinstance(c[k], str):
+                    say(f"`{k}` is read as {c[k]!r}, not as text — put it in quotes")
+            if c.get("tier") == "locale" and c.get("locale") in (None, ""):
                 say("tier is locale and no `locale` says which")
             allowed = GRADES[:1] if folder == SHIPPED else GRADES
             if c.get("severity") and c["severity"] not in allowed:

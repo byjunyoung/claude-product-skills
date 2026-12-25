@@ -210,9 +210,9 @@ def check_plugin(name, root, yaml, registered: bool):
                 if w in t:
                     fails.append(f"[{name}] {f.name}: team value '{w}'")
 
-    # The documents under _common are read like the ones under a skill: a config key they name has
-    # to exist and a team's own value must not ship in them.
-    for f in sorted(common.rglob("*.md")):
+    # The documents under _common and criteria are read like the ones under a skill: a config key they
+    # name has to exist and a team's own value must not ship in them.
+    for f in sorted(common.rglob("*.md")) + sorted((root / "criteria").rglob("*.md")):
         s = f.read_text(errors="ignore")
         rel = f.relative_to(REPO)
         for ref in sorted(set(cfg_ref.findall(s))):
