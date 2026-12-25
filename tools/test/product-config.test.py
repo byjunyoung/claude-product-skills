@@ -8,7 +8,7 @@ HOME is pointed at a temp dir, so the machine's own ~/.claude config cannot leak
 Moving HOME also moves python's user site-packages, so the real user base is pinned back with
 PYTHONUSERBASE. GIT_* is dropped because a resolver run can call git.
 """
-import json, os, site, subprocess, sys, tempfile
+import json, os, re, site, subprocess, sys, tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -42,6 +42,11 @@ def check(label, cond, detail=""):
     if not cond:
         failures.append(label)
 
+
+# the list of free-key maps is written twice, since an install has no tools/ — read as text, the two must agree
+free_maps = [re.findall(r'"([^"]+)"', re.search(r"^FREE_KEY_MAPS = \((.*?)^\)", f.read_text(encoding="utf-8"), re.M | re.S).group(1))
+             for f in (SCRIPT, REPO / "tools" / "verify.py")]
+check("FREE_KEY_MAPS is the same in the resolver and verify.py", free_maps[0] == free_maps[1] != [], str(free_maps))
 
 with tempfile.TemporaryDirectory() as tmp:
     home, cwd = Path(tmp) / "home", Path(tmp) / "proj"
@@ -95,6 +100,11 @@ with tempfile.TemporaryDirectory() as tmp:
     check("free-key map member accepted", r.returncode == 0, r.stderr)
     check("files.<fileKey> override applies",
           parse(run(cwd, home, "AbC123"))["naming"].get("arrow_delimiter") == ".")
+
+    # a criterion's grade is named by its id
+    write(cwd / "product.yaml", "criteria: { severity: { some-id: blocking } }\n")
+    r = run(cwd, home)
+    check("criteria.severity.<id> accepted", r.returncode == 0, r.stderr)
 
     # the messages that point at the schema point at defaults.yaml
     bare = Path(tmp) / "bare"

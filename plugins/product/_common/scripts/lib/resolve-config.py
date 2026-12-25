@@ -53,7 +53,7 @@ FREE_KEY_MAPS = (
     "files.", "qa.environments.",
     "task.mirror_extras.", "task.label_map.", "task.assignee_map.",
     "task.status_map.", "task.field_owner.", "task.required_fields.",
-    "task.hierarchy.milestone_format.",
+    "task.hierarchy.milestone_format.", "criteria.severity.",
 )
 
 # Keys that must be written beside another. (key, trigger, trigger values that exempt it.)
@@ -103,9 +103,18 @@ def load(path):
         import yaml
     except ImportError:
         sys.exit("PyYAML missing — run `pip3 install pyyaml`, or put a .json of the same name in place")
+
+    class Loader(yaml.SafeLoader):
+        """A key is a name. YAML reads a bare `off:` as the boolean false, and criteria.off is a key."""
+        def construct_mapping(self, node, deep=False):
+            for k, _ in node.value:
+                if k.tag == "tag:yaml.org,2002:bool":
+                    k.tag = "tag:yaml.org,2002:str"
+            return super().construct_mapping(node, deep)
+
     with open(path, encoding="utf-8") as f:
         try:
-            return yaml.safe_load(f) or {}
+            return yaml.load(f, Loader) or {}
         except yaml.YAMLError as e:
             sys.exit(f"{path} is not valid YAML — {e}")
 

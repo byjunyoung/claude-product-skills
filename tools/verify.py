@@ -42,7 +42,7 @@ FREE_KEY_MAPS = (
     "files.", "qa.environments.",
     "task.mirror_extras.", "task.label_map.", "task.assignee_map.",
     "task.status_map.", "task.field_owner.", "task.required_fields.",
-    "task.hierarchy.milestone_format.",
+    "task.hierarchy.milestone_format.", "criteria.severity.",
 )
 
 # Blocks pasted into more than one script, each between `// <name>` and `// </name>` markers.
@@ -100,6 +100,7 @@ def leaf_kv(o, prefix=""):
     """Leaf nodes only, as (path, value)."""
     if isinstance(o, dict) and o:
         for k, v in o.items():
+            k = "off" if k is False else k       # YAML reads a bare `off:` as the boolean false
             p = f"{prefix}.{k}" if prefix else k
             if isinstance(v, dict) and v:
                 yield from leaf_kv(v, p)
@@ -110,6 +111,7 @@ def leaf_kv(o, prefix=""):
 def leaf_paths(o, prefix=""):
     if isinstance(o, dict) and o:
         for k, v in o.items():
+            k = "off" if k is False else k       # YAML reads a bare `off:` as the boolean false
             p = f"{prefix}.{k}" if prefix else k
             yield p
             yield from leaf_paths(v, p)

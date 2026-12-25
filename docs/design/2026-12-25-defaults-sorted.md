@@ -1,8 +1,8 @@
 # Shipped defaults, sorted from the author's settings
 
-Every setting of the two old plugins, `fig` and `pm`, and what became of it in `plugins/product/_common/defaults.yaml`. A setting ships as a `default` when the convention can be written without naming a product, a person, a document, a brand colour or a distance measured off one file, or when the old default was already a neutral value that works; as an `example` when only one product, person or tracker can fill it, which means `null` in `defaults.yaml` and an invented value in `product.example.yaml`; as `null` when it is off by choice; and as `retired` when only a skill that is not carried over read it. The rows marked `author decides` come first and need an answer; the retired rows come last.
+Every setting of the two old plugins, `fig` and `pm`, and what became of it in `plugins/product/_common/defaults.yaml`, with the settings added since. A setting ships as a `default` when the convention can be written without naming a product, a person, a document, a brand colour or a distance measured off one file, or when the old default was already a neutral value that works; as an `example` when only one product, person or tracker can fill it, which means `null` in `defaults.yaml` and an invented value in `product.example.yaml`; as `null` when it is off by choice; and as `retired` when only a skill that is not carried over read it. The rows marked `author decides` come first and need an answer; the retired rows come last.
 
-`was` is the old plugins' shipped value and `value` is what ships now. The author's own values are not shown. A map whose keys the user names is one row.
+`was` is the old plugins' shipped value and `value` is what ships now. A setting neither old plugin had says `new` there. The author's own values are not shown. A map whose keys the user names is one row.
 
 | key | was | ships as | value | reason |
 |---|---|---|---|---|
@@ -237,6 +237,10 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 | `tools.proto_publish.pages_url` | `null` | example | `null` | One person's repository, account and address |
 | `tools.proto_publish.landing` | `"index.html"` | default | `"index.html"` | The author leaves the old default in place |
 | `lint.exceptions` | `[]` | default | `[]` | The author leaves the old default in place |
+| `criteria.off` | new | default | `[]` | Every criterion is on until a team switches one off |
+| `criteria.severity` | new | default | `{}` | Every criterion ships as a warning; a team raises the ones that should stop work |
+| `criteria.extra_dirs` | new | default | `[]` | The shipped criteria are enough to start with; a team's own sit in a folder it names |
+| `criteria.exceptions` | new | default | `[]` | An accepted place belongs to one design file, so none ships |
 | `files` | `{}` | example | `null` | File keys, and under them document ids and node ids |
 | `pages.archive` | `null` | retired | — | Read only by the old `sync` skill, which is not carried over |
 | `pages.queue` | `null` | retired | — | Read only by the old `sync` skill, which is not carried over |

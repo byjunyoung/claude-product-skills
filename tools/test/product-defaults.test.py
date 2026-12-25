@@ -74,7 +74,9 @@ check("every row has the five columns", all(len(r) == 4 for r in rows.values()),
       [k for k, r in rows.items() if len(r) != 4])
 check("no key has two rows", not twice, twice)
 check("every old key has a row", not (old_keys - rows.keys()), sorted(old_keys - rows.keys())[:8])
-check("every row is an old key", not (rows.keys() - old_keys), sorted(rows.keys() - old_keys)[:8])
+added = {k for k, r in rows.items() if r[0] == "new"}
+check("a row is an old key or says it is new, never both", rows.keys() - old_keys == added,
+      sorted((rows.keys() - old_keys) ^ added)[:8])
 check("every row names a real kind", all(r[1] in KINDS for r in rows.values()))
 check("every row has a reason", all(r[3] for r in rows.values()))
 check("retired keys are gone", not [k for k in kind("retired") if k in new])
