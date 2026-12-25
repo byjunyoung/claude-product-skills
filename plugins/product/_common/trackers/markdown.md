@@ -30,7 +30,7 @@ group: Notifications         # what task.hierarchy.parent_kind groups by
 status: Not started          # task.properties.status_initial on a new record
 priority: medium             # a value from task.properties.priority
 assignee: jane               # whatever string your team uses. task.assignee_map's left side is this string
-spec:                        # the spec entry it answers, once there is one
+spec:                        # the spec entry it answers: docs/prd/store-app.md#entry-3
 start: 2026-08-01
 end: 2026-08-14
 ticket:                      # the key task.link_property names. empty until the task is filed
@@ -79,6 +79,11 @@ A file without front matter comes back as `{"path": …, "error": "no front matt
 that does not exist yet prints nothing, exits 0 and says so on stderr: that is "no records",
 not a failure.
 
+**The tasks of a spec entry** are the records whose `spec` is that entry: the spec file's path from
+the project's folder and the entry's anchor, `docs/prd/store-app.md#entry-3`. This is the way from a
+screen to its done conditions: the spec, its entry, then the record. Several may answer one entry;
+read them all. None: the entry has no task yet, which is said, not guessed around by title.
+
 **What moved on a day** (`/product:log`):
 
 ```bash
@@ -99,33 +104,40 @@ nobody's rows are told apart: a log puts every row under the person's own tasks 
 ```bash
 # the link property, after a ticket is filed — replaces the one line, never adds a second key
 python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/markdown-tracker.py set-link \
-  --path {path} --key {task.link_property} --value "{ticket url}"
+  --path '{path}' --key {task.link_property} --value '{ticket url}'
 ```
 
 **Any other property is the same call** with its own key — `--key status --value "Done"`. It changes
 that one line, adds the key when the file lacks it, and keeps every other byte.
 
-**A change summary is `append-under --heading "Change summary" --line "- {date} {text}"`.**
+**A change summary is a line under `Change summary`.**
 The line lands after what is already in that section, and the heading is added when it is
 missing — never a second one. The section exists to keep the history, so it is never replaced.
 
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/markdown-tracker.py append-under \
-  --path {path} --heading "Change summary" --line "- {date} {text}"
+  --path '{path}' --heading "Change summary" --line - <<'TEXT'
+- {date} {text}
+TEXT
 ```
+
+**Text goes in on standard input, between the quoted marks, never inside the command.** In a
+command the shell expands `$`, drops quotation marks and runs what stands between backticks, and
+a request is often somebody else's words.
 
 **A new record:**
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/markdown-tracker.py new --dir {dir} \
-  --title "{title}" --set project="{project}" --set status="{task.properties.status_initial}" \
-  --link-key {task.link_property} \
-  --row "Request source and link={source}" --row "Initial request={text}"
+python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/markdown-tracker.py new --dir {dir} --link-key {task.link_property} --from - <<'JSON'
+{"title": "{title}", "set": {"project": "{project}", "status": "{task.properties.status_initial}"},
+ "rows": {"Request source and link": "{source}", "Initial request": "{text}"}}
+JSON
 # stdout: the new file's path
 ```
 
-Each `--set` becomes a front matter line, in the order given, then the link key is written
-empty. Each `--row` becomes a row of the context table, one per `task.context_rows` entry in that
+It is JSON, so a quotation mark or a backslash inside a value is escaped as JSON escapes it.
+Each entry of `set` becomes a front matter line, in the order given, then the link key is written
+empty. Each entry of `rows` becomes a row of the context table, one per `task.context_rows` entry in that
 order. `task.notion.body_template` does not apply here.
 
 ## Things that bite

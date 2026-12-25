@@ -6,12 +6,17 @@
       list --dir DIR                              stdout: one JSON object per record, sorted by path
       new --dir DIR --title TITLE [--set KEY=VALUE]... [--row LABEL=VALUE]... [--link-key KEY]
                                                   stdout: the new file's path
+      new --dir DIR --from - [--link-key KEY]     the same, from JSON on stdin:
+                                                  {"title": .., "set": {..}, "rows": {..}}
       set-link --path FILE --key KEY --value VALUE
-      append-under --path FILE --heading TEXT --line TEXT
+      append-under --path FILE --heading TEXT --line TEXT        TEXT of - reads stdin
       moved --dir DIR --date YYYY-MM-DD [--today YYYY-MM-DD]
                                                   stdout: {"paths": [...], "method": ...}
     exit 0 done · 1 usage · 2 DIR exists and is not a directory · 4 FILE missing
     (set-link: or without front matter)
+
+Text somebody else wrote comes in on stdin, never as an argument: inside a command the shell
+would expand it, and run what stands between backticks.
 
 One script means one place where line endings, quoting and the slug rule are decided, and one
 place with tests. Stdlib plus PyYAML.
@@ -132,6 +137,19 @@ def op_new(a):
         return not_a_dir(a.dir)
     sets = [split_pair(s, "--set") for s in a.set]
     rows = [split_pair(s, "--row") for s in a.row]
+    if a.source:
+        try:
+            given = json.load(sys.stdin)
+            a.title = given["title"]
+            sets += given.get("set", {}).items()
+            rows += given.get("rows", {}).items()
+        except (ValueError, KeyError, TypeError, AttributeError):
+            sys.stderr.write('--from - wants {"title": "..", "set": {..}, "rows": {..}} on stdin\n')
+            return 1
+    values = [a.title, *(x for pair in sets + rows for x in pair)]
+    if not a.title or not all(isinstance(v, str) for v in values):
+        sys.stderr.write("a title is needed, and every value is a string\n")
+        return 1
     os.makedirs(a.dir, exist_ok=True)
     fm = [f"title: {yaml_scalar(a.title)}"]
     fm += [f"{k}: {yaml_scalar(v)}" for k, v in sets]
@@ -181,6 +199,8 @@ HEADING = re.compile(r"^(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*$")
 
 
 def op_append_under(a):
+    if a.line == "-":
+        a.line = sys.stdin.read().rstrip("\n")
     try:
         text, crlf, bom = read_file(a.path)
     except FileNotFoundError:
@@ -281,7 +301,8 @@ def main(argv):
     s = sub.add_parser("list"); s.add_argument("--dir", required=True); s.set_defaults(fn=op_list)
     s = sub.add_parser("new")
     s.add_argument("--dir", required=True)
-    s.add_argument("--title", required=True)
+    s.add_argument("--title")
+    s.add_argument("--from", dest="source", choices=["-"])
     s.add_argument("--set", action="append", default=[])
     s.add_argument("--row", action="append", default=[])
     s.add_argument("--link-key", default="ticket")

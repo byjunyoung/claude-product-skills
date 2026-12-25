@@ -1,5 +1,18 @@
 # product
 
+## 0.17.1 — 2026-12-25
+
+From a trial run in an empty folder and a review of the four new skills.
+
+- **`/product:log` keeps what you add to a line it wrote.** A line with a link was written anew on the second run of a day, and a remark typed after it was lost. Now only its status, priority, progress and date change, and the file is compared with a copy afterwards
+- **The words of a request no longer pass through a command.** Quotation marks and amounts of money were dropped from them, and a command written between backticks in somebody else's message would have run on your computer
+- `/product:task` works for a team that keeps its tasks only in the tracker. It used to stop at the first step and ask for a setting such a team does not have
+- An existing ticket is looked for among all the tickets, not the newest twenty, and an existing parent whatever form its title has. Either could be made a second time
+- The calendar is read with the settings as they ship. Its file had another name than the settings use
+- `/product:deck`: a new slide no longer carries the sample's speaker notes or its being skipped, and is emptied before it is moved, which Figma requires when a font is not loaded
+- The only spec in a folder is not used for another product's screen, and a review's header says which spec was read
+- What a spec leaves undecided is not settled by a done condition, and a spec entry leads to its tasks
+
 ## 0.17.0 — 2026-12-25
 
 - **`/product:deck` builds a presentation in Figma Slides**, after the outline is agreed, with every colour and size measured from a template. Without a template of your own you pick one of Figma's

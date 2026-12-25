@@ -67,13 +67,14 @@ gh issue view {n} --repo {repo} --json state,body --jq '{state, body}'
 
 # EVERY issue for a project — this is the exhaustive read, and --paginate is why
 gh api -X GET "repos/{repo}/issues" -f labels="{project label}" -f state=all \
-  -f per_page=100 --paginate --jq '.[] | {number, title, state, url: .html_url}'
+  -f per_page=100 --paginate --jq '.[] | select(.pull_request | not) | {number, title, state, url: .html_url}'
 
-# candidate parents for a project
+# open parents for a project: pick by title, in whatever form task.hierarchy.parent_title gives them,
+# or by type. A list filtered on one form misses every parent written in another
 # — every page: a parent beyond the first page is a parent that gets created twice
 gh api -X GET "repos/{repo}/issues" -f labels="{project label}" -f state=open \
   -f per_page=100 --paginate \
-  --jq '.[] | select(.title | test("\\[{parent_kind}\\]"; "i")) | {number, title, url: .html_url}'
+  --jq '.[] | select(.pull_request | not) | {number, title, type: .type.name, url: .html_url}'
 ```
 
 **`gh issue list --limit N` truncates the same way, and what it drops is the half you
@@ -147,21 +148,27 @@ gh api graphql -f query='{ node(id: "{item id}") { ... on ProjectV2Item {
 
 ## Creating a task
 
+The title and the body are written to files first, in a temporary folder. A text put inside a
+command loses its line breaks, and the shell expands `$` in it and runs what stands between backticks.
+
+**Before creating**, look for the title in *EVERY issue for a project*, above. The newest twenty are
+not enough: a run that broke off last week left its ticket further down.
+
 ```bash
 gh issue create --repo {repo} \
-  --title "{task.ticket.title, filled in}" \
-  --body  "{assembled body}" \
+  --title "$(cat '{title file}')" \
+  --body-file '{body file}' \
   --label "{default_labels},{priority label},{project label}" \
   --assignee "{mapped username}"
 ```
 
 **A 5xx from `issue create` does not mean the issue was not created.** The error can come after
 the write. Retrying on the error would have filed it twice. Before any retry,
-list the newest issues and match the **exact** title you sent:
+list the newest issues and look for the **exact** title you sent:
 
 ```bash
 gh issue list --repo {repo} --state all --limit 20 \
-  --json number,title,createdAt --jq '.[] | select(.title == "{the exact title}")'
+  --json number,title,createdAt
 ```
 
 **Do not reach for `--search` here.** It lies in two directions. A partial title matches something else, which then gets
@@ -183,13 +190,14 @@ The parent owns the milestone; a task carrying one is the policy violation a syn
 
 ```bash
 gh issue create --repo {repo} \
-  --title "{task.hierarchy.parent_title, filled in}" \
-  --body  "{one line: what this parent covers}" \
+  --title "$(cat '{title file}')" \
+  --body-file '{body file}' \
   --label "{project label}{,labels the rule document requires of a parent}" \
   --assignee "{mapped usernames}"
 ```
 
-**Seed it with a sentence, never with headings of your own.** The contract arrives later under
+The title is `task.hierarchy.parent_title`, filled in. The body is one line: what this parent covers.
+**Seed it with that sentence, never with headings of your own.** The contract arrives later under
 the names `contract.sections` gives, and the writer leaves every section it does not own byte
 for byte — so a heading invented by this call outlives all of it, sitting beside the real ones.
 Where the tracker has an issue template for parents, its headings are the ones to start from.
@@ -283,7 +291,7 @@ project has no milestones", which is how the invented one gets created.
 
 ```bash
 gh issue view {n} --repo {repo} --json body --jq .body     # read before you overwrite
-gh issue edit {n} --repo {repo} --body "{new body}"
+gh issue edit {n} --repo {repo} --body-file '{body file}'
 ```
 
 Keep the row that links back to the record. It is what a person clicks to find the detail —

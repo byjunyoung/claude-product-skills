@@ -3,8 +3,10 @@
 
     python3 tools/test/log-skill.test.py
 """
-import re
-from skill_docs import Skill
+import os, re, subprocess, sys, tempfile
+from pathlib import Path
+import yaml
+from skill_docs import P, Skill
 
 k = Skill("log")
 k.common(["daily.md", "review.md"])
@@ -26,7 +28,29 @@ quiet = [x for x in k.keys("log") if not x.startswith(("log.sections.", "log.rev
 k.check("every shipped log setting is named", not quiet, str(quiet))
 k.check("what counts as finished comes from the settings", k.block("task").get("done_statuses") == ["Done", "Closed"]
         and "task.done_statuses" in daily and "task.done_statuses" in review)
-k.check("a later run keeps what the person typed", "typed by hand" in daily)
+
+# --- a later run keeps what the person typed: the documented comparison is run ---
+m = re.search(r"```bash\n(cp [^\n]*)\n```.*?```bash\n(diff [^\n]*)\n```", daily, re.S)
+k.check("the file is copied before it is changed, and compared after", m is not None)
+if m:
+    with tempfile.TemporaryDirectory() as t:
+        day, old = Path(t, "day.md"), Path(t, "before.md")
+        sub = lambda c: c.replace("{file}", str(day)).replace("{before}", str(old))
+        typed = "- [Button](https://t.example/1) in progress, the operations lead said it is urgent"
+        day.write_text(f"## My tasks\n\n{typed}\n- a plain line\n", encoding="utf-8")
+        subprocess.run(sub(m[1]), shell=True, check=True)
+        day.write_text("## My tasks\n\n- [Button](https://t.example/1) done\n- a plain line\n- new\n", encoding="utf-8")
+        lost = subprocess.run(sub(m[2]), shell=True, capture_output=True, text=True).stdout
+        k.check("words typed after a linked line show up as lost", typed in lost, lost)
+        k.check("a line that stayed, and a new one, do not", "plain" not in lost and "new" not in lost, lost)
+k.check("only values are changed in a linked line", "updated in place" not in daily and re.search(r"only the values", daily) is not None)
+
+# --- every tool the shipped settings name has its calls ---
+for role in ("calendar", "chat"):
+    env = dict(os.environ, HOME=tempfile.gettempdir(), PYTHONPATH=str(Path(yaml.__file__).parents[1]))
+    r = subprocess.run([sys.executable, str(P / "_common/scripts/lib/adapter.py"), "--kind", "sources", "--type",
+                        k.block("sources")[role + "_type"], "--role", role], capture_output=True, text=True, env=env)
+    k.check(f"the shipped {role} type has an adapter", r.returncode == 0, r.stderr[:200])
 k.check("no channels set means chat is skipped whole", re.search(r"chat_channels`[^.]*null[^.]*skip", daily) is not None)
 k.check("the first run does not fill earlier days", "no earlier file" in daily)
 k.check("the review writes after the go", -1 < review.find("(go / changes)") < review.find("On go"))

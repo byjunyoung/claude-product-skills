@@ -10,17 +10,22 @@ const SRC = existsSync(FILE) ? readFileSync(FILE, "utf8") : "";
 const NAMES = ["hx", "loadFonts", "f", "useSample", "newSlide", "addText", "addRect", "addImageRect", "addLine", "alText", "applyTextStyles", "renderedLines", "manualLines", "isWrapped", "relTo"];
 
 function world({ fonts = [["Ganada Sans", "Bold"], ["Ganada Sans", "Semi Bold"], ["Ganada Sans", "Regular"]], broken = [], styles = [] } = {}) {
-  const log = [];
+  const log = [], loaded = new Set();
   const make = (type, extra = {}) => {
     const n = { type, children: [], parent: null, id: `n${log.length}`, height: 10, width: 10,
-      appendChild(c) { if (c.parent) c.parent.children = c.parent.children.filter((x) => x !== c); this.children.push(c); c.parent = this; log.push(["append", c.type]); },
+      appendChild(c) {
+        // Figma refuses this for a node that holds text in a font nobody loaded.
+        if (c.children.some((x) => x.font && !loaded.has(x.font))) throw new Error(`Cannot write to node with unloaded font "${c.children[0].font}"`);
+        if (c.parent) c.parent.children = c.parent.children.filter((x) => x !== c); this.children.push(c); c.parent = this; log.push(["append", c.type]); },
       remove() { this.parent.children = this.parent.children.filter((x) => x !== this); },
       resize(w, h) { this.width = w; this.height = h; }, ...extra };
     for (const axis of ["x", "y"]) { let v = 0; Object.defineProperty(n, axis, { get: () => v, set(k) { log.push(["place", type, !!this.parent]); v = k; } }); }
     return n;
   };
   const row = make("SLIDE_ROW"), loose = make("PAGE");
-  const sample = make("SLIDE", { id: "s1", clone() { const c = make("SLIDE"); c.appendChild(make("TEXT")); loose.appendChild(c); return c; } });
+  const sample = make("SLIDE", { id: "s1", clone() { const c = make("SLIDE", { speakerNotes: this.speakerNotes, isSkippedSlide: this.isSkippedSlide });
+    c.children.push(make("TEXT", { font: "Ganada Sans Light", parent: c })); loose.children.push(c); c.parent = loose; return c; },
+    speakerNotes: "How to use this layout", isSkippedSlide: true });
   row.appendChild(sample);
   const figma = {
     listAvailableFontsAsync: async () => fonts.map(([family, style]) => ({ fontName: { family, style } })),
@@ -49,6 +54,11 @@ test("a slide copied from a sample is empty and in the sample's row", async () =
   const s = api.newSlide();
   assert.strictEqual(s.parent, row); assert.strictEqual(loose.children.length, 0);
   assert.strictEqual(s.children.length, 0); assert.strictEqual(row.children.length, 2); assert.notStrictEqual(s, sample);
+});
+test("a copy does not keep the sample's notes, or its being skipped", async () => {
+  const { api, sample } = world(); await api.useSample("s1"); const s = api.newSlide();
+  assert.strictEqual(s.speakerNotes, ""); assert.strictEqual(s.isSkippedSlide, false);
+  assert.strictEqual(sample.speakerNotes, "How to use this layout");
 });
 test("a sample that is not there is said, not worked around", async () => { await assert.rejects(world().api.useSample("zz"), /zz/); });
 test("with no sample a slide is still made", () => { const { api, row } = world(); assert.strictEqual(api.newSlide().parent, row); });

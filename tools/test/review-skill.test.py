@@ -89,6 +89,9 @@ check("the proof names eight shipped criteria", len(ids) == 8 and ids <= shipped
 check("the seeded page breaks only what it lists",
       "몇 명이 사용하나요" not in seeded + expected and "badge" not in seeded + expected
       and seeded.count("`취소`") == 1 and "입력 내용 반영하기" not in seeded + expected)
+one = u.split("**In a folder**")[1].split("\n")[0]
+check("a lone spec of another product is asked about, not used", "With one, use it. " not in one and "another product" in one)
+check("the report's header names the spec that was read", "spec" in r.split("1. **Header**")[1].split("2. **Rules**")[0])
 
 print()
 print("FAIL — " + ", ".join(failures) if failures else "PASS")

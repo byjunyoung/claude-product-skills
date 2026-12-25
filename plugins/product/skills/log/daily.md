@@ -68,14 +68,24 @@ Two things are cheap to catch now and gone later:
 | `follow_ups` | Open threads, each with what it waits on |
 | `tomorrow` | One to three unticked boxes, from what is unresolved |
 
-**The file may be there already**, from this morning or with things typed by hand. Read it whole first, then:
+**The file may be there already**, from this morning or with things typed by hand. Read it whole, and keep a copy in a temporary folder before touching it:
 
-- A line with an address or a chat link that this run also has is updated in place
+```bash
+cp '{file}' '{before}'
+```
+
+- In a line with an address that this run also has, **only the values change**: status, priority, progress, due date. Every other word stays, since the person may have added to a line this skill wrote. Where it is not clear which part is the value, leave the line alone and add a new one under it
 - Every other line stays exactly as it is, in its place, ticks included. It may have been typed by hand, and nothing marks which were
 - New lines go after what is in the section, and only if the section does not already say it
 - `log.empty_line` goes away once its section has something
 
-Then read the file back and check that every line that had no address is still there.
+Then compare, whatever was changed:
+
+```bash
+diff '{before}' '{file}' | grep '^<'
+```
+
+It lists every line that is no longer as it was. Each has to be a count in the front matter, `log.empty_line`, or a line where nothing but one of those values differs. **Anything else is put back from the copy.**
 
 ## 6. The days behind
 

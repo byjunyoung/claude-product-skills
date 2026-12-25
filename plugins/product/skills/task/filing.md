@@ -24,7 +24,7 @@ From two places, and the preview says which: the settings (`task.ticket.default_
 
 ## Create
 
-1. **Look for the ticket first**, by the exact title about to be sent, in the newest tickets and in the closed ones. A match stops the run and offers to link that one
+1. **Look for the ticket first**, by the exact title about to be sent, among **all of the project's tickets, every page, open and closed**. A title that was reworded since says the same work in other words: name it and ask. A match stops the run and offers to link that one
 2. Create it. If the call fails, look again before trying again: an error does not mean nothing was written
 3. **Write its address into the record's link property at once, before the ticket is attached to anything.** Attaching is what fails halfway, and a ticket with no link in the record is filed again by the next run
 

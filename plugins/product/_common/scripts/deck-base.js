@@ -66,7 +66,9 @@ async function applyTextStyles(root) {
 /* ---- Slides ------------------------------------------------------------
  * A slide made from nothing has no theme. So name a sample the template brought in, once,
  * `await useSample(id)`, and newSlide() copies that and empties it. The copy is put in the
- * sample's own row: left alone it can land outside the deck. */
+ * sample's own row: left alone it can land outside the deck. It is emptied first, since Figma will
+ * not move a node holding text in a font that is not loaded, and the sample's speaker notes and
+ * its being skipped are the sample's, not the new slide's. */
 let _sample = null;
 async function useSample(id) {
   _sample = await figma.getNodeByIdAsync(id);
@@ -76,8 +78,10 @@ function newSlide(bg) {
   let s;
   if (_sample) {
     s = _sample.clone();
-    _sample.parent.appendChild(s);
     for (const c of [...s.children]) c.remove();
+    _sample.parent.appendChild(s);
+    s.speakerNotes = '';
+    s.isSkippedSlide = false;
   } else {
     s = figma.createSlide();
   }

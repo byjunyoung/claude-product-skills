@@ -73,7 +73,7 @@ NULL_IS_OFF = ("placeholder_style.font", "qa.baseline.prd", "qa.baseline.tasks")
 # neither is not asking anything of it.
 AUTHORED_WITH = (
     ("task.record.type", "task.record.ref", frozenset()),
-    ("task.link_property", "task.record.type", frozenset({"markdown"})),
+    ("task.link_property", "task.record.type", frozenset({"markdown", "none"})),
     ("task.record.ref", "task.record.type", frozenset({"markdown", "none"})),
 )
 

@@ -29,6 +29,7 @@ A row that gives no condition is **named with its reason**: covered by another l
 - **It comes out true or false.** "Works properly" does not
 - **Behaviour, states, limits and words are written out. Measurements are not**: *the message goes away after three seconds* is a condition, *it sits 16 above the edge* is the design's to say. A value written twice goes out of date, and ten values listed read as if the rest were free
 - **A temporary state is never the condition.** Write what was decided, and what it waits on: *once the server accepts an empty limit, the field shows for every type*. Not sure whether it is temporary: ask
+- **What is not decided stays open in the wording.** An entry's `TBD` gives no condition of its own, and no other line may settle it in passing: word the line so that it comes out true either way, or leave the case out and name it. With *can a cancelled booking be repeated* still open, "a booking that is not cancelled has Repeat" has decided it
 - **An item the spec leaves to engineering** gives no condition. It goes under `task.contract.sections.open`, one line: entry, what is open, needed by when. Null: into the preview and the report
 
 **The design's version.** A line such as "the build matches the {version} design" is written only where `task.contract.design_match_line` is set and **the person has given the version**: never a name you made up, since a line nobody can check gets ticked. With it goes one QA step per screen, `task.contract.design_match_step`, states included. More than `task.contract.design_match_max` of those: offer to split the task.
@@ -79,11 +80,15 @@ shall I proceed? (go / changes)
 
 The sections of `task.contract.sections` that have a name, in that order. `requirements`, where it is named, holds a line and a link per spec entry, never a copy of it.
 
-**Into the record**, one call per section, the whole section as one line argument with its breaks kept:
+**Into the record**, one call per section, the whole section between the quoted marks. Never inside the command: a shell drops quotation marks and runs what stands between backticks.
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/markdown-tracker.py append-under --path {path} --heading "{contract.sections.done}" --line "{conditions}"
-python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/markdown-tracker.py append-under --path {path} --heading "{contract.sections.qa}" --line "{steps}"
+python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/markdown-tracker.py append-under --path '{path}' --heading "{contract.sections.done}" --line - <<'TEXT'
+{conditions}
+TEXT
+python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/markdown-tracker.py append-under --path '{path}' --heading "{contract.sections.qa}" --line - <<'TEXT'
+{steps}
+TEXT
 ```
 
 Groups are `### {name}` inside it. The links stay where the record has them. A record in another tool: its adapter's *line under a heading*.

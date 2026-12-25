@@ -57,7 +57,7 @@ What `task.required_fields` asks for in the starting status and is still empty i
 
 ## 4. Look for one that exists
 
-By the source's link: `grep -rlF "{link}" {task.record.ref}` for files, the adapter's search otherwise. For a finding, the layer's address and then the criterion's id. An open record: offer to extend it. A finished one: a new record, with the old one's link in the source row.
+By the source's link: `grep -rlF -- '{link}' {task.record.ref}` for files, the adapter's search otherwise. For a finding, the layer's address and then the criterion's id. An open record: offer to extend it. A finished one: a new record, with the old one's link in the source row.
 
 ## 5. Preview and go
 
@@ -68,16 +68,17 @@ The place, the properties and the table, with guesses, provisional scope and ope
 **A file**, which is the default:
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/markdown-tracker.py new --dir {task.record.ref} \
-  --title "{title}" --set project="{project}" --set group="{group}" --set priority="{priority}" \
-  --set assignee="{assignee}" --set status="{task.properties.status_initial}" \
-  --link-key {task.link_property} \
-  --row "Request source and link={source}" --row "Initial request={text}" \
-  --row "Background and problem (AS-IS)={text}" --row "Goal and measure (TO-BE)={text}" \
-  --row "Scope In={text}" --row "Scope Out={text}" --row "Undecided={text}"
+python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/markdown-tracker.py new --dir {task.record.ref} --link-key {task.link_property} --from - <<'JSON'
+{"title": "{title}",
+ "set": {"project": "{project}", "group": "{group}", "priority": "{priority}",
+         "assignee": "{assignee}", "status": "{task.properties.status_initial}"},
+ "rows": {"Request source and link": "{source}", "Initial request": "{text}",
+          "Background and problem (AS-IS)": "{text}", "Goal and measure (TO-BE)": "{text}",
+          "Scope In": "{text}", "Scope Out": "{text}", "Undecided": "{text}"}}
+JSON
 ```
 
-One `--row` per row of the settings, empty ones too, and no `--set` for a property that was left out. It prints the path. A spec or a design that is already known goes in now: `set-link --path {path} --key spec --value "{link}"`, and `append-under --heading "{task.design_heading}" --line "{link}"`.
+**The words go in between the quoted marks, never inside the command itself**: a request is often somebody else's message, and a shell runs what it finds between backticks. It is JSON, so a quotation mark inside a value is escaped as JSON escapes it. One entry in `rows` per row of the settings, empty ones too, and none in `set` for a property that was left out. It prints the path. A spec or a design that is already known goes in now: `set-link --path '{path}' --key spec --value '{spec}'`, and `append-under --path '{path}' --heading "{task.design_heading}" --line '{link}'`. The spec is written as its path from this folder and the entry's anchor, `docs/prd/store-app.md#entry-3`: that is what leads from a screen's spec entry to this task.
 
 **Any other record**: the adapter's calls. Read the tool's own properties and options just before writing, and use what it has now. In Notion the body starts from `task.notion.body_template`; null: the table alone.
 
