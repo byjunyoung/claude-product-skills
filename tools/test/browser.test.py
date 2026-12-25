@@ -33,6 +33,7 @@ def done():
     sys.exit(1 if failures else 0)
 
 
+check("the person's keychain is not asked for", '"--use-mock-keychain"' in SCRIPT.read_text(encoding="utf-8"))
 code, _, err = run("{not json")
 check("steps that do not parse are said", code == 1 and "cannot be read" in err, err)
 code, _, err = run({"open": "x"})

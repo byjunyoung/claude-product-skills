@@ -80,7 +80,8 @@ class Browser:
         r_in, self.w = os.pipe()
         self.r, w_out = os.pipe()
         flags = ["--remote-debugging-pipe", f"--user-data-dir={self.profile}", "--no-first-run", "--no-default-browser-check",
-                 "--window-size=1440,900"] + ([] if window else ["--headless", "--hide-scrollbars"]) + ["about:blank"]
+                 # an empty profile has nothing to keep, and asking the Mac's keychain can put a window in front of the person
+                 "--use-mock-keychain", "--window-size=1440,900"] + ([] if window else ["--headless", "--hide-scrollbars"]) + ["about:blank"]
         self.proc = subprocess.Popen(["bash", "-c", f'exec "$0" "$@" 3<&{r_in} 4>&{w_out}', path] + flags,
                                      pass_fds=(r_in, w_out), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         os.close(r_in)
