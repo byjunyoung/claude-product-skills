@@ -22,10 +22,11 @@ Apart from these layers, a few values are read from the design file while the wo
 |---|---|
 | `/product:review` | Reviews a Figma design page without changing it, in two tracks. **Rules**: scripts measure placement, flow arrows, component defaults and colours left off their tokens (the design system's named colours). **Usability**: each screen is judged against the written criteria in `criteria/`, and a finding names its rule, the layer, what was seen and the fix to decide on. The report ends in a verdict: `PASS`, `GATE PASS` (nothing blocks, warnings are open) or `BLOCKED` |
 | `/product:draw` | Makes every change to a Figma design page, after showing it and getting a go. It tidies names and sections and marks what is missing, draws a screen by copying the nearest finished one, connects screens with arrows, and binds typed colours to tokens. It also repairs what `/product:review` found, and ends by running that review on its own work |
+| `/product:sketch` | Agrees how a screen should look and work before anything is drawn. It lists what has to be decided, asks one question at a time, and shows each moment of the screen as a rough picture in text. Each recommendation says what it rests on: a written criterion, the spec (the document that says what to build), or only a preference. It writes nothing |
 
 The other skills are not written yet.
 
-Both run with no settings file. Hand Claude a Figma link and ask it to review the page. The rules track is proved by tests on a page with planted violations. The usability track is judged, not measured, so its proof is a recorded run on a page with known problems, kept under `skills/review/proof/`. The first run, on 2026-12-25, found all eight planted problems and invented none. It covers eight of the twenty criteria, on one small page.
+All three run with no settings file. Hand Claude a Figma link and ask it to review the page. The rules track is proved by tests on a page with planted violations. The usability track is judged, not measured, so its proof is a recorded run on a page with known problems, kept under `skills/review/proof/`. The first run, on 2026-12-25, found all eight planted problems and invented none. It covers eight of the twenty criteria, on one small page.
 
 ## Status
 

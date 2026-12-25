@@ -1,5 +1,10 @@
 # product
 
+## 0.13.0 — 2026-12-25
+
+- **`/product:sketch` agrees a screen's direction before it is drawn.** It is the old sketch with one change: it reads the criteria first, and each recommendation says whether it rests on one, on the spec, or on preference. Before, a matter of taste and a known problem were recommended in the same voice
+- An option that breaks a criterion can still be chosen. It is offered with what it breaks said beside it, instead of turning up later in a review
+
 ## 0.12.0 — 2026-12-25
 
 - **`/product:draw` makes every change to the design file.** Tidying a page, drawing a screen, arrows and binding colours used to be four skills, and a drawn screen needs all four before anyone can build from it. It also repairs what the review found

@@ -31,7 +31,7 @@ repair   repair.md   each finding of a review, and which of the above fixes it
 ## When NOT to invoke
 
 - Finding out what is wrong, with nothing changed → `/product:review`. "Which colours are typed by hand" is that too
-- Agreeing how a screen should work before one exists: that happens in the conversation, with nothing written
+- Agreeing how a screen should look or work, with nothing written yet → `/product:sketch`
 - Making a component, a variant set or the tokens themselves → `figma:figma-generate-library`
 - Flow across several product areas on one board → a FigJam diagram, `figma:figma-generate-diagram`
 - Building a design as code, or checking a build against it
@@ -52,7 +52,7 @@ repair   repair.md   each finding of a review, and which of the above fixes it
 ## Procedure
 
 1. **Read.** The target, its section, the screens beside it, and what is already there: a stub, arrows with the names about to be made, an earlier attempt. For `repair`, the review's findings, or run `/product:review` first.
-2. **Agree the direction**, where the work changes how a screen looks or behaves. Settle it in the conversation first, one decision at a time. Skip this when it is already agreed here, or when the stub and the screen it comes from leave nothing to picture.
+2. **Agree the direction**, where the work changes how a screen looks or behaves. Run `/product:sketch` first, through the Skill tool, and come back when the person says yes. Skip this when it is already agreed in this conversation, or when the stub and the screen it comes from leave nothing to picture.
 3. **Preview.** Every layer that will be added, changed, moved or removed, by name: the tables the companion documents describe, in one message. What a script would do comes from its dry run where it has one. Guesses are marked as guesses, and what is still open is listed.
 4. **Go.** Nothing is written before it, and it covers what was shown. If the work turns out to need more, preview that and ask again.
 5. **Write**, in the order stub → screen → wire → bind, only the parts asked for. Read every position live, inside the script that uses it: the person may have moved things since the preview. Return the ids of what was made or changed, and check them before the next call builds on them.
