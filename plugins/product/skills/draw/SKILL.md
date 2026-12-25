@@ -1,0 +1,99 @@
+---
+name: draw
+description: Makes every change to a Figma design page — tidies it and stubs what is missing, draws a screen or a state from the nearest finished one, connects screens with arrows, binds typed colours to tokens, and repairs what a review found — behind a preview and a go. Triggers - "/product:draw", "draw this screen", "tidy this page", "connect these screens", "fix what the review found", "화면 그려줘", "페이지 정리해줘", "화살표 그려줘", "색을 토큰으로 연결해줘", "검토에서 나온 거 고쳐줘".
+allowed-tools: AskUserQuestion, Bash, Read, Skill, mcp__plugin_figma_figma__use_figma, mcp__plugin_figma_figma__get_metadata, mcp__plugin_figma_figma__get_screenshot, mcp__plugin_figma_figma__search_design_system, mcp__plugin_figma_figma__whoami, mcp__claude_ai_Notion__notion-fetch
+---
+
+# product:draw — the one skill that writes to the design file
+
+**Part of a plugin.** The scripts this skill runs ship beside it under `${CLAUDE_PLUGIN_ROOT}`. If that path does not resolve, this file was installed on its own — stop and say the plugin itself is needed, rather than improvising what the scripts do.
+
+Five kinds of work, one document each. Read only the ones the request needs.
+
+```
+stub     stub.md     names, sections, places; a dashed frame for what is missing
+screen   screen.md   a screen or a state, drawn from the nearest finished screen
+wire     wire.md     arrows, their labels, the lines that group states
+bind     bind.md     typed colours onto the design system's tokens
+repair   repair.md   each finding of a review, and which of the above fixes it
+```
+
+**Why one skill**: a drawn screen has to be placed, named, connected and coloured before anybody can build from it. Split over four skills, each finished its own part and none finished the screen.
+
+## When to invoke
+
+- "draw this screen", "design the empty state", "fill this placeholder"
+- "tidy this page", "group these into sections", "what states are missing here"
+- "connect these screens", "redraw the arrows" after frames moved
+- "bind these colours to tokens"
+- "fix what the review found"
+
+## When NOT to invoke
+
+- Finding out what is wrong, with nothing changed → `/product:review`. "Which colours are typed by hand" is that too
+- Agreeing how a screen should work before one exists: that happens in the conversation, with nothing written
+- Making a component, a variant set or the tokens themselves → `figma:figma-generate-library`
+- Flow across several product areas on one board → a FigJam diagram, `figma:figma-generate-diagram`
+- Building a design as code, or checking a build against it
+
+## Inputs
+
+- `target` (required): a link to a page, a section, a frame or a stub, or a description of the screen to draw
+- `work` (optional): any of `stub`, `screen`, `wire`, `bind`, `repair`. Omitted, it is worked out from the request, and the preview says which
+- `spec_url` (optional): the document the drawn content has to match
+
+## Before anything
+
+- **Load `figma:figma-use`** before any `use_figma` call, and `figma:figma-generate-design` with it before the first one that writes; name both in that call's `skillNames`. From the second this skill takes the finding of components and the editing of a screen that exists. It does not take the page-level wrapper or building from HTML: the screen is cloned, so it already exists.
+- **Settings**: `python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py --js <fileKey>` prints the one line, `const CFG = {...};`, that every script takes first. A non-zero exit prints one line; show it and stop. A setting of `null` is one the file has not decided. Where the work needs it, use what the file already does, or ask; never a number of your own.
+- **Seat**: call `whoami` once. With only View seats, say before planning anything that this file can be read and not changed, and stop. With mixed seats go on, and if the first write is refused for permission, report the seats and stop: no retry changes it.
+- **The page**: one matching `pages.readonly` is refused, for all five kinds of work. Sections matching `pages.exclude_sections` and numbers in `pages.protected_numbers` are not touched. On a page matching `pages.free`, section and layout rules are relaxed; everything about drawing still holds.
+
+## Procedure
+
+1. **Read.** The target, its section, the screens beside it, and what is already there: a stub, arrows with the names about to be made, an earlier attempt. For `repair`, the review's findings, or run `/product:review` first.
+2. **Agree the direction**, where the work changes how a screen looks or behaves. Settle it in the conversation first, one decision at a time. Skip this when it is already agreed here, or when the stub and the screen it comes from leave nothing to picture.
+3. **Preview.** Every layer that will be added, changed, moved or removed, by name: the tables the companion documents describe, in one message. What a script would do comes from its dry run where it has one. Guesses are marked as guesses, and what is still open is listed.
+4. **Go.** Nothing is written before it, and it covers what was shown. If the work turns out to need more, preview that and ask again.
+5. **Write**, in the order stub → screen → wire → bind, only the parts asked for. Read every position live, inside the script that uses it: the person may have moved things since the preview. Return the ids of what was made or changed, and check them before the next call builds on them.
+6. **Review.** Run `/product:review` on the sections touched, through the Skill tool, and repair what this run caused. Then look once at a picture of the whole section.
+
+**Binding after drawing in the same run has a preview and a go of its own**: the colours it would bind came in with the clone, and were not there to show the first time. Everything else in a run shares one.
+
+## When a run is finished
+
+**A run is finished when the review shows no finding this run caused** — after the arrows, not before, since a screen placed and not yet connected is always reported as one nothing reaches. What counts depends on the work:
+
+| Work | Held to |
+|---|---|
+| `stub`, `wire` | Structure and flow, warnings included |
+| `screen` | The same, plus the six warnings about what a screen holds (`[stale layout]` to `[overlay]`), `[unbound]`, and the usability track |
+| `bind` | The colour check |
+| `repair` | The findings it set out to fix are gone and no new one has come |
+
+- **A finding that was there before is reported, not repaired**, unless repairing it was the request. Take the review before writing when the page is not known to be clean, so the two can be told apart.
+- **A finding that needs a person's decision does not keep the run open.** It is listed as open, with the question.
+- **A new screen nothing links to** is connected in the same run when it is known how a person gets there. When it is not, the preview asks. A stub is a screen too.
+- A review with no findings says nothing about what was never drawn. Say per screen which required states are drawn, stubbed and missing.
+
+## The report
+
+```
+[done]       page · section · frames, states included — made, changed, removed
+[pattern]    the arrangement followed · worked out from precedent · newly defined, and what it binds
+[states]     per screen: drawn · stubbed · missing
+[sources]    where the copy and values came from · which have no source
+[open]       each question, and the spec entry it belongs to
+[review]     the verdict · found before this run and left · needs a decision
+```
+
+`[open]` stops at the question. Who decides it, and by when, is not made up here. Nothing here says the design has been handed to engineering: that is for a person to say.
+
+## Constraints
+
+- **Preview, then go, then write.** No exception for a small change
+- **Change what the target describes and nothing beside it.** Something else that looks wrong is mentioned
+- **Ask before deleting anything this run did not make**, and show what it is. Read it first: a stub somebody has started drawing in is no longer a stub
+- **Size a call by whether it can be run again safely.** `clone()` and `createFrame` land on the page, so a call that makes frames also places them, and holds one section's worth at most. Renames can go together. A script sets the current page once, so two pages are two calls
+- **A failed call**: read the file to see what was written before trying again
+- Never finish on a picture of one frame. Alone, it cannot show where it sits

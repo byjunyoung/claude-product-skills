@@ -1,5 +1,13 @@
 # product
 
+## 0.12.0 — 2026-12-25
+
+- **`/product:draw` makes every change to the design file.** Tidying a page, drawing a screen, arrows and binding colours used to be four skills, and a drawn screen needs all four before anyone can build from it. It also repairs what the review found
+- **A run ends after the arrows are drawn, not before.** The old tidy skill had to pass a check that a page without arrows can never pass
+- **One rule for notes on the canvas**: only an open question is pinned. The old skills said different things about it in three places
+- Archived pages are refused for every kind of change. Two of the four old skills did not say so
+- `/product:review` now names `/product:draw` as where repairs are made
+
 ## 0.11.0 — 2026-12-25
 
 - **Everything the review can find now has a repair.** `skills/draw/repair.md` lists each finding, what fixes it and what a person has to decide. A component left on a default it should not have, a screen with no colour mode set, parts covering each other and unnamed layers had no fix at all before

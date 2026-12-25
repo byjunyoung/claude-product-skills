@@ -34,8 +34,9 @@ check("has both invoke sections", "## When to invoke" in s and "## When NOT to i
 check("names its three companions", all(f in s for f in ("rules.md", "usability.md", "report.md")))
 everything = s + rules + u + r
 check("no old plugin names", not re.search(r"/(fig|pm):", everything), str(re.findall(r"/(?:fig|pm):[\w-]+", everything)[:5]))
-check("names no skill that does not exist yet",
-      set(re.findall(r"/product:([a-z-]+)", everything)) <= {"review"}, str(set(re.findall(r"/product:([a-z-]+)", everything))))
+check("names no skill but the one that repairs, draws and agrees",
+      set(re.findall(r"/product:([a-z-]+)", everything)) <= {"review", "draw", "sketch"}, str(set(re.findall(r"/product:([a-z-]+)", everything))))
+check("sends repairs to the skill that makes them", "/product:draw" in s)
 check("nothing that writes to Figma is named", "token-bind" not in everything and "arrow-build" not in everything)
 tools = re.search(r"^allowed-tools:\s*(.*)$", s, re.M)
 check("allowed-tools carries the Figma read tools and no other Figma tool",

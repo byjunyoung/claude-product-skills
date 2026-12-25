@@ -21,10 +21,11 @@ Apart from these layers, a few values are read from the design file while the wo
 | Skill | What it does |
 |---|---|
 | `/product:review` | Reviews a Figma design page without changing it, in two tracks. **Rules**: scripts measure placement, flow arrows, component defaults and colours left off their tokens (the design system's named colours). **Usability**: each screen is judged against the written criteria in `criteria/`, and a finding names its rule, the layer, what was seen and the fix to decide on. The report ends in a verdict: `PASS`, `GATE PASS` (nothing blocks, warnings are open) or `BLOCKED` |
+| `/product:draw` | Makes every change to a Figma design page, after showing it and getting a go. It tidies names and sections and marks what is missing, draws a screen by copying the nearest finished one, connects screens with arrows, and binds typed colours to tokens. It also repairs what `/product:review` found, and ends by running that review on its own work |
 
 The other skills are not written yet.
 
-`/product:review` runs with no settings file. Hand Claude a Figma link and ask it to review the page. The rules track is proved by tests on a page with planted violations. The usability track is judged, not measured, so its proof is a recorded run on a page with known problems, kept under `skills/review/proof/`. The first run, on 2026-12-25, found all eight planted problems and invented none. It covers eight of the twenty criteria, on one small page.
+Both run with no settings file. Hand Claude a Figma link and ask it to review the page. The rules track is proved by tests on a page with planted violations. The usability track is judged, not measured, so its proof is a recorded run on a page with known problems, kept under `skills/review/proof/`. The first run, on 2026-12-25, found all eight planted problems and invented none. It covers eight of the twenty criteria, on one small page.
 
 ## Status
 

@@ -33,7 +33,7 @@ verdict    PASS · GATE PASS · BLOCKED
 
 ## When NOT to invoke
 
-- Repairing anything it finds — tidying a page, redrawing arrows, resetting an instance, binding colours to tokens. Those are writes, and belong to the skill that draws
+- Repairing anything it finds — tidying a page, redrawing arrows, resetting an instance, binding colours to tokens. Those are writes, and belong to `/product:draw`
 - Drawing a screen, or agreeing its direction before one is drawn
 - Checking a running build against the design — that is the skill that verifies, and it reads a dev or staging server, not only the file
 - A general critique with no file to read. This skill judges a Figma page against written criteria; an opinion on a screenshot is a different conversation
