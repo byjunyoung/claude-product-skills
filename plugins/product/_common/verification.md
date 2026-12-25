@@ -111,6 +111,16 @@ Every line gets evidence **taken at the moment it is observed**, saved to disk. 
 - Name the files `{line}-{step}-{what it shows}` so the report can point at them and they sort in reading order.
 - Where the evidence is a request result rather than something visible, capture the screen it came from anyway and put the request on the evidence line.
 
+### Taking a capture
+
+With whatever drives the browser, saved as a PNG in the evidence folder at the moment of the observation. A tool that shows a capture and gives no file has not made evidence. Then take it again in a way that does: a browser installed here, with an empty profile of its own, brought to the same state.
+
+```bash
+'{browser}' --headless --user-data-dir='{empty folder}' --window-size=1440,810 --screenshot='{evidence}/{file}.png' '{address}'
+```
+
+That one command only loads a page. A state that has to be pressed for needs a browser that is driven, through its debugging port for instance. Look at every picture once it is saved: a blank one, or one of the state before, is no evidence.
+
 ## A defect, written down
 
 Defects end up filed as issues, so they are written into the issue template's fields one-to-one from the start. What is common to the whole round — project and version, build, environment (server, account permissions, data scope), the baseline documents — goes at the head of the report once, not per defect.

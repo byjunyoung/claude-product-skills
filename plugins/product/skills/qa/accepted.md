@@ -39,4 +39,5 @@ A condition that carries `(assumed)`, or that rests on an item still open in the
 ## 4. Running
 
 - **The one write that may happen**: a record without which a line cannot be checked, made on the screen itself, with `qa.allow_write: true` and a go that says what is made and how it is put back. Everything else runs with writes refused
+- **Met in part**: some of its lines passed, and another failed or could not be run. The condition stays open, its result says which part holds and which does not, and its verdict is the worst among its lines: defect, then not verified, then conditional
 - A condition is met when all its lines passed. Its box is not ticked for having been read

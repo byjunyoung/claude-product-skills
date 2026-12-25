@@ -1,7 +1,7 @@
 ---
 name: deck
 description: Builds a Figma Slides deck from a document, a dataset or a spoken brief, with an outline agreed first and every colour, size and position taken from a template it measures once. Triggers - "/product:deck", "make this into a deck", "turn this doc into slides", "extract the slide template", "슬라이드로 만들어줘", "발표 자료 만들어줘", "덱 만들어줘", "발표 템플릿 추출".
-allowed-tools: Read, Write, Bash, AskUserQuestion, Skill, mcp__plugin_figma_figma__use_figma, mcp__plugin_figma_figma__create_new_file, mcp__plugin_figma_figma__upload_assets, mcp__plugin_figma_figma__get_screenshot, mcp__plugin_figma_figma__whoami
+allowed-tools: Read, Write, Bash, AskUserQuestion, Skill, mcp__plugin_figma_figma__use_figma, mcp__plugin_figma_figma__create_new_file, mcp__plugin_figma_figma__upload_assets, mcp__plugin_figma_figma__get_screenshot, mcp__plugin_figma_figma__whoami, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__find, mcp__claude-in-chrome__computer
 ---
 
 # product:deck — from a source to slides
@@ -49,12 +49,12 @@ python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py
 
 Settle here **how closely to follow the template**. It is a menu, not a deck, so the more of its archetypes are used, the more titles and content move from slide to slide. Either keep the archetypes' own positions with the title held to one place, or follow each archetype as it is. The person chooses.
 
-**5. Preview and go.** The outline, the file that will be made and in whose drafts, the pictures that will be uploaded, and **what is deleted at the end**: the template's sample slides and the frames the upload leaves. Close with `shall I proceed? (go / changes)`. In a deck that exists, name the slides that are added and changed. What was there and is not on the list is not touched.
+**5. Preview and go.** The outline, the file that will be made and in whose drafts, the template that will be applied to it in the browser, the pictures that will be uploaded, and **what is deleted at the end**: the template's sample slides and the frames the upload leaves. Close with `shall I proceed? (go / changes)`. In a deck that exists, name the slides that are added and changed. What was there and is not on the list is not touched.
 
 **6. Build.**
 
 1. Load `figma:figma-use` and `figma:figma-use-slides`, and name both in every call's `skillNames`
-2. For a new file load `figma:figma-create-new-file`, then `create_new_file`, of type `slides`. **The person then applies the template** from the Templates panel: no tool can. Wait. Text in Figma's default font means it has not been applied
+2. For a new file load `figma:figma-create-new-file`, then `create_new_file`, of type `slides`. **Then the template goes on**, through the browser: *Applying a template* in `setup.md`. The theme the file started with is scaffolding; take nothing from it
 3. Applying it brings the sample slides in. Note their ids: they are what is deleted later, and nothing else is. One of them is the sample to copy from
 4. Prepare the pictures: plain file names, their real proportions (`sips -g pixelWidth -g pixelHeight` on a Mac), captions and source numbering cropped off. `upload_assets` gives a hash for each. Note the frames it leaves
 5. Each call's script is `${CLAUDE_PLUGIN_ROOT}/_common/scripts/deck-base.js`, then `template.js`, then three to five slides. It starts with `await loadFonts()` and `await useSample("<id>")`. **What `loadFonts` could not load goes to the person**, by name: a substitute has other widths, and lines break elsewhere

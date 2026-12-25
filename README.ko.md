@@ -140,7 +140,7 @@ Figma 파일이 없다면 요청이나 대화, 메일을 붙여 넣고 `/product
 | **`python3`와 PyYAML**(설정을 읽는 작은 부품) | 모두 | 멈추고 무엇을 설치할지 말합니다 |
 | **Claude Code용 Figma 플러그인**(Anthropic 공식 마켓플레이스의 `figma`) | `design-review` `draw` `build` `deck`, 시안과 견주는 `qa` | 시안을 읽지 못합니다 |
 | **Figma 편집 좌석** | `draw` `deck` | 읽기만 되고 쓰지 못합니다 |
-| **Claude in Chrome**(브라우저 확장) | `build` `qa` | 화면을 눌러 볼 수 없어 확인했다고 하지 않습니다 |
+| **Claude in Chrome**(브라우저 확장) | `build` `qa`, 발표 템플릿을 적용하는 `deck` | 화면을 눌러 볼 수 없어 확인했다고 하지 않습니다. 템플릿은 직접 적용해야 합니다 |
 | **Figma 접근 토큰** *(선택)* | 시안의 예전 버전과 견주는 `qa` | 지금 시안을 쓰고 그렇다고 밝힙니다 |
 | **`gh` 명령**, 로그인된 상태 | GitHub Issues를 쓰는 `task`, 풀 리퀘스트를 올리는 `build` | 그 부분에서 멈춥니다 |
 | **Notion, Slack, Google Calendar** *(선택)* | 설정에 적은 경우 `prd` `task` `log` `qa` | 컴퓨터의 파일을 씁니다. `log`는 읽지 못한 것을 밝힙니다 |

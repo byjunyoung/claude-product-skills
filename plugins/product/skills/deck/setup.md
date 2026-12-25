@@ -8,11 +8,23 @@ Run from step 1 of `SKILL.md`. It turns a Slides template into local files, once
 
 The template file is often out of reach, and applying a template works anyway. So measure a copy:
 
-1. The seat was checked in `SKILL.md`. Preview: a new, empty Slides file named `deck-template-mirror` in the person's drafts, which stays there until they delete it, and one test slide per title position in it. Close with `shall I proceed? (go / changes)`
+1. The seat was checked in `SKILL.md`. Preview: a new, empty Slides file named `deck-template-mirror` in the person's drafts, which stays there until they delete it, the template that will be applied to it, by name, and one test slide per title position in it. Close with `shall I proceed? (go / changes)`
 2. After the go: `figma:figma-create-new-file`, then `create_new_file` of type `slides`
-3. **The person applies the template** from the Templates panel. Their team's, or any that Figma offers there. Wait. Text still in Figma's default font means it is not applied. Ignore the theme the file started with
+3. Apply the template, as below: the team's, or any that Figma offers there. Ignore the theme the file started with
 
 A template that can be opened is measured where it is, and the test slides still go into a file of their own.
+
+### Applying a template
+
+`use_figma` cannot do it. Figma's web app can, driven through the connected browser (Claude in Chrome), in a tab of its own:
+
+1. Open the file's address. Where Figma passes it to the desktop app, *Open here instead*
+2. In the *File* panel on the left, the menu beside *New slide*, then the Templates panel. Pick the template by its name, which the person has given or chosen from what is listed. Two of the same name: ask
+3. *Add all slides*
+4. **Confirm by reading the file, not the screen**, which may still be drawing: with `use_figma`, the slide count has gone up and `getLocalTextStylesAsync` returns the template's styles. Text still in Figma's default font means it is not applied
+5. Close the tab
+
+These are clicks on somebody's account, so only these. A dialog that asks for anything else, a purchase or access to a library, is the person's. **No browser connected, another account signed in, or the menu is not as described**: ask the person to do steps 2 and 3, say why, and wait. Never sign in for them.
 
 ## 2. Measure, writing nothing
 

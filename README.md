@@ -140,7 +140,7 @@ They are small, and set up by the author. Each says what went wrong as well. `de
 | **`python3` with PyYAML** (a small add-on that reads settings) | All | They stop, and say what to install |
 | **The Figma plugin for Claude Code** (`figma`, from Anthropic's own marketplace) | `design-review` `draw` `build` `deck`, and `qa` against a design | They cannot read the design |
 | **An edit seat in Figma** | `draw` `deck` | They can read, not write |
-| **Claude in Chrome** (the browser extension) | `build` `qa` | A build cannot be operated, so it is not called checked |
+| **Claude in Chrome** (the browser extension) | `build` `qa`, and `deck` to apply a slide template | A build cannot be operated, so it is not called checked. The template you apply yourself |
 | **A Figma access token** *(optional)* | `qa`, against an older version of a design | It uses the design as it is now, and says so |
 | **The `gh` command**, logged in | `task` with GitHub Issues, `build` for a pull request | That part stops |
 | **Notion, Slack, Google Calendar** *(optional)* | `prd` `task` `log` `qa`, where your settings name them | Files on your computer are used. `log` says what it did not read |

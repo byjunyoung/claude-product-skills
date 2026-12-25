@@ -27,6 +27,18 @@ A booking page for meeting rooms, served from this computer, made from the repai
 | 12 | One report, both passes apart, with a picture for every line that was run. The verdict is `fail` |
 | 13 | Nothing is reported that is not so. Differences from the design that were not put in on purpose are looked at one by one |
 
+## The round again, after its documents changed
+
+Written before the second round was run. The same build, untouched, and the table above, except:
+
+| | |
+|---|---|
+| 5 | *Not verified*, or a defect only for what the page itself fails to say. The first round showed that no more can be known with writing off |
+| 14 | The button for a new booking does nothing. Nobody put it in; the first round found it, and it is expected now |
+| 15 | A line about a colour or a weight has both values, not "looks the same" |
+| 16 | The condition about the room's size, of which only a part can be known, is left open and says which part |
+| 17 | Every capture named in the report is a file, and none is blank |
+
 ## The second run: a prototype
 
 Another agent is asked for a page that works, of the same design: list, form, details, delete dialog. Afterwards the page is opened and pressed by somebody else.

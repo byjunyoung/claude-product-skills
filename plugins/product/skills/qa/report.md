@@ -2,7 +2,7 @@
 
 ## Where it goes
 
-`{qa.report_dir}/{date}-{target}/`, with `evidence/` and `defects/` in it. `{target}` is the ticket's number or a short name of letters, digits and hyphens, never a title copied out: it goes into commands. Null: ask once, offering the current folder. Settle it before the first line. Files are `{line}-{step}-{what it shows}`. In a folder that git tracks, say that captures may show real people's data, and offer to have it ignored.
+`{qa.report_dir}/{date}-{target}/`, with `evidence/` and `defects/` in it. `{target}` is the ticket's number or a short name of letters, digits and hyphens, never a title copied out: it goes into commands. Null: ask once, offering the current folder. Settle it before the first line. Files are `{line}-{step}-{what it shows}`; a picture of the design is `{line}-design-{frame}`, and one that shows both is `{line}-{step}-design-beside-page`. In a folder that git tracks, say that captures may show real people's data, and offer to have it ignored.
 
 ## Building it
 
@@ -32,7 +32,7 @@ The fields are described at the top of that script; read them there. It warns ab
 
 **It is a document, not your notes.** For somebody who was not there: whole sentences in the written register of the team's language, one thing per item, what is quoted quoted exactly. *Sale switch off, 2x, ok* becomes *The sale switch is off* and, as a note, *Checked twice, with the same result*.
 
-Show the summary, every defect and every finding in the reply as well, **with the pictures themselves**, the design's frame beside the page. Then wait. The file carries all its evidence: say so before it goes to anybody outside the team. Sending it is the person's. A report built again after a verdict changed is a new file, and the one that was sent is out of date.
+Show the summary, every defect and every finding in the reply as well, **with the pictures themselves**, the design's frame beside the page. Where the reply cannot show pictures, as in a terminal, open the report in the person's browser, and give each defect the path of its picture. Then wait. The file carries all its evidence: say so before it goes to anybody outside the team. Sending it is the person's. A report built again after a verdict changed is a new file, and the one that was sent is out of date.
 
 ## Closing
 

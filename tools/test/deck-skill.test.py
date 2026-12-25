@@ -19,6 +19,10 @@ table = set(re.findall(r"^\| `(\w+)`", setup, re.M))
 named = {n for n in re.findall(r"`(\w+(?:Slide|Mock|Section|Badge|Styles|Fonts|Sample|Text|Rect|Line|Lines|Wrapped))`", k.all)}
 k.check("every builder named is in the script or made by setup", bool(named) and bool(table) and named <= helpers | table, str(named - helpers - table))
 k.check("a deck without a template of its own takes one from Figma's panel", "Templates panel" in s and "Templates panel" in setup)
+k.check("the template is applied through the browser, and handed over only where that fails",
+        "Add all slides" in setup and "Applying a template" in s and "Applying a template" in setup and "ask the person" in setup and "no tool can" not in k.all)
+k.check("applying is confirmed by reading the file", "slide count" in setup and "getLocalTextStylesAsync" in setup)
+k.check("may drive the browser", all(any(t.endswith("chrome__" + x) for t in k.tools()) for x in ("navigate", "computer", "find", "tabs_context_mcp", "tabs_create_mcp", "tabs_close_mcp")))
 k.check("what is deleted at the end is in the preview", re.search(r"preview.{0,400}delet", s, re.S | re.I) is not None)
 go, write = s.find("(go / changes)"), s.find("create_new_file`, ")
 k.check("the go comes before the file is made", -1 < go < write, f"{go} {write}")

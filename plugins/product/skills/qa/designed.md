@@ -53,6 +53,8 @@ What cannot be seen, for want of a login or data, is said in the plan.
 ## 3. Comparing
 
 - **Measured, not guessed**: the element's box read from the page, its number drawn beside it on the screen, and captured. A difference of less than one pixel is none
+- **A colour is compared by its value, not by eye**: what the browser computes for the element beside the fill in the live file. The same when each channel (red, green, blue, 0 to 255) is within 1, which is rounding, and the opacity within 0.01. Two layers that only look the same together are compared as they look, and the line says so
+- Text: size and line height as above, a weight as its number (Regular 400, Medium 500, Bold 700). A font that is missing on the computer running the check is named first, since widths then differ for that reason alone
 - Words are compared as text read from the page
 - Data on a server is not the design's example data. A different name in a row is no defect; a different format is
-- The design and the spec disagree: neither wins, it is *needs confirmation*, with both quoted
+- The design and the spec disagree, or the design and the task disagree: neither wins, it is *needs confirmation*, with both quoted. Where a dated decision settles it, that decision is the baseline, and the line quotes it
