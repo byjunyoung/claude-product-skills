@@ -118,6 +118,82 @@ with tempfile.TemporaryDirectory() as tmp:
     check("broken yaml: non-zero, names the file",
           r.returncode != 0 and "product.yaml" in r.stderr and "Traceback" not in r.stderr, r.stderr)
 
+    # what a person can write wrong is refused in one line that names the file and the key
+    def refused(label, text, *says, args=(), lines=1):
+        write(cwd / "product.yaml", text)
+        r = run(cwd, home, *args)
+        check(label, r.returncode == 4 and r.stdout == "" and "Traceback" not in r.stderr
+              and len(r.stderr.splitlines()) == lines and all(s in r.stderr for s in (str(cwd / "product.yaml"), *says)),
+              f"rc={r.returncode} {r.stderr}")
+
+    def accepted(label, text, holds=lambda cfg: True, args=()):
+        write(cwd / "product.yaml", text)
+        r = run(cwd, home, *args)
+        check(label, r.returncode == 0 and holds(parse(r)), f"rc={r.returncode} {r.stderr}")
+
+    # a repeated block: YAML keeps the last one and drops the first without a word
+    refused("a repeated block is refused, naming key and line",
+            "task:\n  policy: { doc: a }\nlog:\n  enabled: true\ntask:\n  design_heading: b\n", "task ", "line 5")
+    refused("a repeated key inside a block is named by its path",
+            "naming:\n  arrow_delimiter: a\n  arrow_delimiter: b\n", "naming.arrow_delimiter", "line 3")
+    refused("off written bare and quoted is the same key twice",
+            "criteria:\n  off: []\n  'off': []\n", "criteria.off", "line 3")
+    accepted("the same name in two blocks is not a repeat",
+             "section_style: { fill: '#111111' }\nplaceholder_style: { fill: '#222222' }\n")
+    accepted("a key that overrides a merged-in block is not a repeat",
+             "section_style: &s { fill: '#111111', stroke_weight: 2 }\nplaceholder_style: { <<: *s, fill: '#222222' }\n",
+             lambda c: c["placeholder_style"]["fill"] == "#222222" and c["placeholder_style"]["stroke_weight"] == 2)
+
+    # below a file key the names are the schema's
+    refused("a typo under files.<fileKey> is refused",
+            "files: { AbC: { nameing: { frame: x }, pages: { cannonical: null } } }\n",
+            "files.AbC.nameing", "files.AbC.pages.cannonical", lines=2)
+    refused("files inside a file's entry is refused", "files: { AbC: { files: { D: { label: x } } } }\n", "files.AbC.files")
+    accepted("label, a free map and a null default are fine under a file key",
+             "files: { AbC: { label: Store, task: { status_map: { Ready: Next } }, pages: { canonical: { match: name } } } }\n",
+             lambda c: c["meta"]["file_label"] == "Store" and c["pages"]["canonical"] == {"match": "name"}, args=("AbC",))
+    accepted("a file key made of digits is found",
+             "files: { 123: { label: Store } }\n", lambda c: c["meta"]["file_label"] == "Store", args=("123",))
+
+    # a value of the wrong shape
+    for label, text in (("a list", "- naming\n"), ("an empty list", "[]\n"), ("plain text", "naming\n")):
+        refused(f"{label} as the whole file", text)
+    refused("a file key with nothing under it", "files: { AbC: }\n", "files.AbC", args=("AbC",))
+    refused("a word where files go", "files: AbC\n", "files ", args=("AbC",))
+    for label, text, key in (("a list for criteria", "criteria: [x]\n", "criteria "),
+                             ("a list for severity", "criteria: { severity: [x] }\n", "criteria.severity"),
+                             ("a word for severity", "criteria: { severity: blocking }\n", "criteria.severity"),
+                             ("off without brackets", "criteria: { off: short-placeholder }\n", "[short-placeholder]"),
+                             ("extra_dirs without brackets", "criteria: { extra_dirs: mine }\n", "[mine]"),
+                             ("a map where a list goes", "naming: { states: { a: b } }\n", "naming.states"),
+                             ("a map where one value goes", "naming: { frame: { a: b } }\n", "naming.frame"),
+                             ("a number for a whole block", "layout: 100\n", "layout "),
+                             ("a block whose lines are still commented out", "naming:\n#  frame: x\n", "naming "),
+                             ("the same one level down", "prd:\n  structure:\n#    cases: []\n", "prd.structure"),
+                             ("the same under a file key", "files: { AbC: { layout: 100 } }\n", "files.AbC.layout")):
+        refused(label, text, key)
+    accepted("an unquoted date is the text that was typed",
+             "meta: { profile: 2026-01-01 }\nlint: { exceptions: [ { tag: x, date: 2026-13-45 } ] }\n",
+             lambda c: c["meta"]["profile"] == "2026-01-01" and c["lint"]["exceptions"][0]["date"] == "2026-13-45")
+    accepted("a date as a name is text too", "task: { assignee_map: { 2026-01-01: a } }\n",
+             lambda c: c["task"]["assignee_map"] == {"2026-01-01": "a"})
+
+    # null is an answer where a comment says so: a list, one value, a map the user names, three blocks
+    for key in ("naming: { states: null }", "naming: { frame_pattern: null }", "files: null",
+                "task: { required_fields: null }", "task: { label_map: null }", "criteria: { severity: null }",
+                "placeholder_style: { font: null }", "qa: { baseline: { prd: null, tasks: null } }"):
+        accepted(f"null accepted — {key}", key + "\n")
+    accepted("an empty file is no settings", "# nothing yet\n")
+
+    # a missing PyYAML is one sentence. The advice does not name a .json, which nothing reads
+    fake = Path(tmp) / "fake"
+    fake.mkdir()
+    write(fake / "yaml.py", "raise ImportError\n")
+    r = subprocess.run([sys.executable, str(SCRIPT)], cwd=cwd, capture_output=True, text=True,
+                       env={**os.environ, "HOME": str(home), "PYTHONPATH": str(fake)})
+    check("no PyYAML: one line, no .json advice", r.returncode == 1 and "pip3 install pyyaml" in r.stderr
+          and ".json" not in r.stderr and len(r.stderr.splitlines()) == 1, r.stderr)
+
     # old files present, no product.yaml → one line, still resolves
     (cwd / "product.yaml").unlink(); (home / ".claude" / "product.yaml").unlink()
     for old in ("figma-conventions.yaml", "pm-conventions.yaml"):

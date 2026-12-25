@@ -7,12 +7,14 @@ One plugin (an add-on for Claude Code) that will replace `fig` and `pm`, with it
 ## Three layers of settings
 
 ```
-1  defaults       shipped in the plugin: the author's conventions, written as general rules
-2  the file       what can be read from the Figma file or repo at run time is read, not configured
-3  product.yaml   optional; one file, only the keys that differ
+1  defaults.yaml            shipped in the plugin: the author's conventions, written as general rules
+2  ~/.claude/product.yaml   optional; your own settings, for all your projects
+3  ./product.yaml           optional; this project's settings, and it wins
 ```
 
-The defaults are what arrives with the plugin. Next, anything the Figma file or the repo (the code's folder) can answer for itself is read while the work runs. Last, `product.yaml` (a plain text settings file) changes only what you write in it. It can sit in `~/.claude` (your own Claude folder) or in the project's folder, and the project's one wins.
+Each layer covers the one above it. `product.yaml` (a plain text settings file) holds only the settings that differ, in `~/.claude` (your own Claude folder), in the project's folder, or in both. A mistake in it, such as a misspelled name, a block written twice or a missing bracket, stops the run with a line saying which file and which setting.
+
+Apart from these layers, a few values are read from the design file while the work runs: the tokens (named colours and sizes) a screen uses, and the library (shared components) they come from.
 
 ## Status
 

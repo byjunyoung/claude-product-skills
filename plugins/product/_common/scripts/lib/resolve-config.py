@@ -7,7 +7,7 @@ resulting JSON is prepended to the audit script as `const CFG = {...};` before i
 Usage
     python3 resolve-config.py [fileKey]      → JSON (stdout)
     python3 resolve-config.py --js [fileKey] → one `const CFG = {...};` line
-    python3 resolve-config.py --where        → which files were used, nothing else
+    python3 resolve-config.py --where        → the strongest config file in play, nothing else
     python3 resolve-config.py --name pm-conventions.yaml   → change the filename to look for
     python3 resolve-config.py --need task.record.ref,task.link_property
                                              → exit 2 naming any of these that is null, no JSON
@@ -36,8 +36,10 @@ missing keys are filled by the defaults, and only what is written gets covered.
 Deleting a key does not switch a check off — write null for that. Deleting restores the default.
 A map keeps the order the schema declares; write every one of its keys to reorder it.
 
-A key in layer 2 or 3 that the defaults do not declare exits 4, naming it. Where neither holds a
-product.yaml and an old conventions file sits in ~/.claude, one line says it is not read.
+Exit 4 is a mistake in layer 2 or 3, one line each naming the file and the key: a key the defaults
+do not declare, a key written twice, a value of the wrong shape, a block with nothing under it.
+Where neither holds a product.yaml and an old conventions file sits in ~/.claude, one line says it
+is not read.
 """
 import json, os, subprocess, sys, time
 
@@ -49,12 +51,19 @@ OLD_NAMES = ("figma-conventions.yaml", "pm-conventions.yaml")
 
 # Maps whose keys the user names, so the defaults cannot list their members. The same list as
 # FREE_KEY_MAPS in the repository's tools/verify.py — copied, because an install has no tools/.
+# The list is the same and the rule is not, on purpose: verify.py lets anything under `files.` pass,
+# as fig and pm need, while here only the file key is free and what sits below it is checked.
 FREE_KEY_MAPS = (
     "files.", "qa.environments.",
     "task.mirror_extras.", "task.label_map.", "task.assignee_map.",
     "task.status_map.", "task.field_owner.", "task.required_fields.",
     "task.hierarchy.milestone_format.", "criteria.severity.",
 )
+
+# Blocks whose comment in defaults.yaml says null turns them off. Any other block written with
+# nothing under it is refused: its lines are usually still commented out, and it would blank them all.
+# A map in FREE_KEY_MAPS may be null too.
+NULL_IS_OFF = ("placeholder_style.font", "qa.baseline.prd", "qa.baseline.tasks")
 
 # Keys that must be written beside another. (key, trigger, trigger values that exempt it.)
 # A written trigger whose key is absent is completed by the bundled default, and that default
@@ -98,25 +107,61 @@ def candidates(name):
     ]
 
 
+def refuse(lines):
+    print("\n".join(lines), file=sys.stderr)
+    sys.exit(4)
+
+
 def load(path):
     try:
         import yaml
     except ImportError:
-        sys.exit("PyYAML missing — run `pip3 install pyyaml`, or put a .json of the same name in place")
+        sys.exit("PyYAML missing — run `pip3 install pyyaml`")
+
+    repeated = []
+
+    def as_typed(node, prefix="", seen=()):
+        """Keep names and dates as the text the person typed, and note each name written twice.
+        YAML reads a bare `off:` as the boolean false and 2026-01-01 as a date, and it keeps only
+        the last of two blocks with one name."""
+        if node in seen:                     # an alias that points back at a block it sits in
+            return
+        seen += (node,)
+        if isinstance(node, yaml.ScalarNode) and node.tag == "tag:yaml.org,2002:timestamp":
+            node.tag = "tag:yaml.org,2002:str"
+        elif isinstance(node, yaml.SequenceNode):
+            for item in node.value:
+                as_typed(item, prefix, seen)
+        elif isinstance(node, yaml.MappingNode):
+            names = set()
+            for k, v in node.value:
+                if isinstance(k, yaml.ScalarNode) and k.tag != "tag:yaml.org,2002:merge":
+                    k.tag = "tag:yaml.org,2002:str"
+                    if k.value in names:
+                        repeated.append(f"{prefix}{k.value} is written twice in {path}, again on line "
+                                        f"{k.start_mark.line + 1} — put everything under one `{k.value}:`")
+                    names.add(k.value)
+                as_typed(v, f"{prefix}{k.value}.", seen)
 
     class Loader(yaml.SafeLoader):
-        """A key is a name. YAML reads a bare `off:` as the boolean false, and criteria.off is a key."""
-        def construct_mapping(self, node, deep=False):
-            for k, _ in node.value:
-                if k.tag == "tag:yaml.org,2002:bool":
-                    k.tag = "tag:yaml.org,2002:str"
-            return super().construct_mapping(node, deep)
+        def get_single_node(self):
+            node = super().get_single_node()
+            as_typed(node)
+            return node
 
-    with open(path, encoding="utf-8") as f:
-        try:
-            return yaml.load(f, Loader) or {}
-        except yaml.YAMLError as e:
-            sys.exit(f"{path} is not valid YAML — {e}")
+    try:
+        with open(path, encoding="utf-8") as f:
+            cfg = yaml.load(f, Loader)
+    except OSError as e:
+        sys.exit(f"{path} cannot be read — {e.strerror}")
+    except (yaml.YAMLError, UnicodeDecodeError) as e:
+        sys.exit(f"{path} is not valid YAML — {e}")
+    if repeated:
+        refuse(repeated)
+    if cfg is not None and not isinstance(cfg, dict):
+        refuse([f"{path} holds {'a list' if isinstance(cfg, list) else 'plain text'}, not settings — write "
+                f"each one as `key: value`; _common/product.example.yaml shows the form"])
+    return cfg or {}
 
 
 def merge(base, over):
@@ -227,24 +272,77 @@ def inherited(keys, name):
     return [k for k in keys if (k in pairs if k in paired_keys else not present(user, k))]
 
 
-def key_paths(d, prefix=""):
-    """(dotted path, value) for every key, maps and their members alike."""
-    if isinstance(d, dict):
-        for k, v in d.items():
-            p = f"{prefix}.{k}" if prefix else str(k)
-            yield p, v
-            yield from key_paths(v, p)
+def misfits(cfg, declared, path, prefix="", under=""):
+    """One sentence for each key of `cfg` the defaults do not declare, or whose value has another
+    shape than theirs. `path` is the file it came from, `prefix` the schema's name for the block and
+    `under` the `files.<fileKey>.` it sits in. Members of a free map are the user's to
+    name, and so is anything under a key the defaults leave null."""
+    out = []
+    for k, v in cfg.items():
+        key = prefix + k
+        where = f"{under}{key} in {path}"
+        if k not in declared:
+            if prefix not in FREE_KEY_MAPS:
+                out.append(f"{where} is not a key this plugin has — check its spelling against "
+                           f"_common/defaults.yaml")
+            continue
+        default = declared[k]
+        if isinstance(default, dict):
+            if isinstance(v, dict):
+                out += misfits(v, default, path, f"{key}.", under)
+            elif v is not None:
+                out.append(f"{where} is a group of settings, not {'a list' if isinstance(v, list) else 'one value'} "
+                           f"— write them as lines indented under it; _common/defaults.yaml shows them")
+            elif f"{key}." not in FREE_KEY_MAPS and key not in NULL_IS_OFF:
+                out.append(empty(where))
+        elif isinstance(default, list) and v is not None and not isinstance(v, list):
+            out.append(f"{where} takes a list — " + (
+                "start each item with a dash; _common/defaults.yaml shows the form" if isinstance(v, dict)
+                else f"put it in square brackets, {k}: [{v}]"))
+        elif isinstance(v, dict) and default is not None and not isinstance(default, list):
+            out.append(f"{where} takes one value, not lines under it — _common/defaults.yaml shows the form")
+    return out
 
 
-def unknown_keys(name):
-    """(path of a user layer, key) for each key the defaults do not declare. Members of a free
-    map are the user's to name, and so is anything under a key the defaults leave null."""
+def empty(where):
+    return (f"{where} has nothing under it, which would blank every setting it holds — write one under it, "
+            f"or delete the line to keep the defaults")
+
+
+def file_misfits(files, declared, path):
+    """misfits for the `files` block. Only the file key is free: below it the names are the
+    schema's, plus `label`."""
+    if files is None:
+        return []
+    if not isinstance(files, dict):
+        return [f"files in {path} is a group of settings, one entry per file key — _common/product.example.yaml "
+                f"shows the form"]
+    below = {k: v for k, v in declared.items() if k != "files"}
+    below["label"] = None
+    out = []
+    for key, own in files.items():
+        where = f"files.{key} in {path}"
+        if own is None:
+            out.append(empty(where))
+        elif not isinstance(own, dict):
+            out.append(f"{where} is a group of settings — write them as lines indented under it; "
+                       f"_common/product.example.yaml shows the form")
+        else:
+            out += misfits(own, below, path, under=f"files.{key}.")
+    return out
+
+
+def mistakes(name):
+    """Every misfit in the layers above the floor."""
     floor, *layers = candidates(name)
-    declared = dict(key_paths(load(floor)))
-    open_below = FREE_KEY_MAPS + tuple(f"{k}." for k, v in declared.items() if v is None)
-    return [(path, k) for path in layers if os.path.exists(path)
-            for k, _ in key_paths(load(path))
-            if k not in declared and not k.startswith(open_below)]
+    declared = load(floor)
+    out = []
+    for path in layers:
+        if os.path.exists(path):
+            cfg = load(path)
+            out += misfits({k: v for k, v in cfg.items() if k != "files"}, declared, path)
+            out += file_misfits(cfg.get("files"), declared, path)
+    return out
 
 
 def old_files():
@@ -356,16 +454,13 @@ def main():
     need = [k.strip() for k in (take(argv, "--need") or "").split(",") if k.strip()]
     owned = [k.strip() for k in (take(argv, "--authored") or "").split(",") if k.strip()]
     args = [a for a in argv if not a.startswith("--")]
+    wrong = mistakes(name)
+    if wrong:
+        refuse(wrong)
     cfg, src = resolve(args[0] if args else None, name)
     if old_files():
         print(f"{' and '.join(OLD_NAMES)} are no longer read — copy what you still need into "
               f"{DEFAULT_NAME} (see product.example.yaml)", file=sys.stderr)
-    unknown = unknown_keys(name)
-    if unknown:
-        for path, k in unknown:
-            print(f"{k} in {path} is not a key this plugin has — check its spelling against "
-                  f"_common/defaults.yaml", file=sys.stderr)
-        sys.exit(4)
     gaps = unmet(cfg, need)
     if gaps:
         for k in gaps:

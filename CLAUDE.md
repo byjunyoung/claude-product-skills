@@ -39,14 +39,17 @@ works — it is finished when the sentences that describe it are still true.
 
 `tools/verify.py` catches the mechanical half: a skill missing from a README's skills table, a
 command in one language's README and not the other, a section count that has drifted apart, a config
-key that does not exist (in every document under a skill folder and every document under
-`_common`), a skill reference that does not exist (in those documents, in `_common` scripts and in
+key that does not exist (in every document under a skill folder, under `_common` and under
+`criteria/`), a skill reference that does not exist (in those documents, in `_common` scripts and in
 the example configs, including a reference to the other plugin's skills), a version with no
-changelog entry, a team's own value left in a shipped file (the same documents, plus the scripts),
+changelog entry, a team's own value left in a shipped file (in `fig` and `pm` the same documents,
+plus the scripts; in `product` every text file; outside the plugins, the files *Conventions* lists),
 a plugin description that differs between
 `plugin.json` and the marketplace, and the blocks pasted into more than one script under `_common/scripts`
 (`sections-deep`, `scaffolding`, `scope-of`, `paint-scope`, `token-fit`), which must stay byte-identical across every script that
 carries them — a drift names the file and the reference file it differs from. A description that runs over its length limit fails.
+A plugin under `plugins/` that the marketplace does not list yet is checked too, except that it may
+have no skills and the READMEs need not introduce it.
 
 It cannot read a sentence and tell whether it is still true. Every drift found by hand on
 2026-09-01 was of that kind — a README still promising a Figma write that had turned out to be
@@ -68,9 +71,12 @@ was left undeclared — steps 2 and 4 are what make it true, and true for somebo
   on one. List the skills, or say "the skills".
 - The example config is a schema **and** a guide: a new key arrives with the comment explaining what
   it governs and what happens when it is `null`.
-- `_common/scripts/lib/resolve-config.py` and `preflight.py` are copies in each plugin, byte for
-  byte. Change one, copy it across — `verify.py` compares them.
+- `_common/scripts/lib/resolve-config.py` and `preflight.py` are copies shared by `fig` and `pm`, byte
+  for byte. Change one, copy it across — `verify.py` compares them. `product` has its own
+  `resolve-config.py`, which differs on purpose: never copy over it, or from it.
 - Anything belonging to one team — a brand colour, a product name, a document id — never ships.
   `tools/team-strings.local.txt` is what the check reads; it is gitignored, so a fresh clone skips
   that check and says so. It covers the files inside a plugin, and the ones outside it that are just
-  as public: this file, `tools/`, and the diagram sources under `.github/`.
+  as public: this file, the scripts in `tools/`, and the documents under `docs/`. Where a file holds
+  example values — the root READMEs, the diagram sources under `.github/`, the Python fixtures in
+  `tools/test/` — only the entries marked `!`, which identify a team, are looked for.

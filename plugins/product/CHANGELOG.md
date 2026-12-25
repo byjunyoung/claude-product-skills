@@ -1,8 +1,14 @@
 # product
 
+## 0.4.0 — 2026-12-25
+
+- **A mistake in `product.yaml` is now told to the person who made it, in one line naming the file and the setting.** Several used to pass in silence or end in a programmer's error. A block written twice lost everything in the first one; it now stops the run and gives the line. A misspelled name under a file's own entry (`files.<fileKey>`) is caught like any other. A list or a single word where a group of settings goes, and a single word where a list goes, are refused with the form to write. So is a block with nothing under it, usually one whose lines are still commented out, which used to blank every default it held. A date written without quotes is kept as typed. A misspelling still passes in two places: under a setting the defaults leave `null`, and in a list of names you make up yourself, such as your tracker's statuses
+- **Reading the criteria says more when something is off.** A rule file whose top part cannot be read is reported with the line and the reason, a file saved with an invisible byte-order mark (some Windows editors add one) is read normally, and the notice that the old settings files are no longer read is shown here too
+- **Comments and one default no longer lean on the handoff step that was dropped.** A new design task's starting checklist says the screens are drawn, not handed over, and where a design version is needed the person names it
+
 ## 0.3.0 — 2026-12-25
 
-- **The criteria a screen is judged against are written down, one file each, with the script that reads them.** Until now "is this good to use" lived in one person's head and was argued again on every screen. `criteria/` holds the author's own design decisions, told as general cases, a few well-known principles the author has no decision on yet, and a Korean pack that loads only for Korean copy. Every one ships as a warning. `product.yaml` can switch a rule off, change its grade, add a team's own folder of rules or accept one place, through the new `criteria` settings; an id no rule has stops the run and is named, so a misspelled switch cannot look like it worked. No skill reads them yet
+- **The criteria a screen is judged against are written down, one file each, with the script that reads them.** Until now "is this good to use" lived in one person's head and was argued again on every screen. `criteria/` holds the author's own design decisions, told as general cases, a few well-known principles the author has no decision on yet, and a Korean pack that loads only for Korean copy. Every one ships as a warning. `product.yaml` can switch a rule off, change its grade, add a team's own folder of rules or accept one place, through the new `criteria` settings; an id no rule has stops the run and is named, so a misspelled switch cannot look like it worked. A rule file whose `applies`, `source` or `locale` is not text, such as a date without quotes, is refused and named. No skill reads them yet
 
 ## 0.2.0 — 2026-12-25
 
@@ -10,4 +16,4 @@
 
 ## 0.1.0 — 2026-12-25
 
-- **The scaffold: a manifest, the shared browser-check rules, and a settings lookup that runs on the shipped defaults alone.** Today's plugins need a settings file before they check much; this one starts from `_common/defaults.yaml`, and a single `product.yaml` holds only what differs. A key the defaults do not declare stops the run and is named, so a typo cannot pass as a setting. The old `figma-conventions.yaml` and `pm-conventions.yaml` are not read, and a run says so. No skill yet, and not listed in the marketplace
+- **The scaffold: a manifest, the shared browser-check rules, and a settings lookup that runs on the shipped defaults alone.** Today's plugins need a settings file before they check much; this one starts from `_common/defaults.yaml`, and a single `product.yaml` holds only what differs. A key the defaults do not declare stops the run and is named, except under a key they leave `null` or in a map whose entries the user names. The old `figma-conventions.yaml` and `pm-conventions.yaml` are not read, and a run says so. No skill yet, and not listed in the marketplace

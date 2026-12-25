@@ -19,7 +19,10 @@ Exit codes
 import argparse, json, re, subprocess, sys
 from pathlib import Path
 
-import yaml
+try:
+    import yaml
+except ImportError:
+    sys.exit("PyYAML missing — run `pip3 install pyyaml`")
 
 HERE = Path(__file__).resolve().parent
 SHIPPED = HERE.parents[2] / "criteria"
@@ -28,10 +31,17 @@ SECTIONS = {"Rule": "rule", "Look at": "look_at", "Why": "why"}
 GRADES = ("warning", "blocking")
 
 
+class Loader(yaml.SafeLoader):
+    """Dates stay the text that was typed, as in resolve-config.py."""
+
+
+Loader.add_constructor("tag:yaml.org,2002:timestamp", yaml.SafeLoader.construct_yaml_str)
+
+
 def config():
     r = subprocess.run([sys.executable, str(HERE / "resolve-config.py")], capture_output=True, encoding="utf-8")
+    sys.stderr.write(r.stderr)               # on success too: it may say an old file is no longer read
     if r.returncode:
-        sys.stderr.write(r.stderr)
         sys.exit(r.returncode)
     cfg = json.loads(r.stdout)
     return cfg.get("criteria") or {}, cfg["meta"]["layers"]
@@ -44,18 +54,24 @@ def extra_dirs(cfg, layers):
     if not dirs:
         return []
     named_in = next(p for p in reversed(layers)
-                    if "extra_dirs" in ((yaml.safe_load(Path(p).read_text(encoding="utf-8")) or {}).get("criteria") or {}))
-    return [Path(named_in).parent / Path(d).expanduser() for d in dirs]
+                    if "extra_dirs" in ((yaml.load(Path(p).read_text(encoding="utf-8"), Loader) or {}).get("criteria") or {}))
+    return [Path(named_in).parent / Path(str(d)).expanduser() for d in dirs]
 
 
 def parse(path):
-    """(the criterion, its text), or None where the frontmatter does not parse."""
+    """(the criterion, its text), or why the frontmatter does not parse."""
     try:
-        text = path.read_text(encoding="utf-8")
+        text = path.read_text(encoding="utf-8-sig")
         head, body = re.match(r"---\n(.*?)\n---\n(.*)", text, re.S).groups()
-        c = dict(yaml.safe_load(head))
-    except (AttributeError, TypeError, ValueError, yaml.YAMLError):
-        return None
+        c = yaml.safe_load(head)
+    except AttributeError:
+        return "the file has to open with a line of `---`, the entries, and another line of `---`"
+    except (ValueError, yaml.YAMLError) as e:
+        mark = getattr(e, "problem_mark", None)
+        spot = f"line {mark.line + 2}: " if mark else ""        # the frontmatter starts on the file's second line
+        return spot + " ".join(str(getattr(e, "problem", None) or e).split())
+    if not isinstance(c, dict):
+        return "write each entry as `name: value`"
     parts = re.split(r"^## (.+)$", body, flags=re.M)
     for title, content in zip(parts[1::2], parts[2::2]):
         if title.strip() in SECTIONS:
@@ -73,8 +89,8 @@ def load(folders, check):
             if path.name == "README.md":
                 continue
             parsed = parse(path)
-            if parsed is None:
-                faults.append(f"{path}: the frontmatter does not parse")
+            if isinstance(parsed, str):
+                faults.append(f"{path}: the frontmatter does not parse — {parsed}")
                 continue
             c, text = parsed
             say = lambda what: faults.append(f"{path}: {what}")
@@ -111,7 +127,7 @@ def config_faults(cfg, ids):
     severity = cfg.get("severity") or {}
     named = [("off", i) for i in cfg.get("off") or []] + [("severity", i) for i in severity] \
         + [("exceptions", e.get("id") if isinstance(e, dict) else e) for e in cfg.get("exceptions") or []]
-    return [f"criteria.{key} names `{i}`, and no criterion has that id" for key, i in named if i not in ids] \
+    return [f"criteria.{key} names `{i}`, and no criterion has that id" for key, i in named if str(i) not in ids] \
         + [f"criteria.severity gives `{i}` the grade `{g}` — it is {' or '.join(GRADES)}"
            for i, g in severity.items() if g not in GRADES]
 

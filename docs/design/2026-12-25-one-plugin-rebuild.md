@@ -128,7 +128,7 @@ procedures move to files beside it.
 
 ### Defaults instead of a config
 
-Today the shipped defaults are mostly `null` — 52 keys across the two example files — and a `null`
+Today the shipped defaults are mostly `null` — 72 keys with the two example files merged — and a `null`
 key means a skipped check, so a fresh install checks little until `setup` has run. After the
 rebuild the shipped defaults carry values, and an override file is only for what differs.
 
@@ -239,8 +239,8 @@ Each step is its own PR and passes `verify-all`.
 All of it lands on one long-lived branch through stacked PRs and reaches `main` once, at step 6
 **(call)**. `main` keeps shipping `fig` and `pm` until then, and both READMEs change once.
 
-1. Rework `tools/verify.py` so no plugin name is written into it and the branch can register
-   `product` beside the other two; rewrite the root `CLAUDE.md` rule named under *Constraints*.
+1. Rework `tools/verify.py` so no plugin name is written into it and it checks
+   `product` beside the other two while the marketplace does not list it yet; rewrite the root `CLAUDE.md` rule named under *Constraints*.
    Then scaffold `plugins/product`: one `_common`, the sorted defaults, the criteria format and
    Tier 1 with all seven fields, the override lookup, and tests for the lookup. No skill moves yet.
 2. `review`, built first because it is the new part and the one the rest lean on: the rules track
@@ -297,11 +297,11 @@ Change any of these by saying so; none is built on yet.
 
 ## Appendix — Tier 1 criteria
 
-Sources marked *to confirm* were not opened and must be before the rule ships with a link.
+Every source with a link was opened.
 
 | id | Rule | Source |
 |---|---|---|
-| `empty-state-group` | An empty state keeps its picture, message and action together, centred as one group | author's decision, 2026-11; proximity (*to confirm*) |
+| `empty-state-group` | An empty state keeps its picture, message and action together, centred as one group | author's decision, 2026-11; [proximity](https://www.nngroup.com/articles/gestalt-proximity/) |
 | `control-follows-motion` | A control for a physical axis is laid out along that axis | author's decision, 2026-09; [natural mappings](https://www.nngroup.com/articles/natural-mappings/) |
 | `grid-before-fill` | Empty space is not removed by breaking the outer alignment of columns; a shared frame is re-measured on every screen that uses it | author's decision, 2026-09 |
 | `extend-existing-surface` | A new kind of item goes where its kind already appears; a new place needs a written reason | author's decision, 2026-09; [consistency and standards](https://www.nngroup.com/articles/ten-usability-heuristics/) |
@@ -317,4 +317,4 @@ Sources marked *to confirm* were not opened and must be before the rule ships wi
 | `business-words` | Field names, options and buttons are noun phrases in the words the work uses; guidance and errors are one plain sentence | author's decision, 2026-10; match with the real world (same article) |
 | `short-placeholder` | A placeholder is one example; guidance is one line saying what to do; what the screen handles itself is not explained | author's decision, 2026-10 |
 | `help-from-users-view` | Help text rests only on what that screen's user can see or do | author's decision, 2026-09 |
-| `ko-punctuation` (Korean pack) | Screen copy does not join items with a spaced middle dot or put a dash inside a sentence | author's decision, 2026-10; Korean orthography, punctuation appendix (*to confirm*) |
+| `ko-punctuation` (Korean pack) | Screen copy does not join items with a spaced middle dot or put a dash inside a sentence | author's decision, 2026-10; [Korean orthography, punctuation appendix](https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0001), clauses 5 and 15 |

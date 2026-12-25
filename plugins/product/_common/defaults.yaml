@@ -10,9 +10,14 @@
 #   3. ./product.yaml            this project's settings (wins)
 #
 # Write only the keys that differ. Deleting a key from your file restores the
-# default below. To switch something off, write null — null means "skip that".
-# A key this file does not declare stops the run and is named, so a typo cannot
-# pass as a setting. A list is replaced whole by the layer above it; a map is merged.
+# default below. To switch one setting off, write null — null means "skip that". A whole
+# block takes null only where its comment says so; anywhere else a block with nothing
+# under it stops the run, since that is usually a block whose lines are still commented out.
+# A key this file does not declare stops the run and is named. Two places cannot be checked:
+# under a key left null below, and in a map whose entries you name yourself (a status, a
+# person), so a typo there still passes. A key written twice and a value of the wrong shape
+# (one word where a list goes) stop the run too.
+# A list is replaced whole by the layer above it; a map is merged.
 #
 # Most nulls below are values only you can give: a file key, an address, an id, an account,
 # a name your tracker uses, a spacing measured off your own file. product.example.yaml,
@@ -208,8 +213,8 @@ references:
                                               # session is skipped and reported
 
 # --- Task tracker --------------------------------------------------------------
-# Where the task that holds a design's handover lines is found, when a build is checked against
-# its design: null | markdown | notion | github | none, with ref pointing at the database,
+# Where the task that holds a design's link is found, when a build is checked against its
+# design: null | markdown | notion | github | none, with ref pointing at the database,
 # repository or folder. With type null it is the task record named under `task` below, which
 # says the same thing — whether these three keys are still needed is an open question
 # (docs/design/2026-12-25-defaults-sorted.md).
@@ -217,7 +222,7 @@ references:
 task_tracker:
   type: null
   ref: null
-  ui_section_heading: null                    # the heading those lines sit under. null uses task.design_heading
+  ui_section_heading: null                    # the heading that link sits under. null uses task.design_heading
 
 # --- Presentation decks ---------------------------------------------------------
 # Template values — colours, type, coordinates, archetypes — do not belong here. They are
@@ -392,10 +397,11 @@ task:
   # null leaves the two sides unmatched, and a sync stops on it.
   link_property: ticket
 
-  # The heading of the section that holds the design link and any handover lines. Publishing
-  # reads the pinned design version from under it. It is matched as written and does not depend on the language of the conversation, so a team
+  # The heading of the section that holds the design link. Publishing reads the link from
+  # under it; which design version to pin, if any, is given by the person. The heading is
+  # matched as written and does not depend on the language of the conversation, so a team
   # that writes its records in another language writes the heading in that language here.
-  # It is never null: a record needs some heading for the line to live under.
+  # It is never null: a record needs some heading for the link to live under.
   design_heading: "Design changes"
 
   # --- The rule document the tracker is governed by ------------------------------
@@ -570,7 +576,7 @@ task:
     # are dropped at the preview rather than left in. null starts from an empty section.
     done_defaults:
       - "The spec entries it touches are updated"
-      - "The screens and their states are drawn and handed over"
+      - "The screens and their states are drawn"
       - "The parent's links section is updated"
       - "The parent's definition of done and QA checklist are filled in"
 
@@ -630,16 +636,16 @@ task:
     # creates one. null relies on the column the ticket sits in.
     incomplete_label: null   # e.g. "status: needs-spec"
 
-    # Appended to the done conditions where the design side handed something over and
-    # appearance is settled by looking at the design rather than by a sentence.
-    # {version} is the pinned version's label. null, the default, adds no such line: one
+    # Appended to the done conditions where there is a design and appearance is settled by
+    # looking at it rather than by a sentence. {version} is the design version's label, given
+    # by the person. null, the default, adds no such line: one
     # "it matches" can hide a difference in what is shown and in what order, so the
     # conditions say that in sentences instead.
     design_match_line: null  # e.g. "the build matches the {version} design"
 
     # The QA step that checks the line above — one per screen, not one listing every
     # screen, so the screen nobody opened is the box nobody ticked. {screen} is the
-    # frame's name, {version} the pinned label. null adds none.
+    # frame's name, {version} the same label. null adds none.
     design_match_step: null  # e.g. "compare {screen} against the {version} design"
 
     # Above this many comparison steps, the preview offers to split the ticket. The
@@ -717,7 +723,7 @@ log:
 # =============================================================================
 # Verification on a running build
 # =============================================================================
-# Two passes over one target: as designed (against its design, at the pinned version where there is one) and
+# Two passes over one target: as designed (against its design, at the version you name where you name one) and
 # as accepted (against the QA lines and done conditions of the ticket task.contract names).
 # Labels and field names are whatever your bug tracker calls them — change them here and
 # reports come out in those words.

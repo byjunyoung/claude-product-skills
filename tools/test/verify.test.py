@@ -82,6 +82,50 @@ def plant_team_criteria(r):
 case("team string in a criteria file", plant_team_criteria, 1,
      "[product] plugins/product/criteria/tier1/label-collision.md: team value 'ZZTEAMZZ'")
 
+
+def plant_scan(rel, line, words):
+    """Put `line` in the file, and `words` in the copy's own team-strings list."""
+    def plant(r):
+        write(r, "tools/team-strings.local.txt", words + "\n")
+        write(r, rel, f"\n{line}\n", append=True)
+    return plant
+
+
+# spelled in two halves, since the scan reads this file too
+ORDINARY, IDENT = "ZZORDI" + "NARYZZ", "ZZIDEN" + "TIFIERZZ"
+
+for rel, line in (("plugins/product/_common/product.example.yaml", f"## {ORDINARY}"),
+                  ("plugins/product/_common/defaults.yaml", f"# {ORDINARY}"),
+                  ("plugins/product/_common/scripts/lib/criteria.py", f"# {ORDINARY}"),
+                  ("plugins/product/CHANGELOG.md", ORDINARY),
+                  ("plugins/product/README.md", ORDINARY)):
+    case(f"team string in {rel}", plant_scan(rel, line, ORDINARY), 1,
+         f"[product] {rel}: team value '{ORDINARY}'", " 1 violations")
+
+
+def plant_manifest(r):
+    f = r / "plugins/product/.claude-plugin/plugin.json"
+    d = json.loads(f.read_text())
+    d["homepage"] = f"https://example.com/{ORDINARY}"
+    f.write_text(json.dumps(d))
+    write(r, "tools/team-strings.local.txt", ORDINARY + "\n")
+
+
+case("team string in product's plugin.json", plant_manifest, 1,
+     f"[product] plugins/product/.claude-plugin/plugin.json: team value '{ORDINARY}'")
+
+case("team string in a docs/ file", plant_scan("docs/design/2026-12-25-defaults-sorted.md", ORDINARY, ORDINARY), 1,
+     f"[repo] docs/design/2026-12-25-defaults-sorted.md: team value '{ORDINARY}'")
+
+case("identifier in a test file", plant_scan("tools/test/criteria.test.py", f"# {IDENT}", "!" + IDENT), 1,
+     f"[repo] tools/test/criteria.test.py: team value '{IDENT}'")
+
+case("an ordinary team string in a test file passes, since a fixture holds values",
+     plant_scan("tools/test/criteria.test.py", f"# {ORDINARY}", ORDINARY), 0)
+
+case("pm's changelog keeps the scope it had",
+     plant_scan("plugins/pm/CHANGELOG.md", ORDINARY, ORDINARY), 0)
+
 case("unknown config key in the criteria README",
      lambda r: write(r, "plugins/product/criteria/README.md", "\n`criteria.nonexistent_key`\n", append=True),
      1, "plugins/product/criteria/README.md: `criteria.nonexistent_key` is not in the schema")

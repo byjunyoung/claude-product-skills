@@ -6,8 +6,8 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 
 | key | was | ships as | value | reason |
 |---|---|---|---|---|
-| `task_tracker.type` | `null` | author decides | `null` | Kept for now. `task.record` and `task.mirror` already say where tasks live. The design check still reads these to find a task's handover lines. Retire them and read `task` instead? |
-| `task_tracker.ref` | `null` | author decides | `null` | Kept for now. `task.record` and `task.mirror` already say where tasks live. The design check still reads these to find a task's handover lines. Retire them and read `task` instead? |
+| `task_tracker.type` | `null` | author decides | `null` | Kept for now. `task.record` and `task.mirror` already say where tasks live. The design check still reads these to find a task's design link. Retire them and read `task` instead? |
+| `task_tracker.ref` | `null` | author decides | `null` | Kept for now. `task.record` and `task.mirror` already say where tasks live. The design check still reads these to find a task's design link. Retire them and read `task` instead? |
 | `task_tracker.ui_section_heading` | `null` | author decides | `null` | Kept for now. It has to equal `task.design_heading` to be of use. Retire it with the two above? |
 | `prd.target` | `"markdown"` | author decides | `"markdown"` | The author uses a different backend; which should a fresh install assume? The shipped value needs no other tool |
 | `task.record.type` | `"markdown"` | author decides | `"markdown"` | The author uses a different backend; which should a fresh install assume? The shipped value needs no other tool |
@@ -181,7 +181,7 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 | `task.ticket.link_rows.spec` | `null` | null | `null` | Off by choice: with the contract on the parent ticket, these links sit there |
 | `task.ticket.link_rows.design` | `null` | null | `null` | Off by choice: with the contract on the parent ticket, these links sit there |
 | `task.ticket.link_rows.version` | `null` | null | `null` | Off by choice: with the contract on the parent ticket, these links sit there |
-| `task.ticket.done_defaults` | `[]` | default | `["The spec entries it touches are updated", "The screens and their states are drawn and handed over", "The parent's links section is updated", "The parent's definition of done and QA checklist are filled in"]` | The results of a planning task, in the words of the old file's own example |
+| `task.ticket.done_defaults` | `[]` | default | `["The spec entries it touches are updated", "The screens and their states are drawn", "The parent's links section is updated", "The parent's definition of done and QA checklist are filled in"]` | The results of a planning task, in the words of the old file's own example |
 | `task.contract.level` | `"task"` | default | `"parent"` | The author reviews a feature on the parent ticket. A skill still asks the person to write this one before it files anything |
 | `task.contract.sections.requirements` | `null` | example | `null` | A heading in one tracker's ticket template |
 | `task.contract.sections.done` | `"Definition of done"` | default | `"Definition of done"` | Same words in the author's own document language; the English ships, and a team writing in another language overrides it |

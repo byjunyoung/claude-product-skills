@@ -33,6 +33,10 @@ TEAM_FILE = {"fig": "figma-conventions.yaml", "product": "product.yaml"}
 # The file under _common/ that declares a plugin's config keys; the default is conventions.example.yaml
 SCHEMA_FILE = {"product": "defaults.yaml"}
 
+# Plugins read for team strings the narrow way: documents and scripts for every string, the schema and
+# the README for identifiers. Any other plugin has every text file read for every string.
+NARROW_SCAN = {"fig", "pm"}
+
 # Files that live as copies across plugins. Let them diverge and one gets fixed while the other ships —
 # during the fig rework the audit code had already split into three copies. Keep the copies, but check they match.
 # Config paths below which the keys are named by the user, not by the schema:
@@ -199,6 +203,18 @@ def check_plugin(name, root, yaml, registered: bool):
 
     cfg_ref = re.compile(r"`([a-z_]+(?:\.[a-z_]+)+)`")
 
+    # Every text file at once; the reads further down then look for no team string in this plugin
+    narrow = name in NARROW_SCAN
+    team_words = TEAM_STRINGS if narrow else []
+    for f in [] if narrow else sorted(root.rglob("*")):
+        try:
+            t = f.read_text(encoding="utf-8") if f.is_file() else ""
+        except UnicodeDecodeError:           # an image
+            continue
+        for w in TEAM_STRINGS:
+            if w in t:
+                fails.append(f"[{name}] {f.relative_to(REPO)}: team value '{w}'")
+
     # Team values leak into the scripts too. Watching SKILL.md alone once shipped a team font
     # name left in a comment — because the check only covered the documents.
     if (common / "scripts").is_dir():
@@ -206,7 +222,7 @@ def check_plugin(name, root, yaml, registered: bool):
             if not f.is_file() or f.suffix not in (".js", ".py", ".sh"):
                 continue
             t = f.read_text(errors="ignore")
-            for w in TEAM_STRINGS:
+            for w in team_words:
                 if w in t:
                     fails.append(f"[{name}] {f.name}: team value '{w}'")
 
@@ -218,7 +234,7 @@ def check_plugin(name, root, yaml, registered: bool):
         for ref in sorted(set(cfg_ref.findall(s))):
             if ref.split(".")[0] in schema and ref not in known:
                 fails.append(f"[{name}] {rel}: `{ref}` is not in the schema")
-        for w in TEAM_STRINGS:
+        for w in team_words:
             if w in s:
                 fails.append(f"[{name}] {rel}: team value '{w}'")
 
@@ -281,7 +297,7 @@ def check_plugin(name, root, yaml, registered: bool):
             if "~/.claude/skills/" in s:
                 fails.append(f"[{name}:{sk}] {rel}: an absolute path is left in (replace with ${{CLAUDE_PLUGIN_ROOT}})")
 
-            for w in TEAM_STRINGS:
+            for w in team_words:
                 if w in s:
                     fails.append(f"[{name}:{sk}] {rel}: team value '{w}'")
 
@@ -382,7 +398,7 @@ def check_plugin(name, root, yaml, registered: bool):
         if not f.exists():
             continue
         t = f.read_text()
-        for w in IDENTITY_STRINGS:
+        for w in IDENTITY_STRINGS if narrow or f.parent == REPO else []:
             if w in t:
                 fails.append(f"[{name}] {f.name}: identifier '{w}' — the shipped copy points at someone else's company")
         # (skill references in these files are checked by check_references())
@@ -485,11 +501,13 @@ def main():
     # tool carries a team's name just as far as a SKILL.md does. The per-plugin check never looked
     # at them, because it walks a plugin's own directory.
     #
-    # Strict where the file has no reason to hold a value (a checklist, a tool), identifiers only
-    # where it does: the READMEs and the diagrams show example config, and an example config is
-    # values.
+    # Strict where the file has no reason to hold a value (a checklist, a tool, a design document),
+    # identifiers only where it does: the READMEs and the diagrams show example config, and an example
+    # config is values. So is a test fixture.
     repo_files = [(REPO / "CLAUDE.md", TEAM_STRINGS)]
     repo_files += [(f, TEAM_STRINGS) for f in sorted((REPO / "tools").glob("*.py")) + sorted((REPO / "tools").glob("*.sh"))]
+    repo_files += [(f, TEAM_STRINGS) for f in sorted((REPO / "docs").rglob("*.md"))]
+    repo_files += [(f, IDENTITY_STRINGS) for f in sorted((REPO / "tools" / "test").glob("*.py"))]
     repo_files += [(f, IDENTITY_STRINGS) for f in sorted((REPO / ".github").rglob("*.html"))]
     repo_files += [(f, IDENTITY_STRINGS) for f in sorted((REPO / ".github" / "workflows").glob("*.yml"))]
     for f, words in repo_files:

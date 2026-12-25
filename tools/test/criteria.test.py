@@ -149,6 +149,8 @@ with tempfile.TemporaryDirectory() as tmp:
     check("without --check a broken file still stops the run",
           r.returncode == 1 and "mine/empty-state-group.md" in r.stderr and r.stdout == "")
 
+    check("and says where and why", "line 2: " in r.stderr and "expected" in r.stderr, r.stderr)
+
     # each fault on its own line, all in one run
     write(cwd / "mine" / "no-field.md", GOOD.replace("ID", "no-field").replace("applies: a form\n", ""))
     write(cwd / "mine" / "no-section.md", GOOD.replace("ID", "no-section").replace("## Look at", "## Look"))
@@ -176,6 +178,38 @@ with tempfile.TemporaryDirectory() as tmp:
         r = proc()
         check(f"{field} that is not text stops a normal run without a traceback",
               r.returncode == 1 and "mine/not-text.md" in r.stderr and "Traceback" not in r.stderr, r.stderr)
+
+    # a file saved with a byte-order mark reads like any other
+    write(cwd / "mine" / "not-text.md", "\ufeff" + GOOD.replace("ID", "not-text"))
+    r = proc("--check"); check("a byte-order mark does not break the frontmatter", r.returncode == 0, r.stdout + r.stderr)
+
+    # a wrong shape is one sentence from the lookup, and a wrong item inside a list is one here
+    for text, says, code in (("criteria: [x]", "criteria ", 4), ("criteria: { severity: [x] }", "criteria.severity", 4),
+                             ("criteria: { off: short-placeholder }", "criteria.off", 4),
+                             ("criteria: { extra_dirs: mine }", "criteria.extra_dirs", 4),
+                             ("criteria: { off: [[label-collision]] }", "criteria.off", 2),
+                             ("criteria: { extra_dirs: [5] }", "criteria.extra_dirs", 1),
+                             ("criteria: { exceptions: [ { id: [x] } ] }", "criteria.exceptions", 2)):
+        write(cwd / "product.yaml", text + "\n")
+        r = proc()
+        check(f"{text}: one line, no traceback", r.returncode == code and says in r.stderr
+              and len(r.stderr.splitlines()) == 1 and r.stdout == "", f"rc={r.returncode} {r.stderr}")
+    write(cwd / "product.yaml", "criteria: { extra_dirs: [mine] }\nmeta: { profile: 2026-13-45 }\n")
+    r = proc(); check("a date that does not exist, elsewhere in the file, does not stop it", r.returncode == 0, r.stderr)
+
+    # what the lookup says on a run that works is passed on
+    (cwd / "product.yaml").unlink()
+    write(home / ".claude" / "pm-conventions.yaml", "log: {}\n")
+    r = proc(); check("the old-files line is seen", r.returncode == 0 and "no longer read" in r.stderr, r.stderr)
+    (home / ".claude" / "pm-conventions.yaml").unlink()
+
+    # a missing PyYAML is one sentence
+    write(Path(tmp) / "fake" / "yaml.py", "raise ImportError\n")
+    r = subprocess.run([sys.executable, str(SCRIPT)], cwd=cwd, capture_output=True, text=True,
+                       env={**os.environ, "HOME": str(home), "PYTHONPATH": str(Path(tmp) / "fake")})
+    check("no PyYAML: one line", r.returncode == 1 and "pip3 install pyyaml" in r.stderr
+          and len(r.stderr.splitlines()) == 1, r.stderr)
+    write(cwd / "product.yaml", "criteria: { extra_dirs: [mine] }\n")
 
     # a team may ship its own rule blocking; only the plugin's own files are held to warning
     for f in (cwd / "mine").glob("*.md"):

@@ -8,7 +8,8 @@
 ##
 ## To use one, copy it into ~/.claude/product.yaml (all your projects) or ./product.yaml
 ## (this project, wins), with the lines above it that it sits under, and take the "# " off
-## the front. Lines starting "##" are explanation. Leave out what you do not need — a key
+## the front. If your file already has that heading (task:, say), put the new lines under the
+## one that is there: a heading written twice is refused. Lines starting "##" are explanation. Leave out what you do not need — a key
 ## you do not write stays null, and what null does is said beside each one.
 ## =============================================================================
 
