@@ -32,6 +32,8 @@ A finished-looking task without a contract: say so, and offer `/product:task pub
 
 Every QA step is a line, as it is written. Then go through the done conditions: one that no QA step confirms becomes a line of its own, marked so.
 
+**A press that the design's arrows draw**, a button that opens the next screen, and that no QA step covers is a line as well, marked as coming from the design. A dead button is otherwise nobody's line.
+
 Tie each line to its requirement and its task by what the text says. **What cannot be tied to anything is not guessed at.** It is a gap, and goes into the report: a requirement without a line, a finished task without one, a line nobody asked for.
 
 A condition that carries `(assumed)`, or that rests on an item still open in the spec, is *needs confirmation* until somebody has settled it.

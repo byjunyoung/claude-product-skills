@@ -50,11 +50,11 @@ Read the request, and the thread or page it links. Note what shipped, what is le
 
 Then `designed.md` and `accepted.md`, section 1 of each, for what there is to judge by. **Neither has a baseline**: say so and stop. Offer to write the done conditions first. A checklist you made up is not what the work was accepted on.
 
-Look also at decisions made since: `qa.baseline.tasks.ref`, read by `qa.baseline.tasks.type` (null or `none`: not read), the task's comments, the spec entry's change log. **A line that a later decision removed or changed is not run as written.** It goes into the plan as *needs confirmation*, with the decision quoted.
+Look also at decisions made since: `qa.baseline.tasks.ref`, read by `qa.baseline.tasks.type` (null or `none`: not read), the task's comments, the spec entry's change log. **A line that a later decision removed or changed is not run as written.** It goes into the plan as *needs confirmation*, with the decision quoted. What the page does is still looked at as the decision has it, and noted on the line; the line stays with its verdict until somebody has corrected the task.
 
 ## 2. The plan, agreed before the first click
 
-The page may be opened and looked at first, to see what can be reached. Nothing is pressed yet. One table, the lines numbered through both passes. A line that both ask for is run once and says so.
+The page may be opened and looked at first, to see what can be reached. Opening a screen, a form or a dialog is looking; nothing is saved, sent or changed, and no save is pressed, not even a refused one. One table, the lines numbered through both passes. A line that both ask for is run once and says so.
 
 | Bucket | Means |
 |---|---|
@@ -72,14 +72,14 @@ What has to be prepared before a wait goes first. Under the table: where the evi
 ## 3. The round, with the person
 
 - **Each line is told as it is run**: a sentence before, and the verdict, what was seen and the evidence after. Not all at the end
-- **It is not run where the person cannot follow it.** They step away: stop, and say which line is next
+- **It is not run where the person cannot follow it.** They step away: stop, and say which line is next. **A plan approved beforehand by somebody who said they would not watch** is run through, with the lines told in the reply as usual, and the report says that nobody watched. It covers the lines, not a request to others, a write or the closing
 - **One task, its report, the person's answer**, then the next task. "Just do it" answers the question it was said to. It does not reach past the end of this task
 - *Needs a request* is asked for at the start, so the answer can still come. One request for all such lines: the line, what is needed, why the screen cannot make it, whether to put it back. The person sends it, or says who gets it after seeing it whole. No password in it. Unanswered when the report is written: the line is *not verified*, for that reason
 - **A line behind a defect**, a form whose button does nothing: open it another way (an address, the page's own function), say so on each such line, and let a line that would pass be *conditional* on that defect
 - Reported defects first, then *run now*, then *needs a person*
 - **Notes as you go**: the line, what was done step by step, what was seen with its values, the verdict, each evidence file and what it shows. A verdict that changes keeps its first one and the reason
 
-**Something is uncomfortable and no baseline covers it.** It is not a defect; what a baseline does cover is a defect only, and is not told twice. Load the criteria as section 1 of `${CLAUDE_PLUGIN_ROOT}/skills/design-review/usability.md` says (`${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/criteria.py`), and judge it as sections 3 to 5 do, with a capture of the page in place of a frame, the address in place of a node id, and the spec entry, where there is one, in `seen`. It becomes a usability finding with its criterion's id, or, where no criterion fits, an observation. Here, unlike in a review, a state that can be produced can be judged.
+**Something is uncomfortable and no baseline covers it**, or it is as the design draws it and the design itself is awkward. It is not a defect; what a baseline does cover is a defect only, and is not told twice. Load the criteria as section 1 of `${CLAUDE_PLUGIN_ROOT}/skills/design-review/usability.md` says (`${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/criteria.py`), and judge it as sections 3 to 5 do, with a capture of the page in place of a frame, the address in place of a node id, and the spec entry, where there is one, in `seen`. It becomes a usability finding with its criterion's id, or, where no criterion fits, an observation. Here, unlike in a review, a state that can be produced can be judged.
 
 ## 4. Report, then closing
 

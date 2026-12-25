@@ -50,6 +50,8 @@ Per screen, each a sentence that will be true or false, naming its frame or rule
 
 What cannot be seen, for want of a login or data, is said in the plan.
 
+The four are what a screen is looked at for, not four rows each. **The same difference on several screens is one line and one defect** that names them all: a colour, a weight, a heading they share.
+
 ## 3. Comparing
 
 - **Measured, not guessed**: the element's box read from the page, its number drawn beside it on the screen, and captured. A difference of less than one pixel is none

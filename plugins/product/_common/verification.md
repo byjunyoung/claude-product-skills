@@ -10,7 +10,7 @@ How a check on a running build is run, judged and evidenced. `/product:qa` follo
 
 ## The window
 
-- The browser window the checks run in is the one the user can see: bring it to the front and name its tab after what is being verified, so whoever is watching knows which window to look at.
+- The browser window the checks run in is the one the user can see: bring it to the front and name its tab after what is being verified, so whoever is watching knows which window to look at. A browser without a window has nobody watching: say so in the report.
 - Recordings are 16:9 — the window's inner size measured before recording starts (1440×810 is a sensible default), not assumed from the outer size.
 - A width the window cannot reach (wider than the screen, or narrower than the browser allows) is checked in a same-origin frame of that exact size inside the page, scaled down to fit when wider. Say in the report which widths were checked that way.
 
@@ -29,18 +29,18 @@ A page served on this computer opens only in a browser on this computer. The con
   if (w.__refusedWrites) return;
   const refused = w.__refusedWrites = [], reads = ['GET', 'HEAD', 'OPTIONS'];
   const read = (m) => reads.includes(String(m || 'GET').toUpperCase());
-  const note = (how, m, u) => { refused.push(`${how} ${m} ${u}`); };
+  const note = (how, m, u, body) => { refused.push(`${how} ${m} ${u}${typeof body === 'string' ? ' ' + body.slice(0, 500) : ''}`); };
   const fetch0 = w.fetch;
   w.fetch = function (u, o) {
     const m = (o && o.method) || (u && u.method);
     if (read(m)) return fetch0.apply(this, arguments);
-    note('fetch', m, (u && u.url) || u); return Promise.reject(new TypeError('refused for a check'));
+    note('fetch', m, (u && u.url) || u, o && o.body); return Promise.reject(new TypeError('refused for a check'));
   };
   const X = w.XMLHttpRequest.prototype, open0 = X.open, send0 = X.send;
   X.open = function (m, u) { this.__m = m; this.__u = u; return open0.apply(this, arguments); };
-  X.send = function () {
+  X.send = function (body) {
     if (read(this.__m)) return send0.apply(this, arguments);
-    note('xhr', this.__m, this.__u); throw new Error('refused for a check');
+    note('xhr', this.__m, this.__u, body); throw new Error('refused for a check');
   };
   w.navigator.sendBeacon = (u) => { note('beacon', 'POST', u); return true; };
   const F = w.HTMLFormElement.prototype, submit0 = F.submit;
@@ -59,7 +59,7 @@ A page served on this computer opens only in a browser on this computer. The con
 
   **What it cannot stop**: a web socket, a frame of another address, the page's own worker, a form inside a shadow root (a web component), a link with `ping`, and a page that kept its own copy of `fetch` from before. So **after every press of save, look at the network list**, and count a line as checked only when no write is in it. A write that is there is reported at once, and pressing stops.
 
-  **A message caused by the refusal is no evidence.** "Could not save" after a refused write is the page meeting the block, not the product giving its reason. For a line that says something must not be saved: the page sent it, so the page did not stop it; whether the server would is *not verified*.
+  **A message caused by the refusal is no evidence.** "Could not save" after a refused write is the page meeting the block, not the product giving its reason. For a line that says something must not be saved: there are two questions. *Did the page stop it, with its reason?* It sent it, so no, and where the baseline wants the reason on the screen that is a defect of the page. *Would the server refuse it?* That is *not verified*, and the line says both. What the page would show for a refusal can be seen with a stand-in answer: a `fetch` in the page, for that one press, that returns the refusal instead of sending. Say that it was one; it goes into the count of refused writes, and is no evidence of what the server does.
 
   A service that also *reads* by POST shows errors under it: such a line needs a go of its own, or is *not verified*. Put the count of refused writes in the report: zero sent is a claim, so it is counted.
 - If a value was changed, **restore it before saving**, or leave without saving. Any change that could not be restored is recorded on the spot and carried into the report.

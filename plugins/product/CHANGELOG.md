@@ -12,7 +12,8 @@ The first version you can install. It takes the place of `fig` and `pm`, which a
 - `/product:qa` has a place in its plan for what cannot be judged without really saving, and no longer takes a message that its own blocking caused as evidence
 - `/product:qa` says how a colour and a weight are compared, how a capture is made and named, what happens to a condition met in part, and what to do when the design and the task disagree
 - `/product:deck` applies the slide template itself, through the browser. It used to stop and ask you to
-- The recorded run of `/product:build` and `/product:qa` is in `skills/qa/proof/`, with what went wrong in it
+- `/product:build` reads the notes and placeholders a design still carries and asks about them, and says what it does with a dialog that nothing opens
+- Two recorded runs of `/product:build` and `/product:qa` are in `skills/qa/proof/`, with what went wrong in them
 
 ## 0.18.1 — 2026-12-25
 

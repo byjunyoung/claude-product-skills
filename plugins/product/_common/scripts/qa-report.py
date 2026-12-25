@@ -28,7 +28,8 @@ printed under the thumbnail and in the appendix, beside a mark saying whether th
 recording or a capture (told from its extension); evidence without one is counted in a warning.
 
 {
-  "labels": {...},                 # optional: overrides for any heading or word below (see LABELS)
+  "labels": {...},                 # optional: overrides for any heading or word below (see LABELS), and for the word on any
+                                   # badge: every verdict, status and grade named here ("defect", "open", "met", "warning", …)
   "title": "…",                    # what was verified, in the team's words
   "kicker": "…",                   # the line above the title — release or milestone, "QA completion report"
   "ticket": {"id": "#123", "url": "…"},

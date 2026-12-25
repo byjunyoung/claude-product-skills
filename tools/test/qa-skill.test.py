@@ -51,7 +51,7 @@ window.addEventListener = (n, f, c) => { (on[n] = on[n] || []).push([f, !!c]); }
 """ + m[1] + r"""
 (async () => {
   await fetch('/a'); await fetch('/a', { method: 'get' });
-  for (const o of [[ '/a', { method: 'POST' } ], [ { url: '/a', method: 'DELETE' } ], [ '/a', { method: 'patch' } ]]) { let bad = false; try { await fetch(...o); } catch (e) { bad = true; } if (!bad) sent.push('NOT REFUSED'); }
+  for (const o of [[ '/a', { method: 'POST' } ], [ { url: '/a', method: 'DELETE' } ], [ '/a', { method: 'patch' } ]]) { let bad = false; o[1] && (o[1].body = 'people=9'); try { await fetch(...o); } catch (e) { bad = true; } if (!bad) sent.push('NOT REFUSED'); }
   const r = new XMLHttpRequest(); r.open('GET', '/a'); r.send();
   const w = new XMLHttpRequest(); w.open('PUT', '/a'); try { w.send(); } catch (e) {}
   navigator.sendBeacon('/a', 'x');
@@ -60,12 +60,13 @@ window.addEventListener = (n, f, c) => { (on[n] = on[n] || []).push([f, !!c]); }
   const writes = window.__refusedWrites.length, before = sent.length;
   new Form(null).submit(); press(new Form(null)); press(new Form('dialog')); press(new Form('post'), button('dialog'));
   let seen; press(new Form('post', (e) => { seen = e.defaultPrevented; e.preventDefault(); }));
-  console.log(JSON.stringify({ sent: sent.slice(0, before), after: sent.slice(before), refused: writes, later: window.__refusedWrites.length - writes, seen }));
+  console.log(JSON.stringify({ sent: sent.slice(0, before), after: sent.slice(before), refused: writes, later: window.__refusedWrites.length - writes, seen, first: window.__refusedWrites[0] }));
 })();
 """
     r = subprocess.run(["node", "-e", test], capture_output=True, text=True)
     out = json.loads(r.stdout) if r.returncode == 0 and r.stdout else {}
     k.check("reads go through and every kind of write is refused", out.get("sent") == ["fetch GET", "fetch get", "xhr GET"], str(out) + r.stderr[-300:])
+    k.check("a refusal keeps what would have been sent", "people=9" in str(out.get("first")), str(out))
     k.check("each refusal is counted", out.get("refused") == 9, str(out))
     k.check("what is no write goes through and is not counted, and the page's own handler sees nothing odd",
             out.get("after") == ["submit get", "browser get", "browser dialog", "browser dialog"] and out.get("later") == 0 and out.get("seen") is False, str(out))
@@ -91,6 +92,16 @@ k.check("how a capture is made and saved is said", "## Taking a capture" in rule
 k.check("a picture of the design has a file name", "`{line}-design-" in report)
 k.check("pictures where the reply cannot show them", "cannot show pictures" in report)
 k.check("a condition met in part has a rule", "Met in part" in accepted and "stays open" in accepted)
+
+# --- what the second recorded run had to guess ---
+k.check("a press the design's arrows draw has a line", "arrows" in accepted)
+k.check("looking may open things and saves nothing", "nothing is saved" in s)
+k.check("a line that was overtaken is run as decided", "as the decision has it" in s)
+k.check("a plan approved beforehand, and nobody watching", "approved beforehand" in s)
+k.check("what the page fails to say is told apart from what the server would do", "two questions" in rules and "stand-in answer" in rules)
+k.check("one difference on many screens is one defect", "one line and one defect" in designed)
+k.check("the design's own awkwardness is no defect", "as the design draws it" in s)
+k.check("a server's words can be put in the team's language", "badge" in (P / "_common/scripts/qa-report.py").read_text().split("LABELS = {")[0])
 
 # --- the report: usability findings beside the defects ---
 with tempfile.TemporaryDirectory() as t:
