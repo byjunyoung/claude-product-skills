@@ -1,5 +1,13 @@
 # product
 
+## 0.9.1 — 2026-12-25
+
+- **The review reads a page that has no sections.** The usability track went section by section, so screens left loose on the page were never judged. They are read now, and the flow and component checks, which read sections only, are listed as not looked at instead of passing in silence
+- **The Korean rules follow the copy on the screen, not the language of the report.** With the report set to English, Korean screens lost their language rule
+- **The spec is looked up before anything is judged.** It used to be looked up only before a removal, so other findings could say no spec was read when there was one
+- **An accepted finding is called stale only when its layer is gone or its rule is switched off.** Exceptions are kept per file and a review reads one page, so "matched nothing" would have listed every exception on the other pages. Recording one now reads every settings file in use first, so a new entry cannot hide earlier ones
+- **The proof page breaks only the rules it lists.** Three of its details broke other rules as well, which would have marked a correct review as wrong
+
 ## 0.9.0 — 2026-12-25
 
 - **The rules track is proved by a test.** A page is seeded with one violation for every tag the four scripts can report, and run on the shipped defaults with no settings file. The test fails unless every seeded one is found and nothing else is, and a tag added to the scripts later fails it until it is seeded too. It also checks a page with no sections, and that an accepted finding moves out of the count

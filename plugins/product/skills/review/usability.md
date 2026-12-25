@@ -11,19 +11,23 @@ python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/criteria.py --locale <tag> <fi
 ```
 
 - `<fileKey>` is the Figma file's key. With it, the file's own block applies: a rule it switched off, a grade it changed, and its accepted places.
-- `<tag>` is `meta.language`. Where that is `auto`, use the language the screens' own text is written in (`ko` for Korean copy), since the language rules are about the copy on the screen, not about the conversation.
+- `<tag>` is the language the screens' own text is written in (`ko` for Korean copy), read from the page before the criteria are loaded. It is not `meta.language`: that setting is the language of the report, and the language rules are about the copy on the screen. A page whose copy is in two languages is run once per language, and a language rule is asked only of the screens written in it.
 - The result is `{ "criteria": [...], "exceptions": [...] }`. Each criterion carries `id`, `tier`, `rule`, `applies`, `look_at`, `why`, `source` and `severity`. Each exception is `{ id, node, reason, date }`.
 - A non-zero exit prints one line saying what is wrong in the settings or in a criteria file. Show that line and stop this track; the rules track's result still stands.
 
 ## 2. Read the screens
 
-For each section in scope:
+First find the spec (the document that says what to build), once, since several criteria's `look_at` read it and every finding names the entry it touches. `qa.baseline.prd` names it for this file as `{ type, ref }`; where `ref` is `null`, it is the spec this plugin writes, where `prd.target` says it lives. A `type` of `none` or `null` means there is none. Where one is found, read the entries for the screens in scope. Where none is, or it cannot be opened, the track still runs: every finding's spec entry reads `no spec read`, and the report says so under *not looked at*.
+
+Then, for each section in scope:
 
 1. Take **one screenshot of the whole section**, so screens are seen beside the ones they lead to.
 2. Read the section's frame tree with `get_metadata`: frame names, layer names, text, sizes and positions. Where a criterion's `look_at` asks for a number (a gap, a size, a count), read it from the tree, not from the picture.
 3. Take a second, closer screenshot of one screen only where its text is too small to read in the first.
 
 Screens in a section that `pages.exclude_sections` matches are not read, as in the rules track.
+
+**Frames in no section are still read.** A page with no sections at all, or with screens loose beside its sections, is judged on those frames: take the screenshot of each loose frame, or of the page where they are few, and read its tree the same way. The rules track reports them as `[membership]`; that is no reason for this track to skip them, and a page somebody has not organized yet is the one most in need of a second look.
 
 ## 3. Judge each criterion where it applies
 
@@ -55,9 +59,8 @@ A finding with a part missing is not ready to be reported. If the evidence canno
 
 A control that looks redundant on one screen is often the only way to do something that screen is not about. So before a finding recommends removing, hiding or merging anything:
 
-1. Find the spec. `qa.baseline.prd` names it for this file as `{ type, ref }`; where `ref` is `null`, it is the spec this plugin writes, where `prd.target` says it lives. `type` of `none` or `null` means there is none.
-2. Read the **background** of the entry the element belongs to: why it is there, and for whom.
-3. Say in the finding **where that job is done instead** once the element is gone. If nowhere, the recommendation is not to remove it.
+1. In the spec found in section 2, read the **background** of the entry the element belongs to: why it is there, and for whom.
+2. Say in the finding **where that job is done instead** once the element is gone. If nowhere, the recommendation is not to remove it.
 
 With no spec to read, keep the finding and say in it: `background not checked — no spec`. The person decides knowing that.
 
@@ -71,10 +74,12 @@ Do not stretch a criterion to cover an observation. A finding cites a rule that 
 
 An exception drops a finding only where **both** match: the criterion's id and the node id. The finding then moves to *Excepted*, carrying the recorded reason, and counts towards neither grade.
 
-An exception that can no longer do anything is **stale**, and is listed under *Stale exceptions* instead of being counted:
+An exception that can no longer do anything is **stale**, and is listed under *Stale exceptions* instead of being counted. The definition is the same for both tracks — the entries under `files.<fileKey>.criteria.exceptions` and those under `files.<fileKey>.lint.exceptions`:
 
 - its node id is not in the file any more (the layer was deleted, or redrawn and so has a new id);
-- its criterion is switched off, so there is nothing for it to except.
+- for a usability exception, its criterion is switched off, so there is nothing for it to except.
+
+An exception that matched no finding in this run is **not** stale for that reason. Exceptions are kept per file and a review reads one page, so most of them belong to pages not in scope. To tell, ask the file: one read-only `use_figma` call that runs `figma.getNodeByIdAsync(id)` for each exception's node id and returns the ids that came back `null`. Those are the stale ones. Run it once per review, for the exceptions of both tracks together.
 
 Recording one works as in the rules track (`rules.md`, *Exceptions*), with the entry under `files.<fileKey>.criteria.exceptions` as `{ id, node, reason, date }`: only when the person says so about a finding in this report, with a reason, behind a preview and a go. It is never proposed here.
 

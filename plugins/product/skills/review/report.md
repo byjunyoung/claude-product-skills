@@ -8,8 +8,8 @@ Read by `SKILL.md`, step 4. The two tracks rest on different kinds of evidence �
 2. **Rules** — the script findings by category (structure, inside a screen, flow, components, colour tokens), blocking first and warnings beneath them, never interleaved. Each line: tag, frame, one-line reason, and the job that repairs it in words. Then the missing required states (✋), kept apart from the script findings, each marked `type settled` or `type unclear`. Print every `note` a script returned, each on its own line.
 3. **Usability** — the findings, blocking first, each with its seven parts (`usability.md`, section 4). Then the observations, one line each.
 4. **Excepted** — every finding an exception let through, from either track, with its recorded reason and date.
-5. **Stale exceptions** — exceptions that matched nothing, and why (`usability.md`, section 7). Leave the heading out when there are none.
-6. **Not looked at, and why** — always present. What a track was not run on, a check a `null` setting skipped, a criterion that could not be judged from a still frame, a section the settings exclude, a spec that was not found, and the line that contrast and touch-target sizes are not measured.
+5. **Stale exceptions** — exceptions of either track whose layer is no longer in the file, or whose criterion is switched off, each with which of the two it is (`usability.md`, section 7). Leave the heading out when there are none.
+6. **Not looked at, and why** — always present. What a track was not run on, a check a `null` setting skipped, a criterion that could not be judged from a still frame, a section the settings exclude, a page with no section for the flow and component checks to read, a spec that was not found, and the line that contrast and touch-target sizes are not measured.
 7. **Verdict** — the last three lines, below.
 
 A track that was not asked for is named under *Not looked at* and its count line reads `not run`.

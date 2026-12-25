@@ -63,6 +63,25 @@ check("the rules track keeps its severity table", "## Severity" in rules and "| 
 check("the colour scan is answered here", 'MODE = "collect"' in rules or 'MODE="collect"' in rules)
 check("no retired setting is named", "guide_source" not in everything and "task_tracker" not in everything)
 
+# found by the whole-step review
+check("frames in no section are still read by the usability track", "in no section" in u)
+check("a track that had no section to read says so", "no section" in rules and "no section" in r)
+check("the language pack follows the screens' text, not the report language",
+      "`<tag>` is `meta.language`" not in u and "language the screens' own text is written in" in u)
+check("stale has one definition, for both tracks, and a way to check it",
+      "matched nothing" not in r and "getNodeByIdAsync" in u and "lint.exceptions" in u)
+check("the layer holding an exception list is found from every layer read",
+      "meta.layers" in rules and "--where" not in rules)
+check("the spec is found before anything is judged",
+      "qa.baseline.prd" in u and u.index("qa.baseline.prd") < u.index("## 3."))
+seeded, expected = text("proof/seeded-page.md"), text("proof/expected.md")
+ids = set(re.findall(r"^\| \d+ \| `([a-z-]+)`", expected, re.M))
+shipped = {p.stem for p in (REPO / "plugins" / "product" / "criteria").rglob("*.md")}
+check("the proof names eight shipped criteria", len(ids) == 8 and ids <= shipped, str(ids - shipped))
+check("the seeded page breaks only what it lists",
+      "몇 명이 사용하나요" not in seeded + expected and "badge" not in seeded + expected
+      and seeded.count("`취소`") == 1 and "입력 내용 반영하기" not in seeded + expected)
+
 print()
 print("FAIL — " + ", ".join(failures) if failures else "PASS")
 sys.exit(1 if failures else 0)

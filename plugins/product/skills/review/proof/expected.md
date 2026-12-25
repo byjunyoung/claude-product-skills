@@ -7,12 +7,12 @@ Written before any run, from `seeded-page.md`. A run is compared with this, not 
 | # | Criterion id | Frame | The evidence it should state |
 |---|---|---|---|
 | 1 | `empty-state-group` | `Bookings-Empty` | The picture and message are centred; the action `새 예약` is apart from them, at the top right |
-| 2 | `field-name-is-value-name` | `BookingForm-Default` | The field is named `몇 명이 사용하나요?`; the list's column for the same value is `인원` |
+| 2 | `field-name-is-value-name` | `BookingForm-Default` | The field is named `사용 규모`; the list's column for the same value is `인원` |
 | 3 | `short-placeholder` | `BookingForm-Default` | The `목적` placeholder holds four examples and an instruction |
-| 4 | `ko-punctuation` | `BookingForm-Default` | The help line joins three items with spaced middle dots: `예약 · 변경 · 취소` |
-| 5 | `standard-button-names` | `BookingForm-Default` | The button that saves is named `입력 내용 반영하기` |
+| 4 | `ko-punctuation` | `BookingForm-Default` | The help line joins three items with spaced middle dots: `회의실 · 날짜 · 시간` |
+| 5 | `standard-button-names` | `BookingForm-Default` | The button that saves is named `반영` |
 | 6 | `way-out` | `BookingForm-DeleteConfirm` | The dialog deletes something for good and offers only `삭제`: no cancel, no close |
-| 7 | `same-info-same-form` | `BookingDetail-Waiting` | `승인 대기` is plain grey text here and an amber badge in the list |
+| 7 | `same-info-same-form` | `BookingDetail-Waiting` | `승인 대기` is plain grey text here, and a clock with the word in the list |
 | 8 | `state-has-an-exit` | `BookingDetail-Waiting` | The notice says the booking is waiting, and not how the wait ends or what happens if no approval comes |
 
 Each finding carries all seven parts. The spec entry of each reads `no spec read`. Each recommended change is a decision, for example for 5: rename the button `저장`.
