@@ -4,8 +4,8 @@ Read by `SKILL.md`, step 4. The two tracks rest on different kinds of evidence �
 
 ## Order
 
-1. **Header** — the file's label or name, the page, the sections in scope, and which settings ran: `meta.profile`, and the layers the lookup read (`defaults only` when no `product.yaml` was found).
-2. **Rules** — the script findings by category (structure, inside a screen, flow, components, colour tokens), blocking first and warnings beneath them, never interleaved. Each line: tag, frame, one-line reason, and the job that repairs it in words. Then the missing required states (✋), kept apart from the script findings, each marked `type settled` or `type unclear`. Print every `note` a script returned, each on its own line.
+1. **Header** — the file's label or name, the page and its address, the date, the sections in scope, and which settings ran: `meta.profile`, and the layers the lookup read (`defaults only` when no `product.yaml` was found).
+2. **Rules** — the script findings by category (structure, inside a screen, flow, components, colour tokens), blocking first and warnings beneath them, never interleaved. Each line: tag, frame, node id, one-line reason, and the job that repairs it in words. Then the missing required states (✋), kept apart from the script findings, each marked `type settled` or `type unclear`. Print every `note` a script returned, each on its own line.
 3. **Usability** — the findings, blocking first, each with its seven parts (`usability.md`, section 4). Then the observations, one line each.
 4. **Excepted** — every finding an exception let through, from either track, with its recorded reason and date.
 5. **Stale exceptions** — exceptions of either track whose layer is no longer in the file, or whose criterion is switched off, each with which of the two it is (`usability.md`, section 7). Leave the heading out when there are none.
@@ -44,6 +44,7 @@ The report is written in `meta.language` (the language of the conversation when 
 
 Nothing is written unless the person asks.
 
+- **A task** — a finding that waits for a decision, another person or a build can become one with `/product:task`. The page's address, the date and the node id are in the report so that it can be found again. What can be repaired now goes to `/product:draw`.
 - **An exception** — when the person says a finding is intended. See *Exceptions* in `rules.md` and section 7 of `usability.md`.
 - **Observations kept** — when `criteria.observations` names a file (it does by default; `null` keeps none) and there were observations, ask once whether to keep them. On a go, append one line per observation to that file: the date, the file's label, the frame, and what was seen. Create the file if it is not there. Without a go, nothing is appended.
 - **A criterion proposed** — when that file now holds three lines about the same thing, say so and offer a draft criterion: a file in the format `${CLAUDE_PLUGIN_ROOT}/criteria/README.md` describes, shown in full in the conversation. The person places it in a folder their `criteria.extra_dirs` names. A criterion is never written into the plugin's own folder, and never added without being read.

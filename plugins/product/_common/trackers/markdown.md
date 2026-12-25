@@ -30,6 +30,7 @@ group: Notifications         # what task.hierarchy.parent_kind groups by
 status: Not started          # task.properties.status_initial on a new record
 priority: medium             # a value from task.properties.priority
 assignee: jane               # whatever string your team uses. task.assignee_map's left side is this string
+spec:                        # the spec entry it answers, once there is one
 start: 2026-08-01
 end: 2026-08-14
 ticket:                      # the key task.link_property names. empty until the task is filed
@@ -43,6 +44,12 @@ ticket:                      # the key task.link_property names. empty until the
 …                            # one row per task.context_rows, in that order
 
 ## Change summary
+
+## Definition of done           # written by /product:task publish --contract where there is no tracker,
+- [ ] …                         # under the names in task.contract.sections
+
+## QA checklist
+- [ ] …
 ```
 
 The header row `| | |` is there so the table renders; the label is the left column. The front

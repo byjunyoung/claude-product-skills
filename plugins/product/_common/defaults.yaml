@@ -366,12 +366,12 @@ adapters:
 task:
   record:                        # where the planning-side task lives
     type: markdown               # any type whose adapter answers as a record — notion and markdown ship. none or null = no record; with a mirror named, the tasks live in the tracker alone
-    ref:  "./tasks"              # a collection:// url, an owner/repo, or a directory. A relative
+    ref:  "./tasks"              # a collection:// url, or a directory. A relative
                                  # path resolves against the directory the skill runs in, and the
                                  # folder is created with the first record. Write it with its type; null stops a run that needs it
-    scope: members               # whose work the record list holds. members = only tickets with an
-                                 # assignee on assignee_map; a ticket held wholly by others has no record
-                                 # and is never created or synced. all, or null = every ticket in the mirror
+    scope: all                   # whose work the record list holds. all, or null = every ticket in the mirror.
+                                 # members = only tickets with an assignee on assignee_map, which it needs;
+                                 # a ticket held wholly by others then has no record and is never created or synced
   mirror:                        # the engineering-side copy, if there is one
     type: none                   # any type whose adapter answers as a mirror — github ships. none or null = one tracker
     ref:  null                   # the mirror's repository or project. null while type is none
@@ -583,9 +583,10 @@ task:
   # review happens: a condition and the step confirming it, split across two tickets,
   # cannot be checked against each other, and the coverage rule stops meaning anything.
   contract:
-    # Marked: a skill will not write a contract on this key inherited. Which ticket
+    # With a tracker, a skill will not write a contract on this key inherited. Which ticket
     # carries the binding sections changes what lands in your tracker, so publishing
-    # stops and names it until your own file says it.
+    # stops and names it until your own file says it. With no tracker the contract is
+    # written into the record, whatever this says.
     level: parent              # task | parent | none — none or null turns the contract off
 
     # Headings for the sections, written in the order this map is written — a tracker

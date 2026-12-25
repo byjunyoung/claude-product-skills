@@ -1,5 +1,16 @@
 # product
 
+## 0.16.0 — 2026-12-25
+
+- **`/product:task` turns a request into a task and says when it is finished.** With no settings file it writes a file per task in the project's folder
+- **Done conditions no longer need a tracker.** `publish --contract` writes them, with the steps that check them, into the task's own file. Before, a team without a tracker had nowhere to keep them
+- **A review finding can become a task.** The report now carries the page's address, the date and a layer id on every line, so the same finding is recognised the next time instead of being filed twice
+- Connecting a tracker asks for five settings, listed in one table. It stops only for the ones it cannot do without
+- A new task gets the group and the person that the check for missing fields asks for; it used to leave both out and then report them
+- A task with no group no longer has empty brackets in its ticket's title
+- `task.record.scope` starts at `all`. It was `members`, which cannot tell anybody apart until people are mapped
+- The rules about a design's saved version are one sentence: the person says which version. Nothing here saves one any more
+
 ## 0.15.0 — 2026-12-25
 
 - **`/product:plan` writes the spec.** It is the old spec skill in five short documents. The names of its sections, rows and columns are now the ones in the settings; six of them used to say one thing in the skill and another in the settings

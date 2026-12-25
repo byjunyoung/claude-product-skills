@@ -131,7 +131,7 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 | `sources.calendar_type` | `"google"` | default | `"google"` | The author leaves the old default in place |
 | `adapters.dirs` | `["~/.claude/pm-adapters", "./pm-adapters"]` | default | `["~/.claude/product-adapters", "./product-adapters"]` | Renamed with the step that moved the adapters |
 | `task.record.ref` | `"./tasks"` | default | `"./tasks"` | The author leaves the old default in place |
-| `task.record.scope` | `"members"` | default | `"members"` | The author's settings and the old default agree |
+| `task.record.scope` | `"members"` | default | `"all"` | `members` cannot tell anybody apart until `task.assignee_map` is filled in, and a fresh install has none |
 | `task.mirror.ref` | `null` | example | `null` | A repository name |
 | `task.link_property` | `"ticket"` | default | `"ticket"` | The author leaves the old default in place |
 | `task.design_heading` | `"Design changes"` | default | `"Design changes"` | A heading; the old one stays, because one team's ticket template decides any other |
