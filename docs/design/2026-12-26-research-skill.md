@@ -1,7 +1,8 @@
 # `/product:research`: a pool of methods, and studies designed from it
 
-Status: design, 2026-12-26. Nothing here is built. It waits on the author's approval before a plan
-is written.
+Status: approved by the author on 2026-12-26. Steps 1 and 2 of *Order of work* are built; the plan is
+`docs/superpowers/plans/2026-12-26-research-step1-choosing.md`, and the runs are in
+`plugins/product/skills/research/proof/`.
 
 Lines marked **(decided)** are the author's own choices from the 2026-12-26 conversation. Lines
 marked **(call)** were made by the drafting agent; each is cheap to change, and they are listed
@@ -89,7 +90,7 @@ need a public source each before they ship. **(call)**
 id: field-observation
 group: discover
 shows: does                  # does | says | both | neither (no user is met)
-answers: why                 # why | how-many | both
+tells: why                   # why | how-many | both
 phase: [discover, live]
 meets_users: true
 run_by: person               # person | claude | /product:review
@@ -123,8 +124,9 @@ The mistakes that spoil it, each with what to do instead.
 The records it produces, and the kit it needs: guide, sheet, task list, questionnaire, query.
 ```
 
-*Cannot answer* is the part that does the work. It is what keeps a survey from being asked why, and
-five sessions from being asked how many.
+*Cannot answer* is the part that does the work. It is what keeps a survey from being relied on for
+reasons, and five sessions from being asked how many. A survey with open questions does bring reasons,
+short ones that nobody can ask back about; its file says that, not that it brings none.
 
 **Numbers carry their condition.** "Five users" is a rule about finding problems in a qualitative
 usability test that is repeated after repairs. A file that gives the five without the rest fails the

@@ -32,9 +32,13 @@ allowed-tools: AskUserQuestion, Read, Write, Bash, Glob, Grep
 
 ## 1. The decision
 
-**No decision, no study.** What would be done differently for each likely answer? A request that gives the decision is not asked for it again; say in one line how it was understood.
+**No decision, no study.** What would be done differently for each likely answer? A request that gives the decision is not asked for it again; say in one line how it was understood. Where only *by whom* or *by when* is missing, leave it open, say so, and go on.
 
-If it is missing, ask that one thing and nothing else, with two to four decisions to choose from that fit what was said, and wait. No method is named before the answer. If nothing would change whatever came out, say that the study is not worth making, and stop. That is a result.
+If it is missing, ask that one thing, in the language of the request, with two to four decisions to choose from, the likeliest first and all of them marked as guesses. Then wait. No plan is made and no method recommended before the answer.
+
+**One thing does not wait: a method the person came with that cannot answer what they asked.** They may be about to spend their week on it. Read the pool (section 3), and above the question say in two or three sentences what that method cannot give here, what kind of thing could, and what theirs is still good for.
+
+If nothing would change whatever came out, say that the study is not worth making, and stop. That is a result.
 
 ## 2. The questions
 
@@ -45,7 +49,9 @@ Turn the decision into the few things that have to be known for it. **Two to fou
 | *why* or *how many* | a reason, or an amount |
 | *does* or *says* | what people do, or what they think and remember |
 
-Then look for what is known already, before planning to find it out: `research.dir`, `prd.precedent.archive_dir`, the spec, what the person gave. A question that is answered there is closed, with its source. What was searched and not found is said.
+Then look for what is known already, before planning to find it out: `research.dir` and `prd.precedent.archive_dir` (`python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py` prints the settings), the spec, what the person gave. A question that is answered there is closed, with its source. What was searched and not found is said.
+
+A question about the business rather than its users, such as what a fee brings in, belongs here when the decision turns on it.
 
 **Never fill a gap with a likely fact about the users.** A guess is written as a guess, and it is what the study tests.
 
@@ -68,11 +74,13 @@ It lists every method with what it is good for and what it cannot answer, as `re
 
 **Nothing in the pool fits**: say so, and name what kind of method would. A method from outside the pool may be suggested, marked *not in the pool*, with where it was read about.
 
+**What would happen if it were changed** is answered by none of the methods that look at today. Say so under *not known*, and never let the plan sound as if it covered that.
+
 **Numbers.** How many people, how long, how many replies: from the method's file with its condition, or marked as an estimate for this plan, with what would change it. Never a bare number that sounds like a rule.
 
 ## What to show
 
-In this order, short enough to read in one sitting, in the language of the request:
+**The first line is the answer**: what is recommended, and by when it can be decided. Under it, in this order and in the language of the request:
 
 ```
 [decision]    what is decided with this, by whom, by when; what each likely answer would lead to
@@ -84,9 +92,11 @@ In this order, short enough to read in one sitting, in the language of the reque
 [need]        what the person has to provide: access, permission, names
 ```
 
+One screen or two, not four. A part that has one thing to say is one line; a fact is said in one part and not repeated in the next. The detail of the method, the days and the questions goes into `study.md`, not here. If they asked for something this skill does not make yet, say it just above the question.
+
 Then ask which way to go: the pair, one of the two, or something else, with the recommendation first. One question.
 
-**The person chooses. Then write `study.md`** with what was chosen, in `{research.dir}/{YYYY-MM-DD}-{name}/`. With `research.dir` not set, ask once where, offering the current folder. The name is short, lowercase, hyphenated. A file that is there already is shown before it is changed.
+**The person chooses. Then write `study.md`** with what was chosen, in `{research.dir}/{YYYY-MM-DD}-{name}/`. With `research.dir` not set, ask where once the choice is made, offering the current folder. The name is short, lowercase, hyphenated. A file that is there already is shown before it is changed.
 
 ## Personal data
 
