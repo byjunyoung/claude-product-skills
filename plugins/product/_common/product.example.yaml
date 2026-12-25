@@ -34,7 +34,7 @@
 #   section_gap_same_row: 200
 ##   between one domain's row of sections and the next
 #   domain_row_gap: 400
-##   smallest and largest padding around the content when a section is resized
+##   room around the content when a section is resized: left and right, then above and below
 #   section_resize_margin: [60, 140]
 
 ## The width of your side navigation and the height of your top bar. What lies inside that

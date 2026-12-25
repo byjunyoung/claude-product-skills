@@ -97,12 +97,23 @@ test("absorb brings a loose frame in, and leaves one already in the section alon
   assert.deepStrictEqual(await absorbInto(g, home, [g, home]), [10, 20]);
 });
 
-test("resizeSection uses both margins, and none when none is set", onlyProduct, async () => {
-  for (const [margin, w, h] of [[[10, 20], 200, 120], [null, 180, 80]]) {
-    const s = sec("S", 0, 0, 1, 1); s.parent = { children: [s] };
-    (await PREP({ layout: { section_resize_margin: margin } }, { currentPage: s.parent })).resizeSection(s, 180, 80);
+test("resizeSection reaches past the far edge of what the section holds, wherever that starts", onlyProduct, async () => {
+  for (const [margin, w, h] of [[[10, 20], 1530, 1000], [null, 1520, 980]]) {
+    const s = sec("S", 0, 0, 1, 1, [{ type: "FRAME", name: "A", x: 80, y: 80, width: 1440, height: 900 }]);
+    s.parent = { children: [s] };
+    (await PREP({ layout: { section_resize_margin: margin } }, { currentPage: s.parent })).resizeSection(s);
     assert.deepStrictEqual([s.width, s.height], [w, h]);
   }
+});
+
+test("renumber leaves excluded sections and their numbers alone", onlyProduct, async () => {
+  const list = [sec("01. A", 0, 0, 9, 9), sec("90. Old", 0, 2000, 9, 9), sec("05. B", 0, 4000, 9, 9)];
+  const { renumber } = await PREP({ pages: { exclude_sections: ["Old"] } }, { currentPage: { children: list } });
+  const plan = renumber(true);
+  assert.deepStrictEqual(list.map((s) => s.name), ["01. A", "90. Old", "05. B"]);
+  assert.deepStrictEqual(plan.renamed, [{ node: "id:05. B", from: "05. B", to: "02. B" }]);
+  renumber();
+  assert.deepStrictEqual(list.map((s) => s.name), ["01. A", "90. Old", "02. B"]);
 });
 
 test("a null style leaves the property alone", onlyProduct, async () => {

@@ -32,6 +32,14 @@ async function batch(jobs, plan, dryRun, key) {
 }
 const nodeOf = id => figma.getNodeByIdAsync(id);
 const GONE = "not in this file any more — run the review again";
+/** Why a node cannot be worked on, or nothing. Every call starts on the file's first page, and a node on
+ *  another page is still found by its id, while the arrows and names around it are not. */
+function unfit(n) {
+  if (!n) return GONE;
+  let p = n;
+  while (p && p.type !== "PAGE") p = p.parent;
+  if (p && p.id !== figma.currentPage.id) return `it is on the page ${p.name}: set that page as the current one first`;
+}
 
 /** An instance's properties: { key, name, type, value, default }. The key carries an #id the review leaves
  *  out, because the id differs per file. */
@@ -50,7 +58,7 @@ async function propertiesOf(id) {
 function setProperty(jobs, dryRun) {
   return batch(jobs, async ({ node, name, value }) => {
     const n = await nodeOf(node);
-    if (!n) return { why: GONE };
+    if (unfit(n)) return { why: unfit(n) };
     if (n.type !== "INSTANCE") return { why: "not a component instance" };
     const props = await propertiesOf(node);
     const hit = props.filter(p => p.key === name).concat(props.filter(p => p.key !== name && p.name === name));
@@ -85,9 +93,9 @@ async function collectionsUnder(n) {
 function setMode(jobs, dryRun) {
   return batch(jobs, async ({ node, collection, mode }) => {
     const n = await nodeOf(node);
-    if (!n) return { why: GONE };
-    const cols = await collectionsUnder(n), hit = cols.filter(c => c.name === collection);
-    if (hit.length !== 1) return { why: `${hit.length ? "more than one collection is" : "no colour here is bound to a collection"} called ${collection}; bound here: ${cols.map(c => c.name).join(", ") || "none"}` };
+    if (unfit(n)) return { why: unfit(n) };
+    const cols = await collectionsUnder(n), hit = cols.filter(c => c.id === collection || c.name === collection);
+    if (hit.length !== 1) return { why: `${hit.length ? "more than one collection is" : "no colour here is bound to a collection"} called ${collection}; bound here: ${cols.map(c => `${c.name} (${c.id})`).join(", ") || "none"}` };
     const m = hit[0].modes.find(x => x.name === mode);
     if (!m) return { why: `${collection} has no mode ${mode}; it has ${hit[0].modes.map(x => x.name).join(", ")}` };
     return { say: { node, collection, mode }, write: () => n.setExplicitVariableModeForCollection(hit[0], m.modeId) };
@@ -100,9 +108,9 @@ function setMode(jobs, dryRun) {
 async function spread(parentId, gap, dryRun) {
   const p = await nodeOf(parentId);
   const no = why => ({ moved: [], refused: [{ node: parentId, why }] });
-  if (!p) return no(GONE);
+  if (unfit(p)) return no(unfit(p));
   if (gap == null) return no("no gap given: use layout.frame_gap, the gap its other children have, or ask");
-  if (p.layoutMode && p.layoutMode !== "NONE") return no("it has auto-layout, which decides where its children go: change its spacing instead");
+  if ("layoutMode" in p && p.layoutMode !== "NONE") return no("it has auto-layout, which decides where its children go: change its spacing instead");
   const kids = p.children.filter(c => p.type !== "SECTION" || ["COMPONENT", "COMPONENT_SET", "FRAME"].includes(c.type))
     .map(n => ({ n, x: n.x, y: n.y, w: n.width, h: n.height })).sort((a, b) => a.y - b.y || a.x - b.x);
   const reach = k => Math.max(...kids.map(c => c[k])) - Math.min(...kids.map(c => c[k]));
@@ -134,29 +142,35 @@ const sameLine = kids => {
 };
 
 /** Renames layers. A screen's name is what arrows, their labels and state lines hold on to, so those that
- *  name it are renamed with it, in the same call, and listed with it. */
-function rename(jobs, dryRun) {
+ *  name it are renamed with it, in the same call, and listed with it. Where two screens share the old name, no
+ *  line says which of them it means: those are left as they are and returned in `lines`, to be asked about. */
+async function rename(jobs, dryRun) {
   const sections = [], walk = l => { for (const s of l) if (s.type === "SECTION") { sections.push(s); walk(s.children); } };
   walk(figma.currentPage.children);
   const placed = sections.flatMap(s => s.children);
-  const isScreen = n => placed.includes(n) && n.type === "FRAME";
+  const isScreen = n => n.type === "FRAME" && placed.some(c => c.id === n.id);
+  const shared = name => placed.filter(c => c.type === "FRAME" && c.name === name).length > 1;
   // Every new name is known before any line is read, so two screens can trade names.
-  const names = new Map(jobs.map(j => [placed.find(n => n.id === j.node), j.name]).filter(([n]) => n && isScreen(n)).map(([n, to]) => [n.name, to]));
-  const lines = placed.filter(n => n.name.includes(ARROW_D) || n.name.startsWith(STATE_P)).map(n => {
+  const screens = jobs.map(j => [placed.find(n => n.id === j.node), j.name]).filter(([n]) => n && isScreen(n)).map(([n, to]) => [n.name, to]);
+  const names = new Map(screens.filter(([from]) => !shared(from))), unclear = new Set(screens.map(([from]) => from).filter(shared));
+  const all = placed.filter(n => n.name.includes(ARROW_D) || n.name.startsWith(STATE_P)).map(n => {
     const pre = [LABEL_P, STATE_P].find(x => n.name.startsWith(x)) || "", d = pre === STATE_P ? CHAIN_D : ARROW_D;
     const ends = n.name.slice(pre.length).split(d).map(x => x.trim());
     return { n, ends, to: pre + ends.map(x => (names.has(x) ? names.get(x) : x)).join(d) };
-  }).filter(l => l.to !== l.n.name && l.ends.some(x => names.has(x)));
-  return batch(jobs, async ({ node, name }) => {
+  });
+  const ask = all.filter(l => l.ends.some(x => unclear.has(x))).map(l => l.n);
+  const lines = all.filter(l => l.to !== l.n.name && l.ends.some(x => names.has(x)));
+  const out = await batch(jobs, async ({ node, name }) => {
     const n = await nodeOf(node);
-    if (!n) return { why: GONE };
+    if (unfit(n)) return { why: unfit(n) };
     if (!name || !name.trim()) return { why: "the new name is empty" };
     if (node.includes(";")) return { why: "it belongs to a component: rename it where the component is made" };
     const wanted = c => (jobs.find(j => j.node === c.id) || c).name;
-    const twin = isScreen(n) && placed.find(c => c !== n && c.type === "FRAME" && wanted(c) === name);
+    const twin = isScreen(n) && placed.find(c => c.id !== n.id && c.type === "FRAME" && wanted(c) === name);
     if (twin) return { why: `${twin.id} is called ${name} too, and arrows find a screen by its name` };
     const mine = lines.splice(0).map(l => ({ ...l, from: l.n.name }));          // written once, with the first job
     return { say: [{ node, from: n.name, to: name }, ...mine.map(l => ({ node: l.n.id, from: l.from, to: l.to }))],
              write: () => { n.name = name; for (const l of mine) l.n.name = l.to; } };
   }, dryRun, "renamed");
+  return { ...out, lines: ask.map(n => ({ node: n.id, name: n.name })) };
 }

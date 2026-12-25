@@ -116,7 +116,7 @@ const PATHS = (cfg, sections) => {
 };
 const fr = (name, x, y) => ({ type: "FRAME", name, x, y, width: 100, height: 100 });
 const secAt = (name, x, y, ...children) => {
-  const s = { type: "SECTION", name, x, y, children, absoluteTransform: [[1, 0, x], [0, 1, y]], appendChild(v) { this.vector = v; } };
+  const s = { id: name, type: "SECTION", name, x, y, children, absoluteTransform: [[1, 0, x], [0, 1, y]], appendChild(v) { this.vector = v; } };
   for (const c of children) c.absoluteTransform = [[1, 0, x + c.x], [0, 1, y + c.y]];
   return s;
 };
@@ -148,6 +148,30 @@ test("trunkElbow goes left, and with no trunk set turns halfway", onlyProduct, a
   const t = secAt("T", 0, 0, fr("a", 0, 0), fr("b", 500, 300));
   await PATHS({ arrows: { ...STYLED.arrows, trunk: null } }, [t]).trunkElbow(t, "a", "b");
   assert.strictEqual(t.vector.x + t.vector.vectorNetwork.vertices[1].x, 300);
+});
+
+test("trunkElbow refuses a target that is not beside the source", onlyProduct, async () => {
+  const s = secAt("S", 0, 0, fr("a", 0, 0), fr("b", 50, 300));
+  await assert.rejects(PATHS(STYLED, [s]).trunkElbow(s, "a", "b"), /beside/);
+});
+
+test("lookOf follows a line's look and leaves dashes to what the new line means", onlyProduct, async () => {
+  const s = secAt("S", 0, 0, fr("a", 0, 0), fr("b", 500, 0));
+  const figma = { currentPage: { children: [s] }, createVector: () => ({ async setVectorNetworkAsync(n) { this.vectorNetwork = n; } }) };
+  const { arrow, stateLink, lookOf } = new Function("CFG", "figma", SRC + "\nreturn { arrow, stateLink, lookOf };")(STYLED, figma);
+  await arrow(s, "a --> b", [[0, 0], [9, 0]], { stroke: { color: { r: 1, g: 0, b: 0 }, weight: 5 } });
+  const look = lookOf(s.vector);
+  await arrow(s, "a --> c", [[0, 0], [9, 0]], { dashed: true, stroke: look });
+  assert.deepStrictEqual([s.vector.strokeWeight, s.vector.dashPattern], [5, [12, 8]]);
+  s.children.push({ ...fr("d", 0, 300), absoluteTransform: [[1, 0, 0], [0, 1, 300]] });
+  await stateLink(s, "a", "d", { stroke: look });
+  assert.deepStrictEqual(s.vector.dashPattern, [12, 8]);
+});
+
+test("hits sees frames in the sections an arrow crosses", onlyProduct, () => {
+  const s1 = secAt("S1", 0, 0, fr("a", 0, 0)), s2 = secAt("S2", 1000, 0, fr("mid", 0, 0)), s3 = secAt("S3", 2000, 0, fr("b", 0, 0));
+  const hits = new Function("CFG", "figma", SRC + "\nreturn hits;")(STYLED, { currentPage: { children: [s1, s2, s3] } });
+  assert.deepStrictEqual(hits(s1, [[100, 50], [1988, 50]], ["a", "b"]), ["mid"]);
 });
 
 test("detour with neither a corridor nor a trunk says what it needs", onlyProduct, async () => {

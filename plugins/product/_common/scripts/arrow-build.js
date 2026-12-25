@@ -112,6 +112,15 @@ function styleOf(vector) {
   };
 }
 
+/** What a new line takes from one already on the page: its colour, weight and opacity, for opts.stroke. Not its
+ *  dashes — solid or dashed says what the new line means, and styleOf()'s stroke would copy the old one's. */
+function lookOf(vector) {
+  const st = styleOf(vector);
+  if (!st) return {};
+  const { dash, ...look } = st.stroke;
+  return look;
+}
+
 /* ── Three path patterns ─── */
 
 /** 1) Straight — when the cross-axis coordinates match. Leaves by the side the target is on: right or
@@ -130,6 +139,7 @@ async function straight(section, fromName, toName, opts) {
  *  it is arrows.trunk away from the source, or halfway to the target where that is null. */
 async function trunkElbow(section, fromName, toName, trunkX, opts) {
   const s = find(section, fromName), d = find(section, toName);
+  if (d.x < s.r && d.r > s.x) throw new Error(`${toName} is not beside ${fromName}: use straight, or detour where something is in the way`);
   const left = d.r <= s.x, from = left ? s.x : s.r, to = left ? d.r + GAP : d.x - GAP;
   const tx = trunkX != null ? trunkX : TRUNK != null ? from + (left ? -TRUNK : TRUNK) : (from + (left ? d.r : d.x)) / 2;
   return arrow(section, arrowName(fromName, toName),
@@ -192,12 +202,20 @@ async function stateLink(section, fromName, toName, opts) {
   return v.id;
 }
 
-/** Whether the path crosses another frame. Judge with straight first, and on a hit promote to trunkElbow or detour. */
+/** Whether the path crosses another frame, in this section or any other the path runs over. Judge with straight
+ *  first, and on a hit promote to trunkElbow or detour. */
 function hits(section, pts, exclude) {
   const skip = new Set(exclude || []);
-  const rects = section.children
-    .filter(c => c.type === "FRAME" && !c.name.startsWith(LABEL_P) && !skip.has(c.name))
-    .map(c => ({ name: c.name, x: c.x, y: c.y, r: c.x + c.width, b: c.y + c.height }));
+  const rects = [];
+  const take = (s, dx, dy) => { for (const c of s.children)
+    if (c.type === "FRAME" && !c.name.startsWith(LABEL_P) && !skip.has(c.name))
+      rects.push({ name: c.name, x: c.x + dx, y: c.y + dy, r: c.x + dx + c.width, b: c.y + dy + c.height }); };
+  take(section, 0, 0);
+  const walk = list => { for (const s of list) if (s.type === "SECTION") {
+    if (s.id !== section.id) take(s, s.absoluteTransform[0][2] - section.absoluteTransform[0][2], s.absoluteTransform[1][2] - section.absoluteTransform[1][2]);
+    walk(s.children);
+  } };
+  walk(figma.currentPage.children);
   const out = [];
   for (let i = 1; i < pts.length; i++) {
     const sx = Math.min(pts[i-1][0], pts[i][0]), sr = Math.max(pts[i-1][0], pts[i][0]);

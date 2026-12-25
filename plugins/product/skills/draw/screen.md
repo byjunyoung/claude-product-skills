@@ -23,7 +23,7 @@ return { createdNodeIds: [clone.id], removed: stub && stub.id }
 ```
 
 - **A stub's name and place are kept exactly.** Arrows were drawn to that name. For a new screen, take the screen part of the name from the one it came from
-- **Name the colour mode on the clone** (`setMode` in `repair-ops.js`) where the page it came from had set one. Off that page the screen falls back to the default, dark on light
+- **Name the colour mode on the clone** (`setMode` in `repair-ops.js`, in a call of its own) where the page it came from had set one. Off that page the screen falls back to the default, dark on light
 - The clone brings its source's typed colours too: `bind.md`
 
 ## 2. Follow how this file arranges things
@@ -52,7 +52,7 @@ Then the file's own words for the same kind of message, then the running product
 Most of a screen is known even when one fact is not. Draw it, put a plausible value where the open fact goes, and pin the question to that layer:
 
 ```js
-node.annotations = [{ labelMarkdown: `TBD (needs confirmation): ${question}` }]
+node.annotations = [...node.annotations, { labelMarkdown: `TBD (needs confirmation): ${question}` }]
 ```
 
 **One kind of annotation, and this is it.** The same words as in a stub, so one search finds every open question in the file. No category. Nothing else is explained in a pin: where a button leads is the arrow, the rule is the spec, how to build it is the ticket. A clone's pins are cleared in the call that makes it, on the layers inside it too: they are last round's.

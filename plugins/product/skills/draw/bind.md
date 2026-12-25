@@ -43,7 +43,7 @@ A large page is split by section or by colour, each part with its own dry run, p
 ## 4. Check
 
 - Scan again in the default mode. No colour that was mapped is left, but for the layers in `skipped`
-- `bound` matches the preview's `wouldBind`. Any difference is in `skipped`, with its reason; one that is not is a fault to report
+- `bound` matches the preview's `wouldBind`, plus the `unchecked` ones that turned out to fit. Any other difference is in `skipped`, with its reason; one that is not is a fault to report
 - `changed` lists what looks different now, and each was accepted
 
 Reported and left: colours inside components, colours that come from a style, arrows, labels and stubs, hidden layers, excluded sections.

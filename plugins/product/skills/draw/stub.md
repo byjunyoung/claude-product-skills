@@ -6,8 +6,8 @@ Uses `${CLAUDE_PLUGIN_ROOT}/_common/scripts/prep-ops.js`: the CFG line, the whol
 |---|---|
 | `createSection(name, x, y, w, h)` | A section in `section_style`, sent behind everything so it covers nothing |
 | `absorb([[frameId, sectionId], …])` | Moves frames into a section, keeping each where it is on the canvas. Set the new position after |
-| `resizeSection(section, w, h)` | Resizes around content of that size plus `layout.section_resize_margin`, and returns the neighbours it now covers. An empty list is what you want |
-| `renumber()` | Gives the `NN.` numbers again in canvas order |
+| `resizeSection(section)` | Fits the section to what it holds, plus `layout.section_resize_margin`, and returns the neighbours it now covers. An empty list is what you want. `w, h` after it make room for content still to come |
+| `renumber(dryRun)` | Gives the `NN.` numbers again in canvas order, passing over excluded sections and protected numbers. `renumber(true)` only lists the new names, for the preview |
 | `placeholder(section, name, desc, w, h, x, y)` | A dashed frame in `placeholder_style` |
 
 `absorb` groups the frame inside the section and ungroups it. `appendChild` checks fonts, and refuses a frame holding text in a font that is only on somebody's computer; this way does not. If it is refused even so, move the frame over the section, select it, and ask the person to nudge it: Figma takes it in.
@@ -29,9 +29,10 @@ column     the states of one screen, straight down under it, nothing between
 
 - **States of one screen stay together.** A dialog that opens from the screen goes to the next column or row, never between the screen and its states: the line joining them is straight and would run through it
 - The gap between stacked states is `layout.frame_gap`; when that is `null`, the gap the section already has; when it has none, ask. **Never 0: a line joining two frames that touch has no length**
+- Where a labelled arrow runs between two columns, the space between the screens is at least `arrows.trunk` plus `arrows.trunk_to_target_min`, whatever the other gaps are.
 - Columns are `layout.column_grid` apart. Sections of one area share a row, tops level, `layout.section_gap_same_row` apart; the next area starts a row below, by `layout.domain_row_gap`. A `null` one is measured off what is there, and said in the preview
 - **When arrows cross or run long, move the screens**, not the arrows
-- A section does not grow by itself. Resize it after adding to it, and if it now covers a neighbour, push that neighbour along by the row's gap and check again
+- A section does not grow by itself. Resize it after adding to it (with `layout.section_resize_margin` at `null` there is no margin: measure the one the page uses, and pass the size with it added), and if it now covers a neighbour, push that neighbour along by the row's gap and check again
 
 ## States that repeat on many screens
 

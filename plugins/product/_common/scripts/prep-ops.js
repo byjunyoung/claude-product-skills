@@ -62,10 +62,16 @@ async function absorb(jobs) {
  *  Sections do not auto-resize. The most common accident when growing one to fit a placeholder is
  *  invading the row below or beside. All four edges have to be checked — vertical alone misses it.
  *  The neighbours are the sections in the same parent, whether that is the page or another section:
- *  their x/y share one coordinate space, so a nested section is checked against its own siblings. */
+ *  their x/y share one coordinate space, so a nested section is checked against its own siblings.
+ *  The section reaches the margin past the far edge of what it holds, and never less. contentW and contentH
+ *  are optional: room for content of that size that is not there yet. */
 function resizeSection(section, contentW, contentH) {
   const [side, end] = LO.section_resize_margin || [0, 0];       // left and right · above and below
-  section.resizeWithoutConstraints(contentW + side * 2, contentH + end * 2);
+  const kids = section.children || [];
+  const w = Math.max(contentW != null ? contentW + side * 2 : 0, ...kids.map(c => c.x + c.width + side));
+  const h = Math.max(contentH != null ? contentH + end * 2 : 0, ...kids.map(c => c.y + c.height + end));
+  if (!w || !h) throw new Error(`${section.name} is empty: give the size to make room for`);
+  section.resizeWithoutConstraints(w, h);
   const T = { x: section.x, y: section.y, r: section.x + section.width, b: section.y + section.height };
   return section.parent.children
     .filter(c => c.type === "SECTION" && c.id !== section.id)
@@ -74,21 +80,24 @@ function resizeSection(section, contentW, contentH) {
 }
 
 /** Renumbering — reassigns NN. in canvas order (row-major).
- *  Protected ranges (numbers slated for deprecation, say) are left alone.
+ *  Protected ranges (numbers slated for deprecation, say) and excluded sections are left alone, as the
+ *  structure audit leaves them. renumber(true) returns the new names and writes nothing.
  *  Top-level sections only, on purpose: the NN. number is a page-level convention, one sequence
  *  down the canvas, and a section nested inside one is part of that feature, not a new number. */
-function renumber() {
+function renumber(dryRun) {
   const BUCKET = LO.row_bucket || 1;
-  const PROT = PG.protected_numbers || [];
+  const PROT = PG.protected_numbers || [], EXCLUDE = (PG.exclude_sections || []).map(p => new RegExp(p));
   const sections = figma.currentPage.children
-    .filter(c => c.type === "SECTION" && /^\d+\./.test(c.name) && !PROT.some(p => c.name.startsWith(p)))
+    .filter(c => c.type === "SECTION" && /^\d+\./.test(c.name) && !PROT.some(p => c.name.startsWith(p)) && !EXCLUDE.some(r => r.test(c.name)))
     .sort((a, b) => (Math.round(a.y / BUCKET) - Math.round(b.y / BUCKET)) || (a.x - b.x));
-  const mutatedNodeIds = [];
+  const renamed = [];
   sections.forEach((s, i) => {
-    const next = s.name.replace(/^\d+\./, String(i + 1).padStart(2, "0") + ".");
-    if (next !== s.name) { s.name = next; mutatedNodeIds.push(s.id); }
+    const from = s.name, to = from.replace(/^\d+\./, String(i + 1).padStart(2, "0") + ".");
+    if (to === from) return;
+    renamed.push({ node: s.id, from, to });
+    if (!dryRun) s.name = to;
   });
-  return { mutatedNodeIds, renamed: mutatedNodeIds.length };
+  return { renamed };
 }
 
 /** A placeholder frame. Make it a child of the right section at creation time —

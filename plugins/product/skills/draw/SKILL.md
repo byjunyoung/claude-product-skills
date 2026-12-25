@@ -47,18 +47,19 @@ repair   repair.md   each finding of a review, and which of the above fixes it
 - **Load `figma:figma-use`** before any `use_figma` call, and `figma:figma-generate-design` with it before the first one that writes; name both in that call's `skillNames`. From the second this skill takes the finding of components and the editing of a screen that exists. It does not take the page-level wrapper or building from HTML: the screen is cloned, so it already exists.
 - **Settings**: `python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py --js <fileKey>` prints the one line, `const CFG = {...};`, that every script takes first. A non-zero exit prints one line; show it and stop. A setting of `null` is one the file has not decided. Where the work needs it, use what the file already does, or ask; never a number of your own.
 - **Seat**: call `whoami` once. With only View seats, say before planning anything that this file can be read and not changed, and stop. With mixed seats go on, and if the first write is refused for permission, report the seats and stop: no retry changes it.
-- **The page**: one matching `pages.readonly` is refused, for all five kinds of work. Sections matching `pages.exclude_sections` and numbers in `pages.protected_numbers` are not touched. On a page matching `pages.free`, section and layout rules are relaxed; everything about drawing still holds.
+- **Each call starts on the file's first page**, whatever the last one did. Put `await figma.setCurrentPageAsync(await figma.getNodeByIdAsync("<page id>"));` before anything else, and use one script file per call: they share names, and two together do not run.
+- **The page**: one matching `pages.readonly` is refused, for all five kinds of work. Sections matching `pages.exclude_sections` and numbers in `pages.protected_numbers` are not touched. On a page matching `pages.free`, section and layout rules are relaxed; everything about drawing still holds. One that matches none of these and not `pages.strict` either: ask, once, whether the section and layout rules apply here.
 
 ## Procedure
 
-1. **Read.** The target, its section, the screens beside it, and what is already there: a stub, arrows with the names about to be made, an earlier attempt. For `repair`, the review's findings, or run `/product:review` first.
+1. **Read.** The target, its section, the screens beside it, and what is already there: a stub, arrows with the names about to be made, an earlier attempt. For `screen`, the parts the design system has too (`search_design_system`): the preview names what will be used. For `repair`, the review's findings, or run `/product:review` first.
 2. **Agree the direction**, where the work changes how a screen looks or behaves. Run `/product:sketch` first, through the Skill tool, and come back when the person says yes. Skip this when it is already agreed in this conversation, or when the stub and the screen it comes from leave nothing to picture.
 3. **Preview.** Every layer that will be added, changed, moved or removed, by name: the tables the companion documents describe, in one message. What a script would do comes from its dry run where it has one. Guesses are marked as guesses, and what is still open is listed.
 4. **Go.** Nothing is written before it, and it covers what was shown. If the work turns out to need more, preview that and ask again.
 5. **Write**, in the order stub → screen → wire → bind, only the parts asked for. Read every position live, inside the script that uses it: the person may have moved things since the preview. Return the ids of what was made or changed, and check them before the next call builds on them.
 6. **Review.** Run `/product:review` on the sections touched, through the Skill tool, and repair what this run caused. Then look once at a picture of the whole section.
 
-**Binding after drawing in the same run has a preview and a go of its own**: the colours it would bind came in with the clone, and were not there to show the first time. Everything else in a run shares one.
+**Colours that came in with a clone are bound behind a preview and a go of their own**, since they were not there to show the first time. Everything else in a run shares one, colours that were already on the page included.
 
 ## When a run is finished
 
@@ -73,6 +74,7 @@ repair   repair.md   each finding of a review, and which of the above fixes it
 
 - **A finding that was there before is reported, not repaired**, unless repairing it was the request. Take the review before writing when the page is not known to be clean, so the two can be told apart.
 - **A finding that needs a person's decision does not keep the run open.** It is listed as open, with the question.
+- **A stub does not clear a missing state.** The review goes on counting it until the screen is drawn, so the verdict can stay `BLOCKED` at the end of a run that did all it could. Say which question it waits on.
 - **A new screen nothing links to** is connected in the same run when it is known how a person gets there. When it is not, the preview asks. A stub is a screen too.
 - A review with no findings says nothing about what was never drawn. Say per screen which required states are drawn, stubbed and missing.
 

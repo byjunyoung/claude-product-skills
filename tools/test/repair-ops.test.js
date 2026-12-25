@@ -98,7 +98,7 @@ test("setMode refuses a mode or a collection that is not there, and says what is
 
 // ── Things that cover each other ──
 const part = (id, x, y, w = 100, h = 40, type = "COMPONENT") => ({ type, id, name: id, x, y, width: w, height: h });
-const holder = (type, children, more = {}) => ({ type, id: "p", name: "p", layoutMode: "NONE", width: 120, height: 60, children,
+const holder = (type, children, more = {}) => ({ type, id: "p", name: "p", ...(type === "SECTION" ? {} : { layoutMode: "NONE" }), width: 120, height: 60, children,
   resizeWithoutConstraints(w, h) { this.width = w; this.height = h; }, ...more });
 const covers = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 
@@ -134,7 +134,7 @@ const flowPage = () => {
   const chain = { type: "VECTOR", id: "1:5", name: "[state] Home ~ Home-Empty" };
   const s = { type: "SECTION", id: "s", name: "01. S", children: [a, b, line, pill, chain] };
   for (const c of s.children) c.parent = s;
-  const page = { type: "PAGE", children: [s] }; s.parent = page;
+  const page = { type: "PAGE", id: "0:1", children: [s] }; s.parent = page;
   return { a, b, line, pill, chain, page, nodes: [s, ...s.children] };
 };
 
@@ -160,6 +160,31 @@ test("two screens can trade names, and two cannot take the same one", async () =
   assert.deepStrictEqual([p.a.name, p.b.name, p.line.name], ["Login-Default", "Home", "Home --> Login-Default"]);
   const out = await rename([{ node: "1:1", name: "Same" }, { node: "1:2", name: "Same" }], false);
   assert.match(out.refused[0].why, /1:[12]/);
+});
+
+test("renaming one of two screens with the same name leaves the lines, and says which they are", async () => {
+  const p = flowPage(), other = part("2:1", 900, 0, 100, 100, "FRAME");
+  other.name = "Login-Default"; other.parent = p.page.children[0]; p.page.children[0].children.push(other);
+  const out = await load([...p.nodes, other], { page: p.page }).rename([{ node: "2:1", name: "Signup-Default" }], false);
+  assert.deepStrictEqual([other.name, p.b.name, p.line.name], ["Signup-Default", "Login-Default", "Login-Default --> Home"]);
+  assert.deepStrictEqual(out.lines, [{ node: "1:3", name: "Login-Default --> Home" }, { node: "1:4", name: "[label] Login-Default --> Home" }]);
+});
+
+test("a node on another page is refused, not half done", async () => {
+  const p = flowPage(), elsewhere = { type: "PAGE", id: "0:2", name: "Cover", children: [] };
+  const out = await load(p.nodes, { page: elsewhere }).rename([{ node: "1:1", name: "Home-Default" }], false);
+  assert.match(out.refused[0].why, /page/);
+  assert.strictEqual(p.a.name, "Home");
+});
+
+test("setMode takes a collection's id where two share a name", async () => {
+  const s = screen("1:2");
+  s.children.push({ type: "TEXT", id: "x", name: "x", strokes: [], fills: [{ type: "SOLID", boundVariables: { color: { id: "v2" } } }] });
+  const two = [...COLS, { id: "c2", name: "Theme", modes: [{ modeId: "m9", name: "Dark" }] }], vars = [...VARS, { id: "v2", variableCollectionId: "c2" }];
+  const { setMode } = load([s], { collections: two, variables: vars });
+  assert.match((await setMode([{ node: "1:2", collection: "Theme", mode: "Dark" }], false)).refused[0].why, /c1.*c2/);
+  await setMode([{ node: "1:2", collection: "c2", mode: "Dark" }], false);
+  assert.deepStrictEqual(s.wrote, [["c2", "m9"]]);
 });
 
 // ── What holds for all of them ──

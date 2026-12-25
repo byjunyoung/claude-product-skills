@@ -1,5 +1,17 @@
 # product
 
+## 0.13.1 — 2026-12-25
+
+What a review of the code and a first real repair of a page turned up.
+
+- **Renaming one of two screens with the same name no longer takes the other one's arrows.** No arrow says which of the two it means, so they are left alone and listed for the person to decide
+- **A repair aimed at a page that is not the current one is refused.** It used to rename the screen and miss its arrows, since every call to Figma starts on the file's first page
+- **Resizing a section never cuts off what it holds.** It goes by where the content ends, not by a size that forgets where it starts
+- **Renumbering passes over the sections a team set aside**, as the review does, and can list the new names before writing them
+- **A new arrow takes the page's colour and weight but not its dashes**, because solid or dashed says what the arrow means
+- The check for screens in an arrow's way looks in every section it crosses. A trunk to a screen that is not beside the source is refused. A colour mode can be set where two collections share a name
+- The documents say what the run had to work out for itself: a stub does not clear a missing state, a page of no known kind is asked about, a screen from outside a section brings findings nobody has seen yet, and how far apart two columns must be for a labelled arrow
+
 ## 0.13.0 — 2026-12-25
 
 - **`/product:sketch` agrees a screen's direction before it is drawn.** It is the old sketch with one change: it reads the criteria first, and each recommendation says whether it rests on one, on the spec, or on preference. Before, a matter of taste and a known problem were recommended in the same voice
