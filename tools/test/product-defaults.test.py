@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""product's shipped defaults against the two old example configs they were sorted from, the table
-that records each call, and product.example.yaml.
+"""product's shipped defaults against the table that records each call, and product.example.yaml.
 
     python3 tools/test/product-defaults.test.py
 
@@ -64,8 +63,6 @@ def table(path):
     return rows, twice
 
 
-old = [leaves(load(REPO / "plugins" / p / "_common" / "conventions.example.yaml")) for p in ("fig", "pm")]
-old_keys = old[0].keys() | old[1].keys()
 new = leaves(load(COMMON / "defaults.yaml"))
 rows, twice = table(TABLE)
 kind = lambda *names: [k for k, r in rows.items() if r[1] in names]
@@ -73,10 +70,6 @@ kind = lambda *names: [k for k, r in rows.items() if r[1] in names]
 check("every row has the five columns", all(len(r) == 4 for r in rows.values()),
       [k for k, r in rows.items() if len(r) != 4])
 check("no key has two rows", not twice, twice)
-check("every old key has a row", not (old_keys - rows.keys()), sorted(old_keys - rows.keys())[:8])
-added = {k for k, r in rows.items() if r[0] == "new"}
-check("a row is an old key or says it is new, never both", rows.keys() - old_keys == added,
-      sorted((rows.keys() - old_keys) ^ added)[:8])
 check("every row names a real kind", all(r[1] in KINDS for r in rows.values()))
 check("every row has a reason", all(r[3] for r in rows.values()))
 check("retired keys are gone", not [k for k in kind("retired") if k in new])
@@ -95,12 +88,6 @@ OFF_BY_CHOICE = {f"task.ticket.link_rows.{k}" for k in ("spec", "design", "versi
     | {"log.sections.team_tasks", "log.review.sections.company"}
 check("a null row is off by choice, anything to fill in is an example", set(kind("null")) == OFF_BY_CHOICE,
       sorted(set(kind("null")) ^ OFF_BY_CHOICE))
-
-nulls = lambda cfg: sum(v is None for v in cfg.values())
-unset = lambda cfg: sum(v is None or v == {} or v == [] for v in cfg.values())
-merged = {**old[0], **old[1]}
-check("fewer nulls than the two old files shipped", nulls(new) < nulls(merged), f"{nulls(new)} vs {nulls(merged)}")
-check("fewer keys without a value (null or empty)", unset(new) < unset(merged), f"{unset(new)} vs {unset(merged)}")
 
 # product.example.yaml: "# " comes off a setting, "##" is explanation
 text = (COMMON / "product.example.yaml").read_text(encoding="utf-8")

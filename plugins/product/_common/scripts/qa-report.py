@@ -47,7 +47,7 @@ recording or a capture (told from its extension); evidence without one is counte
   },
   "done_note": "optional — one line above the table, e.g. where the conditions are written",
   "done": [{"text": "…", "ticket": {"id": "#45", "url": "…"} | null,
-            "status": "met" | "not met" | "after release" | "out of scope", "note": "…" | ["…"]}],
+            "status": "met" | "not met" | "not verified" | "after release" | "out of scope", "note": "…" | ["…"]}],
   "scope": {"checked": ["…"], "not_checked": ["… — why"], "removed": ["… — the decision"]},
   "method": [["label", "text" | ["…"]]],   # server and build, account, browser and widths, write blocking, verdict rule, evidence rule
   "lines": [{"n": 1, "group": "…", "expected": "the line as written",

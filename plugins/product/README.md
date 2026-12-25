@@ -2,7 +2,13 @@
 
 ## What it is
 
-One plugin (an add-on for Claude Code) that will replace `fig` and `pm`, with its skills (commands you ask Claude to run) named for the stages of the work. It is opinionated and public: the author's way of working and judging a screen is the default, so it runs with no setup, and another team changes it with an override file (a short file listing what differs).
+One plugin (an add-on for Claude Code) for the work around the code, with its skills (commands you ask Claude to run) named for the stages of the work. It is opinionated and public: the author's way of working and judging a screen is the default, so it runs with no setup, and another team changes it with an override file (a short file listing what differs).
+
+Install it by typing this to Claude Code:
+
+```
+/plugin install product --marketplace byjunyoung/claude-product-skills
+```
 
 ## Three layers of settings
 
@@ -34,6 +40,15 @@ They all run with no settings file. For the first three, hand Claude a Figma lin
 
 `/product:draw` was then run on a copy of that page with four more problems added. Of ten findings that blocked the page, nine were repaired. The tenth waits for a person to decide what counts as a wrong entry. A script compared every layer before and after and found nothing changed that the preview had not named. The record, with what it does not show, is under `skills/draw/proof/`.
 
-## Status
+The other skills keep their runs in the same way: `skills/plan/proof/` for the spec, the task and the log, and `skills/verify/proof/` for a build with planted faults and a prototype. `/product:deck` has none yet.
 
-Unreleased. It is still being built and cannot be installed yet.
+## What it runs and sends
+
+Everything runs on your computer, with `python3` and `bash`. Your files, designs and tickets are read by Claude as anything else you give it.
+
+- **Figma** is reached through the Figma connection you have made. `/product:verify` also calls Figma's own address (`api.figma.com`) with your `FIGMA_TOKEN`, only to read an older version of a design
+- **GitHub** is reached with the `gh` command as you are logged in, only where your settings name it, or when you ask `/product:build` for a pull request. Publishing a prototype is asked about separately, naming who can open it
+- **Notion, Slack and Google Calendar** are reached only through connections you have made, and only where your settings name them
+- **The browser** is yours, with the logins it has. No password is typed for you
+
+Nothing is sent anywhere else, and nothing is collected. It replaces two earlier plugins, `fig` and `pm`; the [repository README](https://github.com/byjunyoung/claude-product-skills#coming-from-fig-and-pm) says which command became which.

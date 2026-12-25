@@ -13,9 +13,8 @@ const { readFileSync, readdirSync } = require("node:fs");
 const { join } = require("node:path");
 
 // `fig` keeps the table in lint's SKILL.md; `product` keeps it in review's rules.md.
-const { PLUGIN } = require("./each-plugin")(__filename, "audit-struct.js");
-const ROOT = join(__dirname, "..", "..", "plugins", PLUGIN);
-const TABLE = PLUGIN === "fig" ? join("skills", "lint", "SKILL.md") : join("skills", "review", "rules.md");
+const ROOT = join(__dirname, "..", "..", "plugins", "product");
+const TABLE = join("skills", "review", "rules.md");
 // Every audit script, so a new one is held to the table without being listed here.
 const SCRIPTS = readdirSync(join(ROOT, "_common", "scripts")).filter((f) => /^audit-.*\.js$/.test(f)).sort();
 

@@ -23,31 +23,31 @@
  .from{font-size:17px;color:#8A929E;margin-left:14px}
 </style>
 <div class="wrap">
-<h1>Configuration is three files deep-merged, not one file copied</h1>
-<div class="sub">Bundled defaults are the floor. Your shared config covers them, a project config covers that. You write only the keys you need — and a key you never mention keeps working.</div>
+<h1>Three layers of settings, each covering the one above</h1>
+<div class="sub">The plugin brings its defaults, some left empty (null). Write only what differs; the rest keeps working.</div>
 
 <div class="rows">
   <div class="row">
-    <div class="name"><div class="t">the plugin</div><div class="d">bundled defaults · the floor</div></div>
+    <div class="name"><div class="t">the plugin</div><div class="d">defaults.yaml</div></div>
     <div class="keys">
-      <div class="kv">naming.state_suffix: <span class="v">"[state]"</span></div>
-      <div class="kv">spacing.section_gap: <span class="v">80</span></div>
-      <div class="kv">qa.baseline.prd: <span class="v">null</span></div>
+      <div class="kv">naming.arrow_delimiter: <span class="v">" --&gt; "</span></div>
+      <div class="kv">layout.frame_gap: <span class="v">null</span></div>
+      <div class="kv">prd.target: <span class="v">markdown</span></div>
     </div>
   </div>
   <div class="arrowrow"><span>▼&nbsp;&nbsp;covered by</span></div>
   <div class="row">
-    <div class="name"><div class="t">~/.claude/</div><div class="d">your team, every project</div></div>
+    <div class="name"><div class="t">~/.claude/product.yaml</div><div class="d">yours, every project</div></div>
     <div class="keys">
-      <div class="kv">spacing.section_gap: <span class="v">120</span></div>
+      <div class="kv">layout.frame_gap: <span class="v">120</span></div>
       <div class="kv dim" style="font-family:-apple-system,Arial;font-size:19px">nothing else written</div>
     </div>
   </div>
   <div class="arrowrow"><span>▼&nbsp;&nbsp;covered by</span></div>
   <div class="row">
-    <div class="name"><div class="t">./</div><div class="d">this project only · strongest</div></div>
+    <div class="name"><div class="t">./product.yaml</div><div class="d">this project only · strongest</div></div>
     <div class="keys">
-      <div class="kv">qa.baseline.prd: <span class="v">"7b41e2a9…"</span></div>
+      <div class="kv">prd.target: <span class="v">notion</span></div>
     </div>
   </div>
 </div>
@@ -55,11 +55,11 @@
 <div class="out">
   <div class="name2"><div class="t">what the skill reads</div><div class="d">resolve-config.py</div></div>
   <div class="keys2">
-    <div class="kv">naming.state_suffix: <span class="v">"[state]"</span><span class="from">never written by you — the default still holds</span></div>
-    <div class="kv">spacing.section_gap: <span class="v">120</span><span class="from">your team's value won</span></div>
-    <div class="kv">qa.baseline.prd: <span class="v">"7b41e2a9…"</span><span class="from">the project's value won</span></div>
+    <div class="kv">naming.arrow_delimiter: <span class="v">" --&gt; "</span><span class="from">never written by you — the default still holds</span></div>
+    <div class="kv">layout.frame_gap: <span class="v">120</span><span class="from">your value won</span></div>
+    <div class="kv">prd.target: <span class="v">notion</span><span class="from">the project's value won</span></div>
   </div>
 </div>
 
-<div class="foot"><b>null is not the same as deleting a key.</b> Writing <code>null</code> means “skip this check”. Deleting the line brings the layer above back — which is usually not what you meant.</div>
+<div class="foot"><b>null is not the same as deleting a key.</b> Writing <code>null</code> means “skip this check”. Deleting the line brings the layer above back.</div>
 </div>

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Fixtures for adapter.py — where the calls for a tool are found, and the exit a skill stops on.
-Both copies: pm's, and product's, which reads product.yaml without being told.
 
     python3 tools/test/adapter.test.py
 
@@ -13,8 +12,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 failures = []
 # plugin, its config file, the folder its own adapters live in, the flags a call needs
-COPIES = (("pm", "pm-conventions.yaml", "pm-adapters", ["--name", "pm-conventions.yaml"]),
-          ("product", "product.yaml", "product-adapters", []))
+COPIES = (("product", "product.yaml", "product-adapters", []),)
 
 
 def run(cwd, home, *args):

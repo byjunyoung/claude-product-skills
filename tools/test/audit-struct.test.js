@@ -11,7 +11,7 @@ const assert = require("node:assert");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 
-const { PLUGIN, SCRIPTS } = require("./each-plugin")(__filename, "audit-struct.js");
+const SCRIPTS = join(__dirname, "..", "..", "plugins", "product", "_common", "scripts");
 const SRC = readFileSync(
   join(SCRIPTS, "audit-struct.js"),
   "utf8"
@@ -256,7 +256,7 @@ test("SECTION keeps only the [variant stack] findings of component sets inside i
 
 // The config comment says null skips the pin warning. `product` ships these two with values, so
 // null is how a team turns the warning off; in `fig` a null still falls back to the built-in 2 and 3.
-test("annotations set to null skip the pin warnings", { skip: PLUGIN !== "product" }, async () => {
+test("annotations set to null skip the pin warnings", async () => {
   const pinned = (name, x, n) => ({ ...frame(name, x, 0), annotations: Array.from({ length: n }, (_, i) => ({ label: "note " + i })) });
   const page = () => [section("S", 0, 0, 2000, 500, [pinned("A-Default", 0, 5), pinned("B-Default", 200, 5), pinned("C-Default", 400, 5)])];
   const tags = async (annotations) => (await run(page(), { ...baseCfg(), annotations })).findings.filter((f) => f.tag === "[annotation]");

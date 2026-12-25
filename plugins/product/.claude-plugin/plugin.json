@@ -1,13 +1,21 @@
 {
   "name": "product",
   "displayName": "product — from spec to shipped",
-  "description": "Being built to cover product work from spec to shipped in one plugin, and not installable yet.",
-  "version": "0.18.1",
+  "description": "Product work from the spec to the shipped screen: write the spec and its tasks, agree and draw screens in Figma, review them by measured rules and written usability criteria, build a prototype or a pull request, check the running build with evidence, make the slides, keep the log. Opinionated defaults, so it runs with no setup; your team's differences go in one file.",
+  "version": "1.0.0",
   "author": {
     "name": "Junyoung Kim",
     "url": "https://www.linkedin.com/in/byjunyoung/"
   },
   "license": "MIT",
+  "privacyPolicyUrl": "https://github.com/byjunyoung/claude-product-skills/blob/main/plugins/product/README.md#what-it-runs-and-sends",
   "homepage": "https://github.com/byjunyoung/claude-product-skills",
-  "repository": "https://github.com/byjunyoung/claude-product-skills"
+  "repository": "https://github.com/byjunyoung/claude-product-skills",
+  "keywords": [
+    "figma",
+    "design-review",
+    "prd",
+    "product",
+    "qa"
+  ]
 }

@@ -59,6 +59,8 @@ A page served on this computer opens only in a browser on this computer. The con
 
   **What it cannot stop**: a web socket, a frame of another address, the page's own worker, a form inside a shadow root (a web component), a link with `ping`, and a page that kept its own copy of `fetch` from before. So **after every press of save, look at the network list**, and count a line as checked only when no write is in it. A write that is there is reported at once, and pressing stops.
 
+  **A message caused by the refusal is no evidence.** "Could not save" after a refused write is the page meeting the block, not the product giving its reason. For a line that says something must not be saved: the page sent it, so the page did not stop it; whether the server would is *not verified*.
+
   A service that also *reads* by POST shows errors under it: such a line needs a go of its own, or is *not verified*. Put the count of refused writes in the report: zero sent is a claim, so it is counted.
 - If a value was changed, **restore it before saving**, or leave without saving. Any change that could not be restored is recorded on the spot and carried into the report.
 - Content changed only on screen to produce a state (a long name injected to see it wrap) is said to be screen-only in the report; the server value is untouched.
@@ -121,6 +123,6 @@ Defects end up filed as issues, so they are written into the issue template's fi
     · Actual: …
     · Evidence: files in step order · request results · count changes
 
-Severity is cut by the size of the consequence — data loss or work stopped; core behaviour impossible or the baseline violated; information missing or lists disagreeing; copy, icons, legibility. Do not drop frequency: an intermittent defect that reads as "always" burns engineering time on reproduction. Write the verdict in plan language, and keep engineering detail on the evidence line.
+Severity is cut by the size of the consequence — data loss or work stopped; core behaviour impossible or a done condition false; information missing or lists disagreeing; copy, icons, legibility, a distance or a colour that is off. Do not drop frequency: an intermittent defect that reads as "always" burns engineering time on reproduction. Write the verdict in plan language, and keep engineering detail on the evidence line.
 
 A defect raised and later withdrawn stays in the report as withdrawn, with what overtook it — the reader who saw it raised needs to see it go.

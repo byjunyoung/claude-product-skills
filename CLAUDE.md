@@ -6,26 +6,27 @@ works — it is finished when the sentences that describe it are still true.
 
 ## After changing anything under `plugins/`
 
-1. **Changelog and version together.** A line in `plugins/<p>/CHANGELOG.md` saying what changed and
-   why, and the version in `plugins/<p>/.claude-plugin/plugin.json` raised. `verify.py` fails if a
+1. **Changelog and version together.** A line in `plugins/product/CHANGELOG.md` saying what changed and
+   why, and the version in `plugins/product/.claude-plugin/plugin.json` raised. `verify.py` fails if a
    version has no entry — an installed version nobody can read the reason for is the worst of the two.
 2. **Open the documents that carry a claim about what you changed.** Which ones, by what you touched:
 
    | Changed | Open |
    |---|---|
-   | What a skill does | its row in `plugins/<p>/README.md`, and in both root READMEs — the skills table **and** the paragraph that describes it |
-   | What a skill needs — a tool, a token, a connector | root READMEs: *Prerequisites* and *What each skill needs* |
-   | A check `/fig:lint` runs | root READMEs: *What `/fig:lint` looks at* |
-   | Anything crossing `fig` ↔ `pm` | root READMEs: *Where the two meet*, and `.github/two-plugins.html` if the picture names it; re-render a changed picture with `bash tools/render-images.sh <name>` |
+   | What a skill does | its row in `plugins/product/README.md`, and in both root READMEs |
+   | What a skill needs — a tool, a token, a connector | root READMEs: *What you need*, and *What it runs and sends* in `plugins/product/README.md` |
+   | A rule or a criterion `/product:review` judges by | root READMEs: *What `/product:review` looks at* |
+   | What one skill writes and another reads | the documents of both, and the picture in the root READMEs' *The skills* |
+| Something a picture shows (`.github/*.html`) | re-render it with `bash tools/render-images.sh <name>` |
    | A default that ships on or off | wherever a README states that default — a promise turned off in code stays a promise in prose |
-   | A config key a document names | `_common/conventions.example.yaml`, whose comments are the schema's own guide (for `product` it is `_common/defaults.yaml`) |
+   | A config key a document names | `_common/defaults.yaml`, whose comments are the guide to the settings |
 
 3. **Both root READMEs, every time.** `README.md` is the original and `README.ko.md` is the same
    document, not a summary of it. Write the English first, then carry the change over.
 4. **Generalize it before it ships.** Whatever prompted the change is one team's instance of it,
    not its definition. A rule goes in as the general shape — a canonical page and an archive of it,
    a tracker that may be any tool, a state list each team writes for itself — and the value that
-   made you think of it goes in `conventions.example.yaml` as an example, or nowhere. A
+   made you think of it goes in `product.example.yaml` as an example, or nowhere. A
    convention that can be stated without naming a product ships as the default, so a fresh install
    checks something. Only what belongs to one product — a file key, an address, a field id — ships
    `null`, with an invented example in `product.example.yaml`. This is the step with no checker
@@ -41,9 +42,9 @@ works — it is finished when the sentences that describe it are still true.
 command in one language's README and not the other, a section count that has drifted apart, a config
 key that does not exist (in every document under a skill folder, under `_common` and under
 `criteria/`), a skill reference that does not exist (in those documents, in `_common` scripts and in
-the example configs, including a reference to the other plugin's skills), a version with no
-changelog entry, a team's own value left in a shipped file (in `fig` and `pm` the same documents,
-plus the scripts; in `product` every text file; outside the plugins, the files *Conventions* lists),
+the settings files, including a command of a plugin that is gone, unless the text says what it is called now), a version with no
+changelog entry, a team's own value left in a shipped file (every text file of the plugin; outside it, the files
+*Conventions* lists),
 a plugin description that differs between
 `plugin.json` and the marketplace, and the blocks pasted into more than one script under `_common/scripts`
 (`sections-deep`, `scaffolding`, `scope-of`, `paint-scope`, `token-fit`), which must stay byte-identical across every script that
@@ -69,11 +70,10 @@ was left undeclared — steps 2 and 4 are what make it true, and true for somebo
   so the page stays short for the person reading it for the first time.
 - Prose never carries a skill count — it goes stale the day a skill is added, and `verify.py` fails
   on one. List the skills, or say "the skills".
-- The example config is a schema **and** a guide: a new key arrives with the comment explaining what
+- `defaults.yaml` is a schema **and** a guide: a new key arrives with the comment explaining what
   it governs and what happens when it is `null`.
-- `_common/scripts/lib/resolve-config.py` and `preflight.py` are copies shared by `fig` and `pm`, byte
-  for byte. Change one, copy it across — `verify.py` compares them. `product` has its own
-  `resolve-config.py`, which differs on purpose: never copy over it, or from it.
+- What an agent judges is proved by a recorded run under `skills/<name>/proof/`: the expectation is
+  written before the run and not changed after it, and the record says what failed.
 - Anything belonging to one team — a brand colour, a product name, a document id — never ships.
   `tools/team-strings.local.txt` is what the check reads; it is gitignored, so a fresh clone skips
   that check and says so. It covers the files inside a plugin, and the ones outside it that are just

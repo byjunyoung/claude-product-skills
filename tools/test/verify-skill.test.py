@@ -77,6 +77,12 @@ k.check("a changed verdict is read again before closing", "changed since" in rep
 k.check("the mark's placeholders are filled", all("{%s}" % w in report for w in ("build", "passed", "lines", "removed", "report")))
 k.check("figma is only read, with its own skill first", "figma:figma-use" in designed and "never written" in k.all)
 
+k.check("a line that needs a saved record has its place in the plan", "**needs a go**" in k.text)
+k.check("a message the refusal caused is no evidence", "caused by the refusal" in rules)
+k.check("a line behind a defect", "behind a defect" in k.text)
+k.check("looking before the plan is allowed", "opened and looked at" in k.text)
+k.check("a small difference is not core behaviour", "a done condition false" in rules)
+
 # --- the report: usability findings beside the defects ---
 with tempfile.TemporaryDirectory() as t:
     src, dst = Path(t, "r.json"), Path(t, "r.html")

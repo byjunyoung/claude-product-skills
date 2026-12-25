@@ -8,7 +8,7 @@ Usage
     python3 resolve-config.py [fileKey]      → JSON (stdout)
     python3 resolve-config.py --js [fileKey] → one `const CFG = {...};` line
     python3 resolve-config.py --where        → the strongest config file in play, nothing else
-    python3 resolve-config.py --name pm-conventions.yaml   → change the filename to look for
+    python3 resolve-config.py --name other.yaml   → change the filename to look for
     python3 resolve-config.py --need task.record.ref,task.link_property
                                              → exit 2 naming any of these that is null, no JSON
     python3 resolve-config.py --authored task.contract.level
@@ -52,7 +52,7 @@ OLD_NAMES = ("figma-conventions.yaml", "pm-conventions.yaml")
 # Maps whose keys the user names, so the defaults cannot list their members. The same list as
 # FREE_KEY_MAPS in the repository's tools/verify.py — copied, because an install has no tools/.
 # The list is the same and the rule is not, on purpose: verify.py lets anything under `files.` pass,
-# as fig and pm need, while here only the file key is free and what sits below it is checked.
+# while here only the file key is free and what sits below it is checked.
 FREE_KEY_MAPS = (
     "files.", "qa.environments.",
     "task.mirror_extras.", "task.label_map.", "task.assignee_map.",

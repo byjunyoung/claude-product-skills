@@ -54,11 +54,12 @@ Look also at decisions made since: `qa.baseline.tasks.ref`, read by `qa.baseline
 
 ## 2. The plan, agreed before the first click
 
-One table, the lines numbered through both passes. A line that both ask for is run once and says so.
+The page may be opened and looked at first, to see what can be reached. Nothing is pressed yet. One table, the lines numbered through both passes. A line that both ask for is run once and says so.
 
 | Bucket | Means |
 |---|---|
 | **run now** | Can be reached on this server |
+| **needs a go** | Cannot be judged without a record really being saved or deleted. `accepted.md`, section 4, says when that may be. Without a go it is *not verified* |
 | **needs a person** | Another login, a real device. The person does that step |
 | **needs a request** | A state only somebody else can produce. What is needed, and who can |
 | **after a wait** | A scheduled job, a sync. When it can be seen, and what has to be set up by when |
@@ -74,10 +75,11 @@ What has to be prepared before a wait goes first. Under the table: where the evi
 - **It is not run where the person cannot follow it.** They step away: stop, and say which line is next
 - **One task, its report, the person's answer**, then the next task. "Just do it" answers the question it was said to. It does not reach past the end of this task
 - *Needs a request* is asked for at the start, so the answer can still come. One request for all such lines: the line, what is needed, why the screen cannot make it, whether to put it back. The person sends it, or says who gets it after seeing it whole. No password in it. Unanswered when the report is written: the line is *not verified*, for that reason
+- **A line behind a defect**, a form whose button does nothing: open it another way (an address, the page's own function), say so on each such line, and let a line that would pass be *conditional* on that defect
 - Reported defects first, then *run now*, then *needs a person*
 - **Notes as you go**: the line, what was done step by step, what was seen with its values, the verdict, each evidence file and what it shows. A verdict that changes keeps its first one and the reason
 
-**Something is uncomfortable and no baseline covers it.** It is not a defect. Load the criteria as section 1 of `${CLAUDE_PLUGIN_ROOT}/skills/review/usability.md` says (`${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/criteria.py`), and judge it as sections 3 to 5 do, with a capture of the page in place of a frame. It becomes a usability finding with its criterion's id, or, where no criterion fits, an observation. Here, unlike in a review, a state that can be produced can be judged.
+**Something is uncomfortable and no baseline covers it.** It is not a defect; what a baseline does cover is a defect only, and is not told twice. Load the criteria as section 1 of `${CLAUDE_PLUGIN_ROOT}/skills/review/usability.md` says (`${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/criteria.py`), and judge it as sections 3 to 5 do, with a capture of the page in place of a frame, the address in place of a node id, and the spec entry, where there is one, in `seen`. It becomes a usability finding with its criterion's id, or, where no criterion fits, an observation. Here, unlike in a review, a state that can be produced can be judged.
 
 ## 4. Report, then closing
 

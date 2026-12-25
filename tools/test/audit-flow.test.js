@@ -15,7 +15,7 @@ const assert = require("node:assert");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 
-const { PLUGIN, SCRIPTS } = require("./each-plugin")(__filename, "audit-flow.js");
+const SCRIPTS = join(__dirname, "..", "..", "plugins", "product", "_common", "scripts");
 const SRC = readFileSync(
   join(SCRIPTS, "audit-flow.js"),
   "utf8"

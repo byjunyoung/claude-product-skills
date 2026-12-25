@@ -2,7 +2,7 @@
 # Re-render the README pictures: .github/<name>.html -> .github/<name>.png
 #
 # Usage:  bash tools/render-images.sh [name ...]     (no names = every picture below)
-#         CHROME=/path/to/chrome bash tools/render-images.sh two-plugins
+#         CHROME=/path/to/chrome bash tools/render-images.sh config-layers
 #         QUANTIZE=1 bash tools/render-images.sh      (also reduce to a 256-colour palette)
 #
 # Not part of verify-all.sh: CI has no Chrome. Run it by hand after editing a picture's HTML,
@@ -11,30 +11,20 @@
 # How each picture is sized (the method was never recorded, so this is inferred from the HTML
 # and from the committed PNGs):
 #   social-preview       1280x640 window, scale 1 -> 1280x640 (fixed size in its own CSS)
-#   icon-fig, icon-pm    512x512 window, scale 2 -> 1024x1024, written to plugins/<p>/.claude-plugin/icon.png
-#   arrows-before-after  width is the body width its own CSS sets, measured from the page, scale 1
+#   icon-product         512x512 window, scale 2 -> 1024x1024, written to plugins/<p>/.claude-plugin/icon.png
 #   every other diagram  body is 1400px wide (base.css), scale 2000/1400 -> 2000px wide
 # Height is not fixed in the CSS. The script loads the page once, reads the document height
-# (and, for arrows-before-after, the body width), then takes the screenshot with a window of
-# exactly that size.
+# then takes the screenshot with a window of exactly that size.
 #
-# Bottom margin (measured 2026-10-19). Each diagram's height is its deepest content plus the
-# 48 CSS px of bottom padding its own CSS declares, and that is what the screenshot comes out as.
-# The committed PNGs disagree with that CSS and with each other: five of the six diagrams end on
-# 37-38 background rows at 2000 px (about 26 CSS px), two-plugins on 67 (about 47). No measuring
-# rule reproduces both, so the script does not measure differently. It trims every re-render
-# (all but social-preview, whose size is fixed) to one margin of BOTTOM_CSS x scale rows through
-# tools/png-trim.py: 37 rows at 2000 px wide, 26 at scale 1. A picture whose own margin is
-# already that small is left as it is. The report line shows the trailing row count and the
-# committed picture's size, so a re-render can be checked against it before committing.
+# Bottom margin. Every re-render but social-preview and the icon is trimmed by tools/png-trim.py to
+# one margin of BOTTOM_CSS x scale rows, 37 rows at 2000 px wide. The report line shows the
+# trailing row count and the committed picture's size, so a re-render can be checked against it.
 #
 # The trailing size report uses `sips`, which only macOS has; elsewhere it is skipped (an
 # unguarded call would stop the script after the first picture under `set -e`).
 #
-# 256-colour step: four of the eight committed PNGs are 8-bit palette images, four are RGB, so
-# the old step was applied by hand and not to every file. `pngquant` was not installed when this
-# was written, so palette reduction is an optional post-step (QUANTIZE=1, needs `pngquant`).
-# Without it the PNGs are plain RGB and larger, but look the same.
+# QUANTIZE=1 reduces to a 256-colour palette and needs `pngquant`. Without it the PNGs are plain
+# RGB and larger, but look the same.
 
 set -euo pipefail
 
@@ -42,7 +32,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIR="$ROOT/.github"
 # Bottom margin every trimmed picture ends on, in CSS px; see the header.
 BOTTOM_CSS=26
-ALL=(arrows-before-after config-layers context-table lint-catches prep-stubs qa-report social-preview two-plugins icon-fig icon-pm)
+ALL=(config-layers lint-catches social-preview icon-product)
 
 find_chrome() {
   local c
@@ -77,7 +67,6 @@ render() {
   case "$name" in
     social-preview)      width=1280; height=640;  scale=1 ;;
     icon-*)              width=512;  height=512;  scale=2 ;;
-    arrows-before-after) width="";   height="";   scale=1 ;;
     *)                   width=1400; height="";   scale=$(awk 'BEGIN{printf "%.6f", 2000/1400}') ;;
   esac
 

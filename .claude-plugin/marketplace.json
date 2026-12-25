@@ -5,33 +5,20 @@
     "url": "https://www.linkedin.com/in/byjunyoung/"
   },
   "metadata": {
-    "description": "Claude Code skills for product work rather than code — Figma files and product specs"
+    "description": "Claude Code skills for product work rather than code, from the spec to the shipped screen"
   },
   "plugins": [
     {
-      "name": "fig",
-      "source": "./plugins/fig",
-      "description": "Skills for a Figma file several people share: work out its conventions, stub the screens still missing, draw them inside those conventions, wire the flow arrows, audit a page before handoff, hand sections over pinned to a version, check that what shipped came out as designed, and bring the canonical page current. Installed with pm, it reads pm's PRD and writes into its task files.",
+      "name": "product",
+      "source": "./plugins/product",
+      "description": "Product work from the spec to the shipped screen: write the spec and its tasks, agree and draw screens in Figma, review them by measured rules and written usability criteria, build a prototype or a pull request, check the running build with evidence, make the slides, keep the log. Opinionated defaults, so it runs with no setup; your team's differences go in one file.",
       "category": "design",
       "tags": [
         "figma",
-        "design",
-        "lint",
-        "design-ops",
-        "handoff"
-      ]
-    },
-    {
-      "name": "pm",
-      "source": "./plugins/pm",
-      "description": "Product specs, the tasks that come out of them, and a daily record of the work — on local markdown files, with nothing else connected. Write a spec against a format and verify it; turn a request into a task's context table; check finished work on a running build against its ticket's QA lines and done conditions, and write the completion report; turn a release notice into notes for the people who run the product, with recordings of the screens that changed; keep a work log and turn a period of it into accomplishment statements. Notion or an issue tracker attaches through config when you want one.",
-      "category": "productivity",
-      "tags": [
+        "design-review",
         "prd",
         "product",
-        "spec",
-        "planning",
-        "task-management"
+        "qa"
       ]
     }
   ]

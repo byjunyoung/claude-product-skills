@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Fixtures for markdown-tracker.py — the markdown record store, one op per case. Runs on pm's copy
-and on product's; name a plugin to run one.
+"""Fixtures for markdown-tracker.py — the markdown record store, one op per case.
 
-    python3 tools/test/markdown-tracker.test.py [pm|product]
+    python3 tools/test/markdown-tracker.test.py
 
 Every case runs the script as a subprocess in a temp dir. The git cases pin author and committer
 dates, since "what moved on a day" is read from commit dates.
@@ -11,9 +10,7 @@ import datetime, json, os, re, site, subprocess, sys, tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-if len(sys.argv) < 2:
-    sys.exit(max(subprocess.run([sys.executable, __file__, p]).returncode for p in ("pm", "product")))
-SCRIPT = REPO / "plugins" / sys.argv[1] / "_common" / "scripts" / "lib" / "markdown-tracker.py"
+SCRIPT = REPO / "plugins" / "product" / "_common" / "scripts" / "lib" / "markdown-tracker.py"
 failures = []
 
 
@@ -211,7 +208,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check("moved on a missing dir → [] and none",
           r.returncode == 0 and parse(r) == {"paths": [], "method": "none"}, r.stdout + r.stderr)
 
-if sys.argv[1] == "product":
+if True:
     with tempfile.TemporaryDirectory() as t:
         for name, value in (("list", "assignee:\n  - jane\n  - kim"), ("flush list", "assignee:\n- jane"), ("block", "assignee: |\n  jane"),
                             ("blank line first", "assignee: >\n\n  jane"), ("quoted", 'assignee: "jane\nkim"')):

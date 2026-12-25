@@ -10,9 +10,8 @@ const assert = require("node:assert");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 
-const { PLUGIN, SCRIPTS } = require("./each-plugin")(__filename, "prep-ops.js");
+const SCRIPTS = join(__dirname, "..", "..", "plugins", "product", "_common", "scripts");
 const SRC = readFileSync(join(SCRIPTS, "prep-ops.js"), "utf8");
-const onlyProduct = { skip: PLUGIN !== "product" && "fig keeps its own behaviour until it is removed" };
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 const load = (page) =>
   new AsyncFunction("CFG", "figma", SRC + "\nreturn { resizeSection, renumber };")(
@@ -75,13 +74,13 @@ const absorbInto = async (frame, target, nodes) => {
 };
 const box = (id, x, y, more = {}) => ({ type: "FRAME", id, name: id, x, y, width: 50, height: 50, ...more });
 
-test("absorb keeps the canvas position from another section", onlyProduct, async () => {
+test("absorb keeps the canvas position from another section", async () => {
   const f = box("f", 10, 20), from = box("from", 100, 100, { type: "SECTION" }), to = box("to", 500, 0, { type: "SECTION" });
   tree(from, f); tree({ type: "PAGE", x: 0, y: 0 }, from, to);
   assert.deepStrictEqual(await absorbInto(f, to, [f, from, to]), [-390, 120]);
 });
 
-test("absorb keeps the canvas position out of a nested section", onlyProduct, async () => {
+test("absorb keeps the canvas position out of a nested section", async () => {
   const f = box("f", 10, 20), inner = box("inner", 5, 5, { type: "SECTION" }), outer = box("outer", 100, 100, { type: "SECTION" });
   const to = box("to", 500, 0, { type: "SECTION" });
   tree(inner, f); tree(outer, inner); tree({ type: "PAGE", x: 0, y: 0 }, outer, to);
@@ -97,7 +96,7 @@ test("absorb brings a loose frame in, and leaves one already in the section alon
   assert.deepStrictEqual(await absorbInto(g, home, [g, home]), [10, 20]);
 });
 
-test("resizeSection reaches past the far edge of what the section holds, wherever that starts", onlyProduct, async () => {
+test("resizeSection reaches past the far edge of what the section holds, wherever that starts", async () => {
   for (const [margin, w, h] of [[[10, 20], 1530, 1000], [null, 1520, 980]]) {
     const s = sec("S", 0, 0, 1, 1, [{ type: "FRAME", name: "A", x: 80, y: 80, width: 1440, height: 900 }]);
     s.parent = { children: [s] };
@@ -106,7 +105,7 @@ test("resizeSection reaches past the far edge of what the section holds, whereve
   }
 });
 
-test("renumber leaves excluded sections and their numbers alone", onlyProduct, async () => {
+test("renumber leaves excluded sections and their numbers alone", async () => {
   const list = [sec("01. A", 0, 0, 9, 9), sec("90. Old", 0, 2000, 9, 9), sec("05. B", 0, 4000, 9, 9)];
   const { renumber } = await PREP({ pages: { exclude_sections: ["Old"] } }, { currentPage: { children: list } });
   const plan = renumber(true);
@@ -116,7 +115,7 @@ test("renumber leaves excluded sections and their numbers alone", onlyProduct, a
   assert.deepStrictEqual(list.map((s) => s.name), ["01. A", "90. Old", "02. B"]);
 });
 
-test("a null style leaves the property alone", onlyProduct, async () => {
+test("a null style leaves the property alone", async () => {
   const made = [];
   const blank = (type) => { const n = { type, children: [], appendChild(c) { this.children.push(c); c.parent = this; },
     resize() {}, resizeWithoutConstraints() {} }; made.push(n); return n; };
@@ -131,4 +130,4 @@ test("a null style leaves the property alone", onlyProduct, async () => {
   assert.strictEqual(made.find((n) => n.type === "TEXT").characters, "what is open");
 });
 
-test("there is no commonRef", onlyProduct, () => assert.ok(!/commonRef|annotations/.test(SRC)));
+test("there is no commonRef", () => assert.ok(!/commonRef|annotations/.test(SRC)));

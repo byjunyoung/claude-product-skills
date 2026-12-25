@@ -11,7 +11,7 @@ const assert = require("node:assert");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 
-const { PLUGIN, SCRIPTS: DIR } = require("./each-plugin")(__filename, "arrow-build.js");
+const DIR = join(__dirname, "..", "..", "plugins", "product", "_common", "scripts");
 const BUILD = readFileSync(join(DIR, "arrow-build.js"), "utf8");
 const AUDIT = readFileSync(join(DIR, "audit-flow.js"), "utf8");
 
@@ -70,7 +70,7 @@ test("a state link drawn by arrow-build passes audit-flow", async () => {
   assert.deepStrictEqual(out, PASS);
 });
 
-test("an arrow into another section passes audit-flow", { skip: PLUGIN !== "product" && "product only" }, async () => {
+test("an arrow into another section passes audit-flow", async () => {
   const s1 = section("S1", 0, [frame("a", 0, 0)]), s2 = section("S2", 1000, [frame("b", 0, 0)]);
   for (const s of [s1, s2]) { s.absoluteTransform = [[1, 0, 0], [0, 1, s.y]]; for (const f of s.children) f.absoluteTransform = [[1, 0, f.x], [0, 1, s.y + f.y]]; }
   const figma = { ...fakeFigma(), currentPage: { name: "[UI] Fixture", children: [s1, s2] } };

@@ -1,4 +1,4 @@
-/* Fixtures for token-bind.js — the bind half of /fig:tokens.
+/* Fixtures for token-bind.js — the bind half of /product:draw's colour work.
  *
  *     node --test tools/test/
  *
@@ -15,7 +15,7 @@ const assert = require("node:assert");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 
-const { SCRIPTS: DIR } = require("./each-plugin")(__filename, "token-bind.js");
+const DIR = join(__dirname, "..", "..", "plugins", "product", "_common", "scripts");
 const BIND = readFileSync(join(DIR, "token-bind.js"), "utf8");
 const AUDIT = readFileSync(join(DIR, "audit-tokens.js"), "utf8");
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
