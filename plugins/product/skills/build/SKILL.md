@@ -23,8 +23,8 @@ allowed-tools: AskUserQuestion, Bash, Read, Write, Edit, Glob, Grep, Skill, mcp_
 ## When NOT to invoke
 
 - Changing the design itself → `/product:draw`
-- Agreeing on a direction → `/product:sketch`
-- Comparing what is already on a server with its design → `/product:verify`
+- Agreeing on a direction → `/product:wireframe`
+- Comparing what is already on a server with its design → `/product:qa`
 
 ## Settings
 
@@ -39,7 +39,7 @@ A non-zero exit prints one line; show it and stop.
 Settle what the request leaves open, one question at a time, each with a recommendation. Say the whole list first. Ask only what would change what gets built much; decide the rest, and name it at the end.
 
 - **Which screens, and which states of them**: the default only, or empty, error and locked as well
-- **The done conditions.** Look for the spec the way section 2 of `${CLAUDE_PLUGIN_ROOT}/skills/review/usability.md` says, and for the entry's tasks the way `${CLAUDE_PLUGIN_ROOT}/_common/trackers/markdown.md` says under *Reading the list*. Done conditions that are there are the definition; do not write a second one
+- **The done conditions.** Look for the spec the way section 2 of `${CLAUDE_PLUGIN_ROOT}/skills/design-review/usability.md` says, and for the entry's tasks the way `${CLAUDE_PLUGIN_ROOT}/_common/trackers/markdown.md` says under *Reading the list*. Done conditions that are there are the definition; do not write a second one
 - **A rule or a state that is in the design and not in the spec** is named now and again at the end. Going ahead is the person's call. Sizes, colours and wording are not such a rule
 
 Where a review of this page found something blocking, say so before starting. It is not refused.

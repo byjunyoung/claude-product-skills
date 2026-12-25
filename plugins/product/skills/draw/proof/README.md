@@ -4,7 +4,7 @@ What the scripts do is held by tests (`tools/test/{prep-ops,arrow-build,token-bi
 
 ## The page
 
-The bookings page of the review's proof (`${CLAUDE_PLUGIN_ROOT}/skills/review/proof/seeded-page.md`), copied, with its eight usability problems and four more that a script can measure:
+The bookings page of the review's proof (`${CLAUDE_PLUGIN_ROOT}/skills/design-review/proof/seeded-page.md`), copied, with its eight usability problems and four more that a script can measure:
 
 | Problem | Where | Reported as |
 |---|---|---|
@@ -15,7 +15,7 @@ The bookings page of the review's proof (`${CLAUDE_PLUGIN_ROOT}/skills/review/pr
 
 ## The run
 
-1. An agent that is told only the page and the skills runs `/product:review`, then `/product:draw` on what it found.
+1. An agent that is told only the page and the skills runs `/product:design-review`, then `/product:draw` on what it found.
 2. A second agent, which is not told what the first did, reviews the page again.
 3. A script compares the page with the one it was copied from: every layer added, changed, moved or removed.
 

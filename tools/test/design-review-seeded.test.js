@@ -1,8 +1,8 @@
-/* The claim of `product:review`'s rules track, held by a test: on a page seeded with one violation
+/* The claim of `product:design-review`'s rules track, held by a test: on a page seeded with one violation
  * per tag, the four audit scripts — run with the plugin's shipped default settings and nothing else —
  * find every seeded violation and nothing that was not seeded.
  *
- *     node --test tools/test/review-seeded.test.js
+ *     node --test tools/test/design-review-seeded.test.js
  *
  * The settings come from the real lookup (resolve-config.py --js) with HOME and the working folder
  * pointed at empty temp dirs. One fake page is built and all four scripts read that same tree, so a
@@ -353,7 +353,7 @@ test("on the shipped defaults, every seeded violation is found and nothing else"
       ["blocking", "warning"], tag + " appears at both grades");
 
   // The Severity table is the list of tags there are: each one is seeded or listed as not producible.
-  const rules = readFileSync(join(PRODUCT, "skills", "review", "rules.md"), "utf8");
+  const rules = readFileSync(join(PRODUCT, "skills", "design-review", "rules.md"), "utf8");
   const severity = rules.split(/^## Severity/m)[1].split(/^## /m)[0];
   const table = new Set(severity.split("\n").filter((l) => l.startsWith("|"))
     .flatMap((l) => [...l.split("|")[1].matchAll(/`(\[[^\]`]+\])/g)].map((m) => m[1])));

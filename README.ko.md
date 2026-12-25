@@ -8,7 +8,7 @@
 
 기준이 뚜렷한 도구입니다. 디자이너 한 사람이 일하고 화면을 판단하는 방식이 기본값이라 설치하면 바로 돌아갑니다. 팀마다 다른 점은 짧은 설정 파일 하나에 적습니다.
 
-**쓰는 데 코드는 필요 없습니다.** Claude에게 말을 걸듯 `/product:review`를 입력하면 말로 답합니다. 실행할 명령이나 고칠 파일이 나오면 Claude에게 넘기면 됩니다.
+**쓰는 데 코드는 필요 없습니다.** Claude에게 말을 걸듯 `/product:design-review`를 입력하면 말로 답합니다. 실행할 명령이나 고칠 파일이 나오면 Claude에게 넘기면 됩니다.
 
 **설치** — 터미널에 넣거나 Claude에게 그대로 넘깁니다.
 
@@ -27,7 +27,7 @@ claude plugin install product@byjunyoung
 | **Claude Code** | Anthropic의 도우미. 터미널, 데스크톱 앱, 편집기에서 돌아갑니다. [claude.com/claude-code](https://claude.com/claude-code)에서 먼저 설치합니다 |
 | **플러그인** | Claude Code에 더하는 명령 묶음 |
 | **마켓플레이스** | Claude Code가 플러그인을 내려받는 곳. `byjunyoung`이 이 저장소의 것입니다 |
-| **스킬** | 명령 하나. `/product:review`처럼 입력합니다 |
+| **스킬** | 명령 하나. `/product:design-review`처럼 입력합니다 |
 | **기획서** | 무엇을 만들지 적은 문서 |
 | **판단 기준** | 화면을 판단하는 규칙 하나를 글로 적은 것 |
 | **완료 조건** | 일이 끝났을 때 참이어야 하는 것 |
@@ -48,30 +48,30 @@ claude plugin install product@byjunyoung
 
 ```mermaid
 flowchart LR
-    plan["plan<br/>기획서"] --> task["task<br/>누가 무엇을,<br/>언제 끝난 것인지"]
-    plan --> sketch["sketch<br/>방향을 글로<br/>먼저 맞춤"]
-    sketch --> draw["draw<br/>Figma 페이지"]
-    draw --> review["review<br/>규칙과 사용성"]
+    prd["prd<br/>기획서"] --> task["task<br/>누가 무엇을,<br/>언제 끝난 것인지"]
+    prd --> wireframe["wireframe<br/>방향을 글로<br/>먼저 맞춤"]
+    wireframe --> draw["draw<br/>Figma 페이지"]
+    draw --> review["design-review<br/>규칙과 사용성"]
     review -->|고칠 것| draw
     review --> build["build<br/>움직이는 화면,<br/>또는 풀 리퀘스트"]
-    build --> verify["verify<br/>시안대로인지,<br/>약속대로인지"]
-    task --> verify
-    verify -->|결함| task
+    build --> qa["qa<br/>시안대로인지,<br/>약속대로인지"]
+    task --> qa
+    qa -->|결함| task
 ```
 
 | 스킬 | 하는 일 |
 |---|---|
-| `/product:plan` | 가진 자료로 기획서를 씁니다. 빈 곳마다 답을 제안하고, 다 쓴 뒤 모순과 빠진 경우를 점검합니다 |
+| `/product:prd` | 가진 자료로 기획서를 씁니다. 빈 곳마다 답을 제안하고, 다 쓴 뒤 모순과 빠진 경우를 점검합니다 |
 | `/product:task` | 요청, 대화, 검토에서 나온 지적을 일감으로 만듭니다. 완료 조건을 붙이고, 트래커가 있으면 올립니다 |
-| `/product:sketch` | 화면의 모양과 동작을 질문 하나씩으로 맞춥니다. 글로 그린 거친 그림을 함께 보여 줍니다. 아무것도 쓰지 않습니다 |
+| `/product:wireframe` | 화면의 모양과 동작을 질문 하나씩으로 맞춥니다. 글로 그린 거친 그림을 함께 보여 줍니다. 아무것도 쓰지 않습니다 |
 | `/product:draw` | Figma 페이지를 고치는 일을 모두 맡습니다. 정리하고, 빠진 화면을 그리고, 화살표로 잇고, 색을 토큰에 연결하고, 검토에서 나온 것을 고칩니다 |
-| `/product:review` | Figma 페이지를 고치지 않고 검토합니다. 규칙은 스크립트로 재고, 사용성은 글로 적은 기준으로 판단합니다 |
+| `/product:design-review` | Figma 페이지를 고치지 않고 검토합니다. 규칙은 스크립트로 재고, 사용성은 글로 적은 기준으로 판단합니다 |
 | `/product:build` | 시안을 실제로 움직이는 화면 하나로 만들거나, 제품 코드의 풀 리퀘스트(변경 제안)로 만듭니다 |
-| `/product:verify` | 돌아가는 화면을 시안과 일감의 완료 조건에 견줍니다. 확인한 줄마다 사진을 남깁니다 |
+| `/product:qa` | 돌아가는 화면을 시안과 일감의 완료 조건에 견줍니다. 확인한 줄마다 사진을 남깁니다 |
 | `/product:deck` | 문서나 숫자로 Figma Slides 발표 자료를 만듭니다. 크기와 색은 여러분의 템플릿에서 잽니다 |
 | `/product:log` | 움직인 일과 정한 일을 하루 한 파일로 적습니다. 나중에 기간을 정해 자기 평가에 쓸 문장으로 바꿉니다 |
 
-어디서 시작해도 됩니다. 기획서가 없으면 `review`는 읽은 기획서가 없다고 밝히고 계속합니다. 트래커가 없으면 일감은 폴더 안의 파일이 됩니다.
+어디서 시작해도 됩니다. 기획서가 없으면 `design-review`는 읽은 기획서가 없다고 밝히고 계속합니다. 트래커가 없으면 일감은 폴더 안의 파일이 됩니다.
 
 **묻지 않고 여러분의 도구에 쓰지 않습니다.** Figma, 기획서, 티켓, 브랜치 모두 먼저 보여 주고 go를 기다립니다. `log`만 예외입니다. 예약해 두고 돌릴 수 있도록 자기 파일을 여러분 컴퓨터에 바로 씁니다.
 
@@ -79,7 +79,7 @@ flowchart LR
 
 ```
 1  설치                                 위의 두 줄
-2  /product:review <Figma 페이지 링크>  페이지를 읽기만 하고 고치지 않음
+2  /product:design-review <Figma 페이지 링크>  페이지를 읽기만 하고 고치지 않음
 3  보고서 읽기                          지적마다 무엇을 봤고 어떻게 할지 적혀 있음
 4  그 보고서로 /product:draw            고칠 것을 보여 주고, go라고 하면 고침
 ```
@@ -88,7 +88,7 @@ Figma 파일이 없다면 요청이나 대화, 메일을 붙여 넣고 `/product
 
 ---
 
-## `/product:review`가 보는 것
+## `/product:design-review`가 보는 것
 
 두 갈래로 보고 판정 하나를 냅니다. `PASS`, `GATE PASS`(막는 것은 없고 주의가 남음), `BLOCKED` 중 하나입니다.
 
@@ -123,10 +123,10 @@ Figma 파일이 없다면 요청이나 대화, 메일을 붙여 넣고 `/product
 
 | 스킬 | 실행 | 어디 |
 |---|---|---|
-| `review` | 문제를 심어 둔 페이지 | [`review/proof`](plugins/product/skills/review/proof/README.md) |
+| `design-review` | 문제를 심어 둔 페이지 | [`design-review/proof`](plugins/product/skills/design-review/proof/README.md) |
 | `draw` | 그 페이지를 고치고 레이어마다 비교 | [`draw/proof`](plugins/product/skills/draw/proof/README.md) |
-| `plan`, `task`, `log` | 설정 없이 서로가 적은 것을 찾는지 | [`plan/proof`](plugins/product/skills/plan/proof/README.md) |
-| `build`, `verify` | 결함을 심은 화면, 그리고 시제품 | [`verify/proof`](plugins/product/skills/verify/proof/README.md) |
+| `prd`, `task`, `log` | 설정 없이 서로가 적은 것을 찾는지 | [`prd/proof`](plugins/product/skills/prd/proof/README.md) |
+| `build`, `qa` | 결함을 심은 화면, 그리고 시제품 | [`qa/proof`](plugins/product/skills/qa/proof/README.md) |
 
 모두 규모가 작고, 만든 사람이 꾸민 시험입니다. 잘못된 점도 함께 적었습니다. `deck`은 아직 실행 기록이 없습니다.
 
@@ -138,12 +138,12 @@ Figma 파일이 없다면 요청이나 대화, 메일을 붙여 넣고 `/product
 |---|---|---|
 | **Claude Code** | 모두 | |
 | **`python3`와 PyYAML**(설정을 읽는 작은 부품) | 모두 | 멈추고 무엇을 설치할지 말합니다 |
-| **Claude Code용 Figma 플러그인**(Anthropic 공식 마켓플레이스의 `figma`) | `review` `draw` `build` `deck`, 시안과 견주는 `verify` | 시안을 읽지 못합니다 |
+| **Claude Code용 Figma 플러그인**(Anthropic 공식 마켓플레이스의 `figma`) | `design-review` `draw` `build` `deck`, 시안과 견주는 `qa` | 시안을 읽지 못합니다 |
 | **Figma 편집 좌석** | `draw` `deck` | 읽기만 되고 쓰지 못합니다 |
-| **Claude in Chrome**(브라우저 확장) | `build` `verify` | 화면을 눌러 볼 수 없어 확인했다고 하지 않습니다 |
-| **Figma 접근 토큰** *(선택)* | 시안의 예전 버전과 견주는 `verify` | 지금 시안을 쓰고 그렇다고 밝힙니다 |
+| **Claude in Chrome**(브라우저 확장) | `build` `qa` | 화면을 눌러 볼 수 없어 확인했다고 하지 않습니다 |
+| **Figma 접근 토큰** *(선택)* | 시안의 예전 버전과 견주는 `qa` | 지금 시안을 쓰고 그렇다고 밝힙니다 |
 | **`gh` 명령**, 로그인된 상태 | GitHub Issues를 쓰는 `task`, 풀 리퀘스트를 올리는 `build` | 그 부분에서 멈춥니다 |
-| **Notion, Slack, Google Calendar** *(선택)* | 설정에 적은 경우 `plan` `task` `log` `verify` | 컴퓨터의 파일을 씁니다. `log`는 읽지 못한 것을 밝힙니다 |
+| **Notion, Slack, Google Calendar** *(선택)* | 설정에 적은 경우 `prd` `task` `log` `qa` | 컴퓨터의 파일을 씁니다. `log`는 읽지 못한 것을 밝힙니다 |
 
 연결이 빠졌다고 늘 알려 주지는 않습니다. 처음 돌렸는데 아무 일도 없었던 것 같다면 여기부터 보세요.
 
@@ -187,13 +187,13 @@ claude plugin uninstall pm@byjunyoung
 
 | 전 | 지금 |
 |---|---|
-| `/pm:prd` | `/product:plan` |
+| `/pm:prd` | `/product:prd` |
 | `/pm:task` | `/product:task` |
-| `/fig:sketch` | `/product:sketch` |
+| `/fig:sketch` | `/product:wireframe` |
 | `/fig:prep` `/fig:draw` `/fig:arrows` `/fig:tokens` | `/product:draw` |
-| `/fig:lint` | `/product:review`. 사용성도 함께 봅니다 |
+| `/fig:lint` | `/product:design-review`. 사용성도 함께 봅니다 |
 | `/fig:proto` `/fig:code` | `/product:build` |
-| `/fig:design-qa` `/pm:qa` | `/product:verify`. 한 번에 봅니다 |
+| `/fig:design-qa` `/pm:qa` | `/product:qa`. 한 번에 봅니다 |
 | `/fig:deck` | `/product:deck` |
 | `/pm:log` `/pm:log-review` | `/product:log` |
 | `/fig:setup` `/pm:setup` | 필요 없습니다. 기본값으로 돌아갑니다 |
@@ -258,7 +258,7 @@ claude plugin uninstall pm@byjunyoung
 
 ## 바탕에 있는 생각
 
-**판단은 한 곳에서 합니다.** 시안의 문제는 `review`만, 나온 화면의 문제는 `verify`만 말합니다. 나머지는 고칩니다. 그래서 다른 스킬을 썼다는 이유로 검사가 빠지지 않습니다.
+**판단은 한 곳에서 합니다.** 시안의 문제는 `design-review`만, 나온 화면의 문제는 `qa`만 말합니다. 나머지는 고칩니다. 그래서 다른 스킬을 썼다는 이유로 검사가 빠지지 않습니다.
 
 **규칙 없는 지적은 없습니다.** "어딘가 이상하다"는 지적이 아닙니다. "이 규칙에 어긋나고, 여기가 그렇다"는 확인할 수 있고 반박할 수도 있습니다.
 

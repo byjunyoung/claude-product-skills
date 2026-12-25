@@ -1,10 +1,10 @@
 ---
-name: verify
-description: Checks a finished screen or feature on a running server, in one round with one report, against its design (layout, words, states, widths) and against what it was accepted on (the done conditions and QA steps of its task), with evidence for every line. Triggers - "/product:verify", "does the build match the design", "QA this", "run the acceptance checks", "write the QA report", "QA 해줘", "디자인 QA 해줘", "시안대로 나왔는지 봐줘", "인수 검수 해줘", "QA 보고서 만들어줘".
+name: qa
+description: Checks a finished screen or feature on a running server, in one round with one report, against its design (layout, words, states, widths) and against what it was accepted on (the done conditions and QA steps of its task), with evidence for every line. Triggers - "/product:qa", "does the build match the design", "QA this", "run the acceptance checks", "write the QA report", "QA 해줘", "디자인 QA 해줘", "시안대로 나왔는지 봐줘", "인수 검수 해줘", "QA 보고서 만들어줘".
 allowed-tools: Agent, AskUserQuestion, Skill, Read, Write, Edit, Bash, Glob, ListAgents, SendMessage, mcp__claude_ai_Notion__notion-fetch, mcp__claude_ai_Notion__notion-search, mcp__claude_ai_Notion__notion-query-data-sources, mcp__claude_ai_Slack__slack_read_thread, mcp__plugin_figma_figma__get_screenshot, mcp__plugin_figma_figma__get_metadata, mcp__plugin_figma_figma__use_figma, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__browser_batch, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__find, mcp__claude-in-chrome__read_page, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__gif_creator, mcp__claude-in-chrome__read_console_messages, mcp__claude-in-chrome__read_network_requests
 ---
 
-# product:verify — is it what was designed, and what was agreed
+# product:qa — is it what was designed, and what was agreed
 
 **Part of a plugin.** The scripts this skill runs ship beside it under `${CLAUDE_PLUGIN_ROOT}`. If that path does not resolve, this file was installed on its own: stop and say the whole plugin is needed, rather than improvising what the scripts do.
 
@@ -32,7 +32,7 @@ Both run where both have a baseline. A person who names one gets that one.
 
 ## When NOT to invoke
 
-- Reviewing the design itself → `/product:review`
+- Reviewing the design itself → `/product:design-review`
 - Writing the done conditions → `/product:task publish --contract`
 - Changing the code → `/product:build`
 
@@ -79,7 +79,7 @@ What has to be prepared before a wait goes first. Under the table: where the evi
 - Reported defects first, then *run now*, then *needs a person*
 - **Notes as you go**: the line, what was done step by step, what was seen with its values, the verdict, each evidence file and what it shows. A verdict that changes keeps its first one and the reason
 
-**Something is uncomfortable and no baseline covers it.** It is not a defect; what a baseline does cover is a defect only, and is not told twice. Load the criteria as section 1 of `${CLAUDE_PLUGIN_ROOT}/skills/review/usability.md` says (`${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/criteria.py`), and judge it as sections 3 to 5 do, with a capture of the page in place of a frame, the address in place of a node id, and the spec entry, where there is one, in `seen`. It becomes a usability finding with its criterion's id, or, where no criterion fits, an observation. Here, unlike in a review, a state that can be produced can be judged.
+**Something is uncomfortable and no baseline covers it.** It is not a defect; what a baseline does cover is a defect only, and is not told twice. Load the criteria as section 1 of `${CLAUDE_PLUGIN_ROOT}/skills/design-review/usability.md` says (`${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/criteria.py`), and judge it as sections 3 to 5 do, with a capture of the page in place of a frame, the address in place of a node id, and the spec entry, where there is one, in `seen`. It becomes a usability finding with its criterion's id, or, where no criterion fits, an observation. Here, unlike in a review, a state that can be produced can be judged.
 
 ## 4. Report, then closing
 

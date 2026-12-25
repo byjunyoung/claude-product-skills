@@ -1,10 +1,10 @@
 ---
-name: sketch
-description: Agrees how a screen should look and work in the conversation before anything is drawn, one decision at a time, with a recommendation that says which written criterion it rests on, a rough text picture of each moment and what differs from today, writing nothing anywhere. Triggers - "/product:sketch", "sketch this first", "wireframe this", "what would this screen look like", "와이어프레임 먼저", "스케치부터 해줘", "방향부터 맞추자".
+name: wireframe
+description: Agrees how a screen should look and work in the conversation before anything is drawn, one decision at a time, with a recommendation that says which written criterion it rests on, a rough text picture of each moment and what differs from today, writing nothing anywhere. Triggers - "/product:wireframe", "sketch this first", "wireframe this", "what would this screen look like", "와이어프레임 먼저", "스케치부터 해줘", "방향부터 맞추자".
 allowed-tools: AskUserQuestion, Bash, Read, Glob, mcp__plugin_figma_figma__get_metadata, mcp__plugin_figma_figma__get_screenshot, mcp__claude_ai_Notion__notion-fetch
 ---
 
-# product:sketch — agree the direction before the file
+# product:wireframe — agree the direction before the file
 
 **A list of rules does not show anybody a screen.** A description can be complete and still leave the person who asked unable to picture it, and a design file is an expensive place to find out they meant something else. So where a screen will look or behave differently, the direction is agreed here first, in text.
 
@@ -20,8 +20,8 @@ allowed-tools: AskUserQuestion, Bash, Read, Glob, mcp__plugin_figma_figma__get_m
 
 - A stub that already settles the layout, where the screen it comes from fixes the rest → `/product:draw`
 - Writing anything into the design file → `/product:draw`
-- Finding out what is wrong with a screen that exists → `/product:review`
-- Writing the requirements down → `/product:plan`, which takes a sketch agreed in the same conversation as settled
+- Finding out what is wrong with a screen that exists → `/product:design-review`
+- Writing the requirements down → `/product:prd`, which takes a wireframe agreed in the same conversation as settled
 
 ## Inputs
 
@@ -33,7 +33,7 @@ allowed-tools: AskUserQuestion, Bash, Read, Glob, mcp__plugin_figma_figma__get_m
 Three things, before the first question. Say what was read in the first message, so the person can say *that is the wrong screen* early.
 
 1. **Today's screen.** Its structure with `get_metadata`, and one picture. For a new screen, the nearest one in the same feature: the new one takes its header, menu and frame from it.
-2. **The spec**: `spec_url`, or the one `/product:review` would read, looked up as the start of section 2 in `${CLAUDE_PLUGIN_ROOT}/skills/review/usability.md` says. None is fine; say so.
+2. **The spec**: `spec_url`, or the one `/product:design-review` would read, looked up as the start of section 2 in `${CLAUDE_PLUGIN_ROOT}/skills/design-review/usability.md` says. None is fine; say so.
 3. **The criteria**: the rules this screen will be judged by once it is drawn.
 
 ```
@@ -51,7 +51,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/criteria.py --locale <tag> <fi
 5. **A tree of what leads to what**, and on which action.
 6. **Two or three lines on what differs from today.**
 
-Then ask once whether the sketch is right. **A yes ends this skill. It is not a go for anything**: `/product:draw` still shows its own preview and asks.
+Then ask once whether the wireframe is right. **A yes ends this skill. It is not a go for anything**: `/product:draw` still shows its own preview and asks.
 
 ## What a recommendation rests on
 
@@ -79,12 +79,12 @@ Every recommendation ends with one of these, so taste is never taken for a rule:
 Each part has a place of its own once it is agreed. A copy kept beside it is one nobody updates.
 
 ```
-decision table   ->  the spec                   /product:plan
+decision table   ->  the spec                   /product:prd
 each moment      ->  a screen in the file       /product:draw
 tree             ->  the arrows                 /product:draw
 ```
 
-`/product:draw` goes on from a sketch agreed in the same conversation. In a later one it asks again, since a direction from last week is worth a moment's check. Anyone who needs the sketch elsewhere can copy it from the conversation.
+`/product:draw` goes on from a wireframe agreed in the same conversation. In a later one it asks again, since a direction from last week is worth a moment's check. Anyone who needs the sketch elsewhere can copy it from the conversation.
 
 ## The report
 
@@ -102,4 +102,4 @@ tree             ->  the arrows                 /product:draw
 - **Nothing is written**: not to the design file, not to disk, not to a page
 - One decision per question, with a recommendation and what it rests on
 - **Never show a value as decided that the person did not decide.** A value put in to make the picture readable is marked as an example
-- Never sketch only the screen at rest. It changes when somebody touches it
+- Never draw only the screen at rest. It changes when somebody touches it

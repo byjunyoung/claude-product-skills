@@ -32,7 +32,7 @@ Its name is `{target} QA defects {date}`, both as in the folder's name, so the s
 - It does not, and one was agreed: open it from this folder. Write the paths out in full
 
 ```bash
-claude --bg -n '{target} QA defects {date}' 'Read {plugin folder}/skills/verify/defect-session.md and follow it. Round folder: {folder}'
+claude --bg -n '{target} QA defects {date}' 'Read {plugin folder}/skills/qa/defect-session.md and follow it. Round folder: {folder}'
 ```
 
 Then send it that summary too: a message gives it somebody to answer. Where that cannot be done, tell the person that results are only in the files, and have them say when one is there.

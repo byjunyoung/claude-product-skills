@@ -1,10 +1,10 @@
 ---
-name: review
-description: Reviews a Figma design page read-only before it goes to engineering or right after something wrote to it, in two tracks — rule violations the scripts measure and usability findings judged against written criteria — and ends in a verdict of PASS, GATE PASS or BLOCKED. Triggers - "/product:review", "review this design", "audit this page", "is this ready to build", "which colours are hand-typed", "디자인 검토해줘", "검수해줘", "사용성 검토", "규칙 위반 검사해줘", "개발 넘겨도 되는지 봐줘".
+name: design-review
+description: Reviews a Figma design page read-only before it goes to engineering or right after something wrote to it, in two tracks — rule violations the scripts measure and usability findings judged against written criteria — and ends in a verdict of PASS, GATE PASS or BLOCKED. Triggers - "/product:design-review", "review this design", "audit this page", "is this ready to build", "which colours are hand-typed", "디자인 검토해줘", "검수해줘", "사용성 검토", "규칙 위반 검사해줘", "개발 넘겨도 되는지 봐줘".
 allowed-tools: AskUserQuestion, Bash, Read, Edit, Write, mcp__plugin_figma_figma__use_figma, mcp__plugin_figma_figma__get_metadata, mcp__plugin_figma_figma__get_screenshot, mcp__claude_ai_Notion__notion-fetch
 ---
 
-# product:review — two tracks and a verdict, read-only
+# product:design-review — two tracks and a verdict, read-only
 
 **Part of a plugin.** The scripts and criteria this skill reads ship beside it under `${CLAUDE_PLUGIN_ROOT}`. If that path does not resolve, this file was installed on its own — stop and say the plugin itself is needed, rather than improvising what the scripts or the criteria say.
 
@@ -34,9 +34,9 @@ verdict    PASS · GATE PASS · BLOCKED
 ## When NOT to invoke
 
 - Repairing anything it finds — tidying a page, redrawing arrows, resetting an instance, binding colours to tokens. Those are writes, and belong to `/product:draw`
-- Drawing a screen → `/product:draw`. Agreeing its direction before one is drawn → `/product:sketch`
-- Writing or correcting the spec the screens are read against → `/product:plan`
-- Checking a running build against the design → `/product:verify`
+- Drawing a screen → `/product:draw`. Agreeing its direction before one is drawn → `/product:wireframe`
+- Writing or correcting the spec the screens are read against → `/product:prd`
+- Checking a running build against the design → `/product:qa`
 - A general critique with no file to read. This skill judges a Figma page against written criteria; an opinion on a screenshot is a different conversation
 
 ## Inputs

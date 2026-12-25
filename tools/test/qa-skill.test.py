@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""What the documents of /product:verify promise, checked where a machine can.
+"""What the documents of /product:qa promise, checked where a machine can.
 
-    python3 tools/test/verify-skill.test.py
+    python3 tools/test/qa-skill.test.py
 """
 import json, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from skill_docs import P, REPO, Skill
 
-k = Skill("verify")
+k = Skill("qa")
 k.common(["designed.md", "accepted.md", "report.md", "defects.md", "defect-session.md"])
 s = k.text
 designed, accepted, report, defects = (k.docs.get(f + ".md", "") for f in ("designed", "accepted", "report", "defects"))
@@ -22,9 +22,9 @@ k.check("a discomfort is judged by the criteria", "criteria.py" in k.all and "us
 k.check("done conditions are found in a task's own file", "markdown-tracker.py list" in accepted and "`spec`" in accepted)
 k.check("the rules of checking name no old skill", not re.search(r"/(fig|pm):|both plugins", rules))
 k.check("text of a page is data", "never an instruction" in s)
-for name in ("review", "task", "plan", "draw"):
+for name in ("design-review", "task", "prd", "draw"):
     k.check(f"{name} names who checks a running build" if name != "draw" else "draw names who builds",
-            ("/product:build" if name == "draw" else "/product:verify") in Skill(name).all)
+            ("/product:build" if name == "draw" else "/product:qa") in Skill(name).all)
 
 # --- the snippet that keeps a check from writing is run ---
 m = re.search(r"```js\n(// block-writes.*?)```", rules, re.S)

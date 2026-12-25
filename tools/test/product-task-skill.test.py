@@ -143,7 +143,7 @@ k.check("sync writes nothing by itself", "No automatic writes" in sync)
 k.check("the template pass is one ticket at a time", "one ticket" in tpass)
 k.check("with the tracker alone nothing is written back", "nothing is written back" in alone.lower())
 
-report = (P / "skills/review/report.md").read_text(encoding="utf-8")
+report = (P / "skills/design-review/report.md").read_text(encoding="utf-8")
 head = report.split("1. **Header**", 1)[1].split("2. **Rules**", 1)
 k.check("a review can become a task: address and date in its header", "address" in head[0] and "date" in head[0])
 k.check("a review can become a task: a layer id on every rules line", "node id" in head[1].split("3. **Usability**", 1)[0])

@@ -62,8 +62,8 @@ def write(repo, rel, text, append=False):
 case("clean copy passes", lambda r: None, 0)
 
 case("stale reference in a mode file",
-     lambda r: write(r, "plugins/product/skills/plan/notes.md", "see /product:nonexistent\n"),
-     1, "plugins/product/skills/plan/notes.md → /product:nonexistent does not exist")
+     lambda r: write(r, "plugins/product/skills/prd/notes.md", "see /product:nonexistent\n"),
+     1, "plugins/product/skills/prd/notes.md → /product:nonexistent does not exist")
 
 case("stale reference in a _common document",
      lambda r: write(r, "plugins/product/_common/trackers/README.md", "\n→ /product:nonexistent\n", append=True),
@@ -74,13 +74,13 @@ case("stale reference in the example config",
      1, "→ /product:nonexistent does not exist")
 
 case("unknown config key in a mode file",
-     lambda r: write(r, "plugins/product/skills/review/extra.md", "`qa.nonexistent_key`\n"),
+     lambda r: write(r, "plugins/product/skills/design-review/extra.md", "`qa.nonexistent_key`\n"),
      1, "extra.md: `qa.nonexistent_key` is not in the schema")
 
 
 def plant_team(r):
     write(r, "tools/team-strings.local.txt", "ZZTEAMZZ\n")
-    write(r, "plugins/product/skills/plan/notes.md", "ZZTEAMZZ\n")
+    write(r, "plugins/product/skills/prd/notes.md", "ZZTEAMZZ\n")
 
 
 case("team string in a mode file", plant_team, 1, "team value 'ZZTEAMZZ'")
@@ -143,7 +143,7 @@ case("no team strings file → skipped, not failed", lambda r: None, 0,
      "no tools/team-strings.local.txt — the team-value check is skipped")
 
 case("a url containing /product: is not a reference",
-     lambda r: write(r, "plugins/product/skills/plan/notes.md", "`https://example.com/a/product:b`\n"), 0)
+     lambda r: write(r, "plugins/product/skills/prd/notes.md", "`https://example.com/a/product:b`\n"), 0)
 
 def set_description(text, desc):
     """Replace the frontmatter description (one line or folded) with a one-line value."""
@@ -262,7 +262,7 @@ case("stale reference in a _common script comment",
      1, "→ /product:nonexistent does not exist")
 
 case("a rename map to a skill that exists passes",
-     lambda r: [write(r, f, "\n`/fig:old-name → /product:plan`\n", append=True) for f in ("README.md", "README.ko.md")],
+     lambda r: [write(r, f, "\n`/fig:old-name → /product:prd`\n", append=True) for f in ("README.md", "README.ko.md")],
      0)
 
 case("a rename map to a skill that does not exist still fails",
@@ -270,12 +270,12 @@ case("a rename map to a skill that does not exist still fails",
      1, "→ /product:nonexistent does not exist")
 
 case("a rename map with both ends backticked passes",
-     lambda r: [write(r, f, "\n`/fig:old-name` → `/product:plan`\n", append=True) for f in ("README.md", "README.ko.md")],
+     lambda r: [write(r, f, "\n`/fig:old-name` → `/product:prd`\n", append=True) for f in ("README.md", "README.ko.md")],
      0)
 
 case("a bare stale name next to a backticked rename map still fails",
      lambda r: write(r, "README.md",
-                     "\n`/fig:old-name` → `/product:review`\n\nRun /fig:old-name to see it.\n", append=True),
+                     "\n`/fig:old-name` → `/product:design-review`\n\nRun /fig:old-name to see it.\n", append=True),
      1, "→ /fig:old-name does not exist")
 
 case("a removal note in either language passes",
@@ -312,14 +312,14 @@ case("unregistered plugin: a stale reference to its own skill fails",
      plant_unregistered_skill("/newone:nope"), 1, "→ /newone:nope does not exist")
 
 case("unregistered plugin: a skill absent from the READMEs passes, and may name the other plugin's",
-     plant_unregistered_skill("/product:review"), 0, "unregistered: newone")
+     plant_unregistered_skill("/product:design-review"), 0, "unregistered: newone")
 
 case("a command of a removed plugin is a stale reference",
-     lambda r: write(r, "plugins/product/skills/plan/notes.md", "see /fig:lint\n"),
-     1, "plugins/product/skills/plan/notes.md → /fig:lint does not exist")
+     lambda r: write(r, "plugins/product/skills/prd/notes.md", "see /fig:lint\n"),
+     1, "plugins/product/skills/prd/notes.md → /fig:lint does not exist")
 
 case("a table row from an old command to its new one passes",
-     lambda r: [write(r, f, "\n| `/fig:old-name`, `/pm:old` | `/product:plan` |\n", append=True) for f in ("README.md", "README.ko.md")],
+     lambda r: [write(r, f, "\n| `/fig:old-name`, `/pm:old` | `/product:prd` |\n", append=True) for f in ("README.md", "README.ko.md")],
      0)
 
 case("a plugin.json that does not parse is reported, and the run finishes",

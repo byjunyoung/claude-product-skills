@@ -5,11 +5,12 @@
 The first version you can install. It takes the place of `fig` and `pm`, which are gone from this repository.
 
 - **One plugin instead of two**, its skills named for the stages of the work. The repository README has a table from each old command to its new one
+- **The skills carry the names designers and PMs already use.** Up to 0.18.1 they were `plan`, `sketch`, `review` and `verify`; they are now `prd`, `wireframe`, `design-review` and `qa`. What they do is the same
 - **It runs with no settings.** The author's way of working is the default. The files the old plugins read are no longer read, and a run says so while they are there
 - **Usability is judged as well as rules**, by criteria that are written down
 - Gone without a successor: handing sections over pinned to a version, bringing a canonical page current, listing a file's pages, release notes. They served one team's way of releasing
-- `/product:verify` has a place in its plan for what cannot be judged without really saving, and no longer takes a message that its own blocking caused as evidence
-- The recorded run of `/product:build` and `/product:verify` is in `skills/verify/proof/`, with what went wrong in it
+- `/product:qa` has a place in its plan for what cannot be judged without really saving, and no longer takes a message that its own blocking caused as evidence
+- The recorded run of `/product:build` and `/product:qa` is in `skills/qa/proof/`, with what went wrong in it
 
 ## 0.18.1 — 2026-12-25
 

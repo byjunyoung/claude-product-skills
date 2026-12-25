@@ -20,7 +20,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/criteria.py --locale <tag> <fi
 First find the spec (the document that says what to build), once, since several criteria's `look_at` read it and every finding names the entry it touches. **This is the one way every skill finds it:**
 
 1. `qa.baseline.prd` names it for this file as `{ type, ref }`. A `type` of `none` or `null` means there is none: stop here. A `ref` is the spec: a file, a folder or a page's address
-2. With `ref` at `null`, it is the spec `/product:plan` writes. Where `prd.target` is `markdown` or `git`, look in `prd.markdown.dir`, relative to the folder this runs in. Where it is `notion`, nothing says which page it is: ask for the address once, or go on without
+2. With `ref` at `null`, it is the spec `/product:prd` writes. Where `prd.target` is `markdown` or `git`, look in `prd.markdown.dir`, relative to the folder this runs in. Where it is `notion`, nothing says which page it is: ask for the address once, or go on without
 3. **In a folder**, one spec is one `.md` file, or one folder with an `index.md`. With one, use it, unless its front matter `product` is another product than the one the person named or this file's label speaks of: then ask. A label may say more than the name, as *Store App design file* does for *Store App*. With several, use the one whose front matter `product` is the one this file's label speaks of or the person named; if that does not single one out, **ask which**. Never pick the nearest name: findings against the wrong spec read exactly like findings against the right one
 4. **A spec that is a folder** is `index.md` for the user groups and the domains, then the file of each domain in scope. Policy entries may be in another domain's file; follow the links
 

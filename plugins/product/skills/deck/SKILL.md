@@ -24,7 +24,7 @@ allowed-tools: Read, Write, Bash, AskUserQuestion, Skill, mcp__plugin_figma_figm
 ## When NOT to invoke
 
 - Drawing a product's screens → `/product:draw`
-- Writing the document the deck is made from. Finish the source first → `/product:plan` for a spec
+- Writing the document the deck is made from. Finish the source first → `/product:prd` for a spec
 - Collecting the material for a recurring report. Do that before, and hand it over as the source
 
 ## Settings

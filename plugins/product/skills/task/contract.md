@@ -13,14 +13,14 @@ It is a run of its own (`--contract`), and part of filing where the level is `ta
 
 ## 1. Cover the material first
 
-Read the spec entries the record links to, the policy entries those name, and the design: which screens and states are drawn and where the flow goes, not how it looks. No spec link on the record: look one up the way section 2 of `${CLAUDE_PLUGIN_ROOT}/skills/review/usability.md` starts, and confirm the entry. Then go **row by row**, since a draft from a general impression reads well and hides what it left out:
+Read the spec entries the record links to, the policy entries those name, and the design: which screens and states are drawn and where the flow goes, not how it looks. No spec link on the record: look one up the way section 2 of `${CLAUDE_PLUGIN_ROOT}/skills/design-review/usability.md` starts, and confirm the entry. Then go **row by row**, since a draft from a general impression reads well and hides what it left out:
 
 - Every row of the behaviour table, of the states and cases, and every rule and exception
 - **Every type** whose fields or rules differ: a line each. Types that behave alike share one that names them
 - Every state that is drawn and has no line yet
 - **The round trip**: after something is made, changed or deleted, everywhere it has to show
 
-A row that gives no condition is **named with its reason**: covered by another line, outside this task, or nothing settles it. The last is a gap in the spec. Count those apart, and where two or more kinds are empty for it, offer to fill the entry first with `/product:plan`. Where nothing settles anything, draft nothing.
+A row that gives no condition is **named with its reason**: covered by another line, outside this task, or nothing settles it. The last is a gap in the spec. Count those apart, and where two or more kinds are empty for it, offer to fill the entry first with `/product:prd`. Where nothing settles anything, draft nothing.
 
 ## 2. Done conditions
 

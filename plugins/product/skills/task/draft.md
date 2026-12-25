@@ -12,7 +12,7 @@ At once, without asking. No source: ask which kind it is.
 
 - **A chat thread**: the whole of it, parent and replies. The calls are in the adapter for the tool the link belongs to: `adapter.py --kind sources --type slack --role chat`. Where it cannot be read, ask for the text to be pasted; the row keeps the link
 - **A page**: its body. **A design link or pasted text**: as given
-- **A finding of `/product:review`**: below
+- **A finding of `/product:design-review`**: below
 
 ### A review finding
 
@@ -84,6 +84,6 @@ JSON
 
 **Extending**: an empty cell is filled; a filled one changes only where something new was said, shown cell by cell as before and after. A settled item leaves *Undecided* for the row it now belongs in. The source row is never replaced.
 
-With a `spec` set, the entry's document gets this task under *Linked tasks*, by the rule in `${CLAUDE_PLUGIN_ROOT}/skills/plan/publish.md`, where that document is a file here. It is in the same preview.
+With a `spec` set, the entry's document gets this task under *Linked tasks*, by the rule in `${CLAUDE_PLUGIN_ROOT}/skills/prd/publish.md`, where that document is a file here. It is in the same preview.
 
 Then read it back, and end with the path or the address and what is still open.

@@ -1,6 +1,6 @@
 # Proof that a round finds what is wrong, and says what it did not check
 
-Checking a build is judged work, so what the documents of `verify` and `build` are worth is shown by recorded runs. What a script can hold is held by `tools/test/{verify-skill,build-skill,qa-report}.test.py`.
+Checking a build is judged work, so what the documents of `qa` and `build` are worth is shown by recorded runs. What a script can hold is held by `tools/test/{qa-skill,build-skill,qa-report}.test.py`.
 
 ## The build under test
 

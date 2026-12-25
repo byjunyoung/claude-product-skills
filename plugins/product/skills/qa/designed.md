@@ -8,7 +8,7 @@ What sits where and how far apart, what the words say, which states there are an
 
 **Which version.** A `version-id` in the link that was given, or in the design link of the task. Otherwise the live file, and the head of the report says so: a design that was edited since is then judged against its newest state. A version's *name* without its id cannot be opened: ask for the link, once.
 
-**The spec** is found by section 2 of `${CLAUDE_PLUGIN_ROOT}/skills/review/usability.md`, which looks at `qa.baseline.prd.ref` first, read by `qa.baseline.prd.type`. It adds the screen rules: which states, words that are fixed, limits on a length. An entry that is not confirmed still serves, and is marked `baseline unconfirmed`. No spec: the design alone judges what it draws.
+**The spec** is found by section 2 of `${CLAUDE_PLUGIN_ROOT}/skills/design-review/usability.md`, which looks at `qa.baseline.prd.ref` first, read by `qa.baseline.prd.type`. It adds the screen rules: which states, words that are fixed, limits on a length. An entry that is not confirmed still serves, and is marked `baseline unconfirmed`. No spec: the design alone judges what it draws.
 
 Take every screen and state by feature, not a sample. Elements that the design or the spec has removed are on the list too: finding one still there is a common defect.
 

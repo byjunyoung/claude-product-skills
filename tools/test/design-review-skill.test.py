@@ -2,7 +2,7 @@
 """The shape of product's review skill — what its four documents have to say for the report to
 come out in two tracks with a verdict.
 
-    python3 tools/test/review-skill.test.py
+    python3 tools/test/design-review-skill.test.py
 
 A sentence cannot be tested for truth; these hold the parts another skill, or a person reading the
 report, relies on by name.
@@ -11,7 +11,7 @@ import re, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-D = REPO / "plugins" / "product" / "skills" / "review"
+D = REPO / "plugins" / "product" / "skills" / "design-review"
 
 failures = []
 

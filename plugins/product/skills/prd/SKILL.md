@@ -1,10 +1,10 @@
 ---
-name: plan
-description: Writes or extends the spec, the document that says what to build, from the material you have, with a recommended answer in every gap, checked for contradictions and missing cases, in markdown files by default or in a repo or Notion by setting. Triggers - "/product:plan", "write the spec", "write the PRD", "add a feature entry", "add a user group", "기획서 써줘", "PRD 작성", "PRD 보강", "기능 항목 추가", "사용자 그룹 추가".
+name: prd
+description: Writes or extends the spec, the document that says what to build, from the material you have, with a recommended answer in every gap, checked for contradictions and missing cases, in markdown files by default or in a repo or Notion by setting. Triggers - "/product:prd", "write the spec", "write the PRD", "add a feature entry", "add a user group", "기획서 써줘", "PRD 작성", "PRD 보강", "기능 항목 추가", "사용자 그룹 추가".
 allowed-tools: AskUserQuestion, Read, Write, Edit, Bash, Glob, Grep, Agent, WebSearch, WebFetch, mcp__plugin_figma_figma__get_metadata, mcp__claude_ai_Slack__slack_read_thread, mcp__claude_ai_Slack__slack_read_channel, mcp__claude_ai_Notion__notion-fetch, mcp__claude_ai_Notion__notion-search, mcp__claude_ai_Notion__notion-duplicate-page, mcp__claude_ai_Notion__notion-create-pages, mcp__claude_ai_Notion__notion-update-page, mcp__claude_ai_Notion__notion-query-data-sources
 ---
 
-# product:plan — the document that says what to build
+# product:prd — the document that says what to build
 
 **Part of a plugin.** The scripts this skill runs ship beside it under `${CLAUDE_PLUGIN_ROOT}`. If that path does not resolve, this file was installed on its own: stop and say the whole plugin is needed, rather than improvising what the scripts do.
 
@@ -27,11 +27,11 @@ The material is read first and turned into a **recommended answer** for every ga
 
 ## When NOT to invoke
 
-- Agreeing how a screen looks or works, before anything is settled → `/product:sketch`
+- Agreeing how a screen looks or works, before anything is settled → `/product:wireframe`
 - Drawing what the spec describes → `/product:draw`, which takes its words from the published spec
-- Finding out what is wrong with a design → `/product:review`
+- Finding out what is wrong with a design → `/product:design-review`
 - Writing down or filing a task → `/product:task`
-- Checking a running build against what was asked → `/product:verify`
+- Checking a running build against what was asked → `/product:qa`
 
 ## Settings
 
@@ -50,7 +50,7 @@ A null setting skips what it governs. Say what was skipped.
 **2. Gather.** Ask once what to start from, offering the places switched on in `sources` (`design`, `repo`, `docs`, `chat`). Read what comes back at once, without asking. A chat thread is read with the calls of the adapter for `sources.chat_type`. Look for what exists before making anything: earlier specs, research, personas, domains. One failed search is not "nothing there". Then:
 
 - `prd.notion.reference_docs`, where set, are read for tone and format
-- **A sketch agreed in this conversation is settled material.** Its decision table goes in as decided, not asked again
+- **A wireframe agreed in this conversation is settled material.** Its decision table goes in as decided, not asked again
 - **Domains**: as many as `prd.domains.range`, not overlapping. A spec of one feature has the one domain it belongs to. With `prd.domains.align_with_design` on and a design file at hand, they follow its pages, and the file wins over the count
 
 **3. Decide the entries**, by the unit test in `entries.md`, before writing any. List them for the person.

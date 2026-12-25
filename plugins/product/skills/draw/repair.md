@@ -1,6 +1,6 @@
 # Repairs — what a review finding needs
 
-One row for every tag `/product:review` can print, and what the usability track finds. The functions are in `${CLAUDE_PLUGIN_ROOT}/_common/scripts/`: `repair-ops.js` unless another file is named.
+One row for every tag `/product:design-review` can print, and what the usability track finds. The functions are in `${CLAUDE_PLUGIN_ROOT}/_common/scripts/`: `repair-ops.js` unless another file is named.
 
 Before planning, read the finding's node again. A review is a picture of a moment: the layer may have been moved, renamed or deleted since. If it has gone, say so and take the finding off the list.
 
@@ -37,5 +37,5 @@ Before planning, read the finding's node again. A review is a picture of a momen
 ## What is not a repair
 
 - **Repairing one finding by breaking another rule.** Review again after the write, as every run does.
-- **A finding the person wants to keep.** Leave the layer alone and say that `/product:review` records it as an exception, with a reason.
+- **A finding the person wants to keep.** Leave the layer alone and say that `/product:design-review` records it as an exception, with a reason.
 - **Anything beside the finding.** Something else that looks wrong is mentioned, not repaired.

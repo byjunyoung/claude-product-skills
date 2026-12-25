@@ -1,6 +1,6 @@
 # The session that gets the defects
 
-For the session a round of `/product:verify` opened, or the person did. The opening text names the round's folder; the defects are the files in its `defects/`.
+For the session a round of `/product:qa` opened, or the person did. The opening text names the round's folder; the defects are the files in its `defects/`.
 
 **The folder is the list; a message only says that it changed.** Take, oldest first, each file without a `## Result`, or whose last section is `## Sent back`. None: say so and stop.
 

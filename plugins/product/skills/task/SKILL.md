@@ -28,10 +28,10 @@ Where tasks are kept in the tracker and nowhere else, read [`tracker-alone.md`](
 
 ## When NOT to invoke
 
-- Writing what the product has to do → `/product:plan`
+- Writing what the product has to do → `/product:prd`
 - Repairing what a review found, now → `/product:draw`
 - Recording what was done today → `/product:log`
-- Checking a running build against the done conditions → `/product:verify`
+- Checking a running build against the done conditions → `/product:qa`
 
 Without a mode word the request decides: something to turn into a task is `draft`, "done conditions" is `--contract`, "file" or "update the ticket" is `publish`, "reconcile" is `sync`. Ask only when it is still unclear.
 
