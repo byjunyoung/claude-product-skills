@@ -1,7 +1,7 @@
 ---
 name: design-review
 description: Reviews a Figma design page read-only before it goes to engineering or right after something wrote to it, in two tracks — rule violations the scripts measure and usability findings judged against written criteria — and ends in a verdict of PASS, GATE PASS or BLOCKED. Triggers - "/product:design-review", "review this design", "audit this page", "is this ready to build", "which colours are hand-typed", "디자인 검토해줘", "검수해줘", "사용성 검토", "규칙 위반 검사해줘", "개발 넘겨도 되는지 봐줘".
-allowed-tools: AskUserQuestion, Bash, Read, Edit, Write, mcp__plugin_figma_figma__use_figma, mcp__plugin_figma_figma__get_metadata, mcp__plugin_figma_figma__get_screenshot, mcp__claude_ai_Notion__notion-fetch
+allowed-tools: AskUserQuestion, Bash, Read, Edit, Write, mcp__plugin_figma_figma__create_session, mcp__plugin_figma_figma__use_figma, mcp__plugin_figma_figma__get_metadata, mcp__plugin_figma_figma__get_screenshot, mcp__claude_ai_Notion__notion-fetch
 ---
 
 # product:design-review — two tracks and a verdict, read-only

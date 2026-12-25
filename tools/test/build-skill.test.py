@@ -41,4 +41,15 @@ k.check("drawn icons are fetched too, and by what", "get_design_context" in prot
 k.check("a browser on another computer is told apart", "another computer" in rules)
 k.check("the page can be measured and the tab closed", all(t in s for t in ("javascript_tool", "tabs_close_mcp")))
 k.check("rules nobody wrote are kept small and named", "stand-in" in proto)
+# --- what the second recorded run had to guess ---
+k.check("notes and placeholders of the design are read", "annotations" in s and "placeholder frame" in s)
+k.check("a link to a page is read frame by frame", "link to a page" in s)
+k.check("the comparison at the same size is spelled out", "maxDimension" in s)
+k.check("both parts of the browser rules are pointed at", "A browser on another computer" in s and "Taking a capture" in s)
+k.check("a dialog nothing opens has a rule", "no control opens" in proto)
+k.check("the source is kept apart from the filled page", "source" in proto.split("## Pictures")[1].split("## Where")[0])
+k.check("whose word counts about pictures", "figma-design-to-code" in proto)
+k.check("a state opened by address does not touch what was saved", "leaves what was saved" in proto)
+for name in ("build", "deck", "design-review", "draw", "qa"):
+    k.check(f"{name} may open the Figma session its server asks for", any(t.endswith("create_session") for t in Skill(name).tools()))
 k.done()

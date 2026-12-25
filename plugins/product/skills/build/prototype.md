@@ -6,18 +6,20 @@ Settle as well: one flow or all (one core flow is worth more), whether what is m
 
 ## Building
 
-- **One object holds the truth.** A choice or a new row draws the screen again; typing only updates the object, or the cursor is lost
+- **One object holds the truth.** A choice that changes something else, or a new row, draws the screen again; typing only updates the object, or the cursor is lost
 - One listener on the page, by `data-action` and `data-field`
 - Saving checks everything, marks what is wrong beside its field and goes to the first. Where the design leaves the rules or the wording open, only the checks without which the page makes no sense, with stand-in wording, named at the end as yours. A combination that is not allowed cannot be chosen, and is checked again on saving
-- What was saved appears in the list. Dialogs are there where one is drawn, and open from the control that makes sense
+- What was saved appears in the list. Dialogs are there where one is drawn, and open from the control that makes sense. **One that no control opens** in the design is joined to the nearest control with that meaning, and named at the end as a guess; with none near, it opens by address, as below
 - Example rows are the design's own, and a form opens filled as it is drawn
-- A state no press leads to, such as empty, loading or an error, opens by an ending of the address (`#empty`). Say which there are
+- A state no press leads to, such as empty, loading or an error, opens by an ending of the address (`#empty`). Say which there are. It is for looking at: it leaves what was saved in the ordinary page as it was
 - **Text a person types is put in as text** (`textContent`), never as markup
 - Colours, gaps and corners are named once, at the top
 
 ## Pictures
 
-Pictures: each node `image-fills.js` listed, whole, so that what is laid over it comes along, saved from `get_screenshot`. Icons and drawings: the files whose addresses `get_design_context` gives, saved at once, since the addresses expire. Write `__IMG_<NAME>__` where it goes, with the right ending on each file (`.png`, `.svg`), then put them in by script. Typing the data by hand wastes a session:
+`figma:figma-design-to-code` says not to put pictures inside the code. That is for a repository; in this one file they go inside.
+
+Pictures: each node `image-fills.js` listed, whole, so that what is laid over it comes along, saved from `get_screenshot`. Icons and drawings: the files whose addresses `get_design_context` gives, saved at once, since the addresses expire. Write `__IMG_<NAME>__` where it goes, with the right ending on each file (`.png`, `.svg`), then put them in by script, **into a copy**: the source with its placeholders is kept beside it, in a temporary folder, since the script writes over the file it is given and the next change is made in the source. Typing the data by hand wastes a session:
 
 ```bash
 python3 - <page.html> __IMG_MAP__=map.png __IMG_PHOTO__=photo.png <<'PY'

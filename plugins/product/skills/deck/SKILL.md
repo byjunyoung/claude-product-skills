@@ -1,7 +1,7 @@
 ---
 name: deck
 description: Builds a Figma Slides deck from a document, a dataset or a spoken brief, with an outline agreed first and every colour, size and position taken from a template it measures once. Triggers - "/product:deck", "make this into a deck", "turn this doc into slides", "extract the slide template", "슬라이드로 만들어줘", "발표 자료 만들어줘", "덱 만들어줘", "발표 템플릿 추출".
-allowed-tools: Read, Write, Bash, AskUserQuestion, Skill, mcp__plugin_figma_figma__use_figma, mcp__plugin_figma_figma__create_new_file, mcp__plugin_figma_figma__upload_assets, mcp__plugin_figma_figma__get_screenshot, mcp__plugin_figma_figma__whoami, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__find, mcp__claude-in-chrome__computer
+allowed-tools: Read, Write, Bash, AskUserQuestion, Skill, mcp__plugin_figma_figma__create_session, mcp__plugin_figma_figma__use_figma, mcp__plugin_figma_figma__create_new_file, mcp__plugin_figma_figma__upload_assets, mcp__plugin_figma_figma__get_screenshot, mcp__plugin_figma_figma__whoami, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__find, mcp__claude-in-chrome__computer
 ---
 
 # product:deck — from a source to slides

@@ -1,7 +1,7 @@
 ---
 name: draw
 description: Makes every change to a Figma design page — tidies it and stubs what is missing, draws a screen or a state from the nearest finished one, connects screens with arrows, binds typed colours to tokens, and repairs what a review found — behind a preview and a go. Triggers - "/product:draw", "draw this screen", "tidy this page", "connect these screens", "fix what the review found", "화면 그려줘", "페이지 정리해줘", "화살표 그려줘", "색을 토큰으로 연결해줘", "검토에서 나온 거 고쳐줘".
-allowed-tools: AskUserQuestion, Bash, Read, Skill, mcp__plugin_figma_figma__use_figma, mcp__plugin_figma_figma__get_metadata, mcp__plugin_figma_figma__get_screenshot, mcp__plugin_figma_figma__search_design_system, mcp__plugin_figma_figma__whoami, mcp__claude_ai_Notion__notion-fetch
+allowed-tools: AskUserQuestion, Bash, Read, Skill, mcp__plugin_figma_figma__create_session, mcp__plugin_figma_figma__use_figma, mcp__plugin_figma_figma__get_metadata, mcp__plugin_figma_figma__get_screenshot, mcp__plugin_figma_figma__search_design_system, mcp__plugin_figma_figma__whoami, mcp__claude_ai_Notion__notion-fetch
 ---
 
 # product:draw — the one skill that writes to the design file

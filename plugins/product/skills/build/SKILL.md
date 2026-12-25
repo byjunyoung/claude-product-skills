@@ -1,7 +1,7 @@
 ---
 name: build
 description: Turns a Figma design into something that runs, either a single-page prototype whose input, checks and states really work, or a branch and a pull request in the product's own code that follow that code's conventions, and proves it in a browser. Triggers - "/product:build", "make a working prototype", "make this design clickable", "implement this screen", "apply this design to the code", "프로토타입 만들어줘", "실제로 눌러보게 해줘", "시안 코드에 반영해줘", "시안대로 구현해줘".
-allowed-tools: AskUserQuestion, Bash, Read, Write, Edit, Glob, Grep, Skill, mcp__plugin_figma_figma__get_design_context, mcp__plugin_figma_figma__get_screenshot, mcp__plugin_figma_figma__get_metadata, mcp__plugin_figma_figma__get_variable_defs, mcp__plugin_figma_figma__use_figma, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__browser_batch, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__read_console_messages
+allowed-tools: AskUserQuestion, Bash, Read, Write, Edit, Glob, Grep, Skill, mcp__plugin_figma_figma__get_design_context, mcp__plugin_figma_figma__get_screenshot, mcp__plugin_figma_figma__get_metadata, mcp__plugin_figma_figma__get_variable_defs, mcp__plugin_figma_figma__create_session, mcp__plugin_figma_figma__use_figma, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__browser_batch, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__read_console_messages
 ---
 
 # product:build — from a design to something that runs
@@ -55,6 +55,9 @@ Load `figma:figma-design-to-code` before `get_design_context`, and `figma:figma-
 | **What is a picture** | `${CLAUDE_PLUGIN_ROOT}/_common/scripts/image-fills.js`: `kids` above 0 means something is laid over it. Icons and drawings are vectors, which it does not list: take those from the assets of `get_design_context` |
 | How it looks | `get_screenshot`: one or two typical screens to start with, and each frame in scope for step 4 |
 | Token names | `get_variable_defs` |
+| **What was left open** | Notes pinned to layers (`node.annotations`, which `text-walk.js` does not read) and any placeholder frame, by a reading `use_figma` call. Each question in them is one the design has not answered: it goes into step 1, and what you decide in its place is named at the end. A placeholder is not a screen to build |
+
+A link to a page is not a frame: list its sections and frames first (`get_metadata`), then call each of these on them.
 
 Both scripts only read. Each goes to `use_figma` as `const ROOT_ID = "<frame id>";` and then the whole file.
 
@@ -67,7 +70,7 @@ Both scripts only read. Each goes to `use_figma` as `const ROOT_ID = "<frame id>
 
 ## 4. Prove it in a browser
 
-Not done until it was operated. Serve it on this computer, open it, and go through every state in scope: produce it, look at it, compare it with its frame at the same size. The console has no new error. Follow `${CLAUDE_PLUGIN_ROOT}/_common/verification.md` for the window and for logins. A repository's page often talks to a server others share: then its *Data handling* holds as well, and a save is pressed with writes refused. Fix and go again; what cannot be fixed is reported.
+Not done until it was operated. Serve it on this computer, open it, and go through every state in scope: produce it, look at it, compare it with its frame at the same size (`get_screenshot` makes large frames smaller unless `maxDimension` is given). Boxes, gaps and colours are compared by `designed.md`, section 3, of the qa skill; text that runs a little wider in the browser is expected, a line that breaks elsewhere is reported. The console has no new error. Follow `${CLAUDE_PLUGIN_ROOT}/_common/verification.md` for the window, for logins, and under *A browser on another computer* and *Taking a capture*. A repository's page often talks to a server others share: then its *Data handling* holds as well, and a save is pressed with writes refused. Fix and go again; what cannot be fixed is reported.
 
 Short of time, cut the scope and say what was cut. Never cut this step. Without a browser connected, say that it was not verified, and do not call it working.
 
