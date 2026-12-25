@@ -212,18 +212,6 @@ references:
                                               # name your client lists. null skips the lookup; one not connected in a
                                               # session is skipped and reported
 
-# --- Task tracker --------------------------------------------------------------
-# Where the task that holds a design's link is found, when a build is checked against its
-# design: null | markdown | notion | github | none, with ref pointing at the database,
-# repository or folder. With type null it is the task record named under `task` below, which
-# says the same thing — whether these three keys are still needed is an open question
-# (docs/design/2026-12-25-defaults-sorted.md).
-# A ref written without a type is stopped: it no longer says which kind of tracker it points at.
-task_tracker:
-  type: null
-  ref: null
-  ui_section_heading: null                    # the heading that link sits under. null uses task.design_heading
-
 # --- Presentation decks ---------------------------------------------------------
 # Template values — colours, type, coordinates, archetypes — do not belong here. They are
 # measured off your team template into assets_dir the first time, or when the template is

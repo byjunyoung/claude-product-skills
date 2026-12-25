@@ -1,5 +1,9 @@
 # product
 
+## 0.5.0 — 2026-12-25
+
+- **Where tasks live is written once.** The three `task_tracker` settings are gone. They came from the time the design skills and the task skills were separate plugins and each had to be told where the tracker was; in one plugin they repeated what `task.record` and `task.mirror` already say, and two places for one fact drift apart. A `product.yaml` that still writes them is stopped with the setting named.
+
 ## 0.4.0 — 2026-12-25
 
 - **A mistake in `product.yaml` is now told to the person who made it, in one line naming the file and the setting.** Several used to pass in silence or end in a programmer's error. A block written twice lost everything in the first one; it now stops the run and gives the line. A misspelled name under a file's own entry (`files.<fileKey>`) is caught like any other. A list or a single word where a group of settings goes, and a single word where a list goes, are refused with the form to write. So is a block with nothing under it, usually one whose lines are still commented out, which used to blank every default it held. A date written without quotes is kept as typed. A misspelling still passes in two places: under a setting the defaults leave `null`, and in a list of names you make up yourself, such as your tracker's statuses

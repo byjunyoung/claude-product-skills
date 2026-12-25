@@ -6,9 +6,6 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 
 | key | was | ships as | value | reason |
 |---|---|---|---|---|
-| `task_tracker.type` | `null` | author decides | `null` | Kept for now. `task.record` and `task.mirror` already say where tasks live. The design check still reads these to find a task's design link. Retire them and read `task` instead? |
-| `task_tracker.ref` | `null` | author decides | `null` | Kept for now. `task.record` and `task.mirror` already say where tasks live. The design check still reads these to find a task's design link. Retire them and read `task` instead? |
-| `task_tracker.ui_section_heading` | `null` | author decides | `null` | Kept for now. It has to equal `task.design_heading` to be of use. Retire it with the two above? |
 | `prd.target` | `"markdown"` | default | `"markdown"` | Author's decision, 2026-12-25: a fresh install keeps plain files, which need no other tool connected; another backend is set in `product.yaml` |
 | `task.record.type` | `"markdown"` | default | `"markdown"` | Author's decision, 2026-12-25: a fresh install keeps plain files, which need no other tool connected; another backend is set in `product.yaml` |
 | `task.mirror.type` | `"none"` | default | `"none"` | Author's decision, 2026-12-25: a fresh install keeps plain files, which need no other tool connected; another backend is set in `product.yaml` |
@@ -269,3 +266,6 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 | `tools.frame_count_guard` | `20` | retired | — | Read only by the old `read` skill, which is not carried over |
 | `guide_source.type` | `"none"` | retired | — | Read only by the old `setup` skill, which is not carried over |
 | `guide_source.ref` | `null` | retired | — | Read only by the old `setup` skill, which is not carried over |
+| `task_tracker.type` | `null` | retired | — | Author's decision, 2026-12-25: `task.record` and `task.mirror` already say where tasks live, so the same fact is not written twice |
+| `task_tracker.ref` | `null` | retired | — | Author's decision, 2026-12-25: `task.record` and `task.mirror` already say where tasks live, so the same fact is not written twice |
+| `task_tracker.ui_section_heading` | `null` | retired | — | Author's decision, 2026-12-25: `task.record` and `task.mirror` already say where tasks live, so the same fact is not written twice |
