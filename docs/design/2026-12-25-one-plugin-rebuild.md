@@ -42,7 +42,7 @@ usability question an owner.
    observation loop under *What `review` reports* **(call)**.
 4. A usability finding has the same standing as a rule violation: a named criterion, evidence, a
    severity, and a place in the report.
-5. Fewer, shorter skills. 21 become 13, and the defects the review found are fixed in the skill
+5. Fewer, shorter skills. 21 become 9, and the defects the review found are fixed in the skill
    that absorbs each one, not carried over.
 
 ## Non-goals
@@ -85,7 +85,7 @@ These would make the rebuild a failure even if every skill ran.
 
 | | Shape | Gains | Costs |
 |---|---|---|---|
-| A | One plugin, stage verbs | The flow is in the names; one install; the `fig`↔`pm` borrowing layer goes away; 21 → 13 | Every command name changes; a spec-only user installs the Figma half too |
+| A | One plugin, stage verbs | The flow is in the names; one install; the `fig`↔`pm` borrowing layer goes away; 21 → 9 | Every command name changes; a spec-only user installs the Figma half too |
 | B | Keep `fig` and `pm`, merge inside, add `review` | Smallest change; most tests survive as they are | The borrowing layer and the duplicated `_common` files stay; from outside nothing looks rebuilt |
 | C | One entry skill that routes verbs to reference files | Lowest idle context; the shape the most-installed skills use | A stage is no longer reached by describing it in plain words; one file carries all routing |
 
@@ -111,16 +111,19 @@ notice pointing here, and leave `marketplace.json` when `product` 1.0.0 ships **
 | `sketch` | `fig:sketch` | As is. Reads the criteria before recommending an option, so a recommendation cites the rule it rests on |
 | `draw` | `fig:prep` + `fig:draw` + `fig:arrows` + the binding half of `fig:tokens` | One skill that writes to the file: stub, draw, wire, bind. It owns every repair `review` reports, including component default residue, which has no owner today |
 | `review` | `fig:lint` + the detecting half of `fig:tokens` + **new usability judgment** | The one read-only gate. Two tracks in one report, kept apart: *rules* (measured against file conventions) and *usability* (judged against criteria) |
-| `handoff` | `fig:handoff` | As is. Blocks on `review`'s blocking findings from either track |
 | `build` | `fig:proto` + `fig:code` | Two modes: a working prototype, or a branch and a PR |
 | `verify` | `fig:design-qa` + `pm:qa` | Two passes over one target, one report: *as designed* and *as accepted*. A discomfort neither baseline covers is written as a usability finding against a criterion instead of ending as *needs confirmation* |
-| `ship` | `pm:release-notes` | Renamed, with the *When NOT to invoke* section it lacks |
-| `sync` | `fig:sync` | As is |
 | `deck` | `fig:deck` | As is, with the *When NOT to invoke* section it lacks |
 | `log` | `pm:log` + `pm:log-review` | The period review becomes a mode |
-| `setup` | `fig:setup` + `pm:setup` + `fig:read` | Optional. Reads a file's structure, and writes an override file only for what differs from the defaults |
 
-Thirteen skills. Each `SKILL.md` aims at 200 lines or fewer **(call)**; modes, traps and long
+Nine skills. Not carried over **(author's decision, 2026-12-25)**: `fig:handoff`, `pm:release-notes`,
+`fig:sync`, `fig:setup`, `pm:setup` and `fig:read`. The plugin now has one user and nobody to hand
+work to, and none of the six had a typed invocation on record. They stay in the tags of the old
+plugins and can come back as skills if a second user needs them. What each one guarded moves as
+follows: `review` ends with a verdict — passes, or blocked and by what — which is the gate
+`handoff` used to apply; the defaults make a setup run unnecessary; the rest is dropped.
+
+Each `SKILL.md` aims at 200 lines or fewer **(call)**; modes, traps and long
 procedures move to files beside it.
 
 ### Defaults instead of a config
@@ -144,10 +147,11 @@ project's own file, which wins; `files.<fileKey>` overrides stay.
   `product.example.yaml` as a commented example. The sorted table is part of the step 1 PR, for
   the author to read **(call)**.
 - **What is read from the file at run time** is what is read that way today (the tokens and
-  library a screen actually uses). Everything else observed about a file is observed once by
-  `setup` and written to the override file, as now **(call)**.
-- The old `figma-conventions.yaml` and `pm-conventions.yaml` are not read. `setup` converts them
-  once into `product.yaml` **(call)**.
+  library a screen actually uses). Everything else that is particular to one file is
+  written by hand into the override file, from `product.example.yaml` **(call)**.
+- The old `figma-conventions.yaml` and `pm-conventions.yaml` are not read. The author's own
+  are carried into `product.yaml` once, by hand; the resolver says so when it finds the old files
+  and no new one **(call)**.
 
 - One override file replaces `figma-conventions.yaml` and `pm-conventions.yaml` **(call)**.
 - `_common` exists once. The five files `verify.py` holds byte-identical across the two plugins —
@@ -176,10 +180,10 @@ severity    the default grade, which a team may change
 The appendix gives id, rule and source. The other four fields are written in step 1 from the
 author's own record of each correction, which is private and is generalized as it is carried over.
 
-**Every usability criterion ships at warning grade (call).** `handoff` blocks on blocking findings
-from either track, so at 1.0.0 only the rules track can block; a team that wants a criterion to
-block raises its grade. A judged finding should earn the right to stop a handoff from use, not
-from a first guess.
+**Every usability criterion ships at warning grade (call).** `review`'s verdict is *blocked* on a blocking
+finding from either track, so at 1.0.0 only the rules track can block; a team that wants a
+criterion to block raises its grade. A judged finding should earn the right to stop work from use,
+not from a first guess.
 
 Tiers:
 
@@ -221,18 +225,18 @@ Found by the 2026-12-25 review and fixed where the skill is rebuilt, not before:
 - The common-page annotation rule differs between `prep`, `draw` and `lint` → one statement in `draw`, read by `review`.
 - `design-qa` is told to read numbers from a pinned version that can only be read as an image → `verify` says which values come from the image and which from the live file, and marks the second.
 - `tokens` both stops at a scan and sends a scan-only request to `lint` → detection is `review`'s, binding is `draw`'s.
-- `read` names a config key it has no way to look up → folded into `setup`.
+- `read` names a config key it has no way to look up → not carried over.
 - The spec's table names differ between the example config and the skill → one set, in `plan`.
-- `release-notes` restates the write-blocking rules `verification.md` owns → `ship` points at the one copy.
+- `release-notes` restates the write-blocking rules `verification.md` owns → not carried over.
 - `log` keeps natural-language triggers while model invocation is off → the description says how it runs.
-- Overlapping triggers (`lint`/`design-qa`/`qa`, `tokens`/`lint`) → rewritten once for thirteen skills, each phrase owned by one.
+- Overlapping triggers (`lint`/`design-qa`/`qa`, `tokens`/`lint`) → rewritten once for nine skills, each phrase owned by one.
 - `_common/README.md` states a skill count and lists half the scripts → regenerated, no count.
 
 ## Order of work
 
 Each step is its own PR and passes `verify-all`.
 
-All of it lands on one long-lived branch through stacked PRs and reaches `main` once, at step 7
+All of it lands on one long-lived branch through stacked PRs and reaches `main` once, at step 6
 **(call)**. `main` keeps shipping `fig` and `pm` until then, and both READMEs change once.
 
 1. Rework `tools/verify.py` so no plugin name is written into it and the branch can register
@@ -241,11 +245,10 @@ All of it lands on one long-lived branch through stacked PRs and reaches `main` 
    Tier 1 with all seven fields, the override lookup, and tests for the lookup. No skill moves yet.
 2. `review`, built first because it is the new part and the one the rest lean on: the rules track
    from `lint`, then the usability track, proved on a fixture file with seeded problems.
-3. `draw`, then `sketch` and `handoff`.
-4. `plan`, `task`, `log`.
-5. `build`, `verify`, `ship`.
-6. `sync`, `deck`, `setup`.
-7. Remove `plugins/fig` and `plugins/pm` and their `marketplace.json` entries, leaving a notice in
+3. `draw`, then `sketch`.
+4. `plan`, `task`, `log`, `deck`.
+5. `build`, `verify`.
+6. Remove `plugins/fig` and `plugins/pm` and their `marketplace.json` entries, leaving a notice in
    the root READMEs and a last line in each CHANGELOG; the old versions remain in the tags
    **(call)**. Release 1.0.0, and bring every outside surface current in the same release: both root READMEs and their pictures, the plugin README, the GitHub release, the
    plugin-directory submission made on 2026-11-05 under the old names, the portfolio page, and the
@@ -261,7 +264,7 @@ All of it lands on one long-lived branch through stacked PRs and reaches `main` 
   loading criteria, turning one off, the report's shape **(call)**.
 - A `product.yaml` that turns one criterion off removes exactly that criterion's findings.
 - No file under `plugins/product` matches the team-strings list.
-- Thirteen skills, `verify-all` green, both READMEs describing the same thing.
+- Nine skills, `verify-all` green, both READMEs describing the same thing.
 
 ## Left to the builder
 
@@ -278,7 +281,7 @@ Change any of these by saying so; none is built on yet.
 1. Plugin name `product`, version `1.0.0`.
 2. `fig` and `pm` leave the marketplace when 1.0.0 ships rather than living on beside it.
 3. One override file, `product.yaml`.
-4. Token binding moves into `draw`; `read` folds into `setup`; `log-review` becomes a mode of `log`.
+4. Token binding moves into `draw`; `log-review` becomes a mode of `log`.
 5. Tier 2 is three NN/g heuristics at warning grade.
 6. Curation of the criteria: of twenty candidates, seventeen are Tier 1 rules, two became
    procedure (`review` checks where a removed job goes; `draw` uses real or plainly fake data),
@@ -289,7 +292,7 @@ Change any of these by saying so; none is built on yet.
 10. Every usability criterion starts at warning grade.
 11. Defaults are sorted from the author's private settings by the "without naming a product" test.
 12. One long-lived branch, merged to `main` once; `fig` and `pm` folders removed at 1.0.0.
-13. The old config files are converted once by `setup`, not read; the shared-config hook is removed.
+13. The old config files are not read and are carried over once by hand; the shared-config hook is removed.
 14. The usability track is proved by a recorded run, not a CI test.
 
 ## Appendix — Tier 1 criteria
