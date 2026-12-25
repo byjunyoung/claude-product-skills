@@ -10,8 +10,9 @@ Settle as well: one flow or all (one core flow is worth more), whether what is m
 - One listener on the page, by `data-action` and `data-field`
 - Saving checks everything, marks what is wrong beside its field and goes to the first. Where the design leaves the rules or the wording open, only the checks without which the page makes no sense, with stand-in wording, named at the end as yours. A combination that is not allowed cannot be chosen, and is checked again on saving
 - What was saved appears in the list. Dialogs are there where one is drawn, and open from the control that makes sense. **One that no control opens** in the design is joined to the nearest control with that meaning, and named at the end as a guess; with none near, it opens by address, as below
-- Example rows are the design's own, and a form opens filled as it is drawn
-- A state no press leads to, such as empty, loading or an error, opens by an ending of the address (`#empty`). Say which there are. It is for looking at: it leaves what was saved in the ordinary page as it was
+- Example rows are the design's own. A form opens as its `Default` is drawn. A new row's date is today's, in the form the examples have
+- **What a still design cannot say** is settled plainly, and named at the end in one line as yours: search while typing, capitals and accents ignored; a message until the next thing is done; grey rows for half a second
+- A state no press leads to, such as empty, loading or an error, opens by an ending of the address (`#empty`). Say which there are. It is for looking at: it leaves what was saved in the ordinary page as it was, and what is done there is not kept
 - **Text a person types is put in as text** (`textContent`), never as markup
 - Colours, gaps and corners are named once, at the top
 
@@ -41,7 +42,7 @@ A picture that is left out is asked about first.
 
 `tools.proto_output_dir`, as `<name>-prototype.html`, the name of the feature in short English words. Null: ask. Show the path. A file that is there already is another version of somebody's: ask before replacing it.
 
-The browser tools do not open a file directly: serve its folder with `python3 -m http.server <port> --bind 127.0.0.1`, and stop that server afterwards.
+The page has `<link rel="icon" href="data:,">`, or the console shows an error for a missing icon. The browser tools do not open a file directly: serve its folder with `python3 -m http.server <port> --bind 127.0.0.1`, and stop that server afterwards.
 
 ## Publishing
 

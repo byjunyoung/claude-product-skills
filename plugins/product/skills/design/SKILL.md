@@ -8,7 +8,7 @@ allowed-tools: AskUserQuestion, Bash, Read, Write, Edit, Skill, mcp__plugin_figm
 
 **Part of a plugin.** The scripts this skill runs ship beside it under `${CLAUDE_PLUGIN_ROOT}`. If that path does not resolve, this file was installed on its own — stop and say the plugin itself is needed, rather than improvising what the scripts do.
 
-**First settle where the design is**, by *Which one* in `${CLAUDE_PLUGIN_ROOT}/_common/design-source.md`, and say it. In Figma, the documents below. In an HTML file, [`html.md`](html.md) takes the place of all five, and of *Before anything* and every Figma call here. A design that is only pictures is drawn as HTML from them, and that is said.
+**First settle where the design is**, by *Which one* in `${CLAUDE_PLUGIN_ROOT}/_common/design-source.md`, and say it. In Figma, the documents below. In an HTML file, [`html.md`](html.md) takes the place of all five, and of *Before anything* and every Figma call here. It says which settings to read, and which parts of the five hold there too. A design that is only pictures is drawn as HTML from them, and that is said.
 
 Five kinds of work, one document each. Read only the ones the request needs.
 
@@ -60,7 +60,7 @@ repair   repair.md   each finding of a review, and which of the above fixes it
 3. **Preview.** Every layer that will be added, changed, moved or removed, by name: the tables the companion documents describe, in one message. What a script would do comes from its dry run where it has one. Guesses are marked as guesses, and what is still open is listed.
 4. **Go.** Nothing is written before it, and it covers what was shown. If the work turns out to need more, preview that and ask again.
 5. **Write**, in the order stub → screen → wire → bind, only the parts asked for. Read every position live, inside the script that uses it: the person may have moved things since the preview. Return the ids of what was made or changed, and check them before the next call builds on them.
-6. **Review.** Run `/product:review` with `track: design` on the sections touched, through the Skill tool, and repair what this run caused. Then look once at a picture of the whole section.
+6. **Review.** Run `/product:review` with `track: design` on the sections touched, through the Skill tool, and repair what this run caused: that is inside the go, since the preview promised a clean result. A repair that changes what the preview showed is previewed. Where there is a spec, go through its entries as `${CLAUDE_PLUGIN_ROOT}/skills/review/match.md` says, *From the spec*: a message nobody drew breaks no rule, and only this finds it. Then look once at a picture of the whole section.
 
 **Colours that came in with a clone are bound behind a preview and a go of their own**, since they were not there to show the first time. Everything else in a run shares one, colours that were already on the page included.
 

@@ -88,7 +88,7 @@ k.check("a small difference is not core behaviour", "a done condition false" in 
 k.check("a colour is compared by its value, with a stated allowance", "by its value" in designed and "each channel" in designed)
 k.check("a weight is compared as a number", "a weight as its number" in designed)
 k.check("the design and the task disagree", "design and the task disagree" in designed)
-k.check("how a capture is made and saved is said", "## Taking a capture" in rules and "--screenshot" in rules)
+k.check("how a capture is made and saved is said", "## Taking a capture" in rules and "`shot`" in rules)
 k.check("a picture of the design has a file name", "`{line}-design-" in report)
 k.check("pictures where the reply cannot show them", "cannot show pictures" in report)
 k.check("a condition met in part has a rule", "Met in part" in accepted and "stays open" in accepted)

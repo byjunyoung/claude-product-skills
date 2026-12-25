@@ -148,6 +148,8 @@ What a script does is held by tests, which run on every change. What an agent ju
 | `review` | A page with planted problems | [`review/proof`](plugins/product/skills/review/proof/README.md) |
 | `design` | Repairing that page, compared layer by layer | [`design/proof`](plugins/product/skills/design/proof/README.md) |
 | `prd`, `task`, `worklog` | One finds what the other wrote, with no settings | [`prd/proof`](plugins/product/skills/prd/proof/README.md) |
+| `review` | A spec, a design and five tasks with 18 planted problems, no Figma | [`review/proof/together`](plugins/product/skills/review/proof/together/run-2026-12-25.md) |
+| `design`, `prototype`, `slides` | From a short spec to screens, a working page and slides, no Figma | [`design/proof`](plugins/product/skills/design/proof/without-figma.md) |
 | `prototype`, `qa` | A build with planted faults, and a prototype | [`qa/proof`](plugins/product/skills/qa/proof/README.md) |
 | `slides` | Five slides from this README, on a template Figma offers | [`slides/proof`](plugins/product/skills/slides/proof/README.md) |
 

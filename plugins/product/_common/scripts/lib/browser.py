@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""Drive a browser installed on this computer, where no browser is connected.
+
+    python3 browser.py steps.json                  the steps from a file ("-" reads them from the input)
+    python3 browser.py steps.json --window         with a window, so that a person can sign in or watch
+    python3 browser.py steps.json --browser PATH   another browser of the Chromium family
+
+It starts the browser with an empty profile of its own, goes through the steps in order, prints one line
+of JSON per step and closes it. Nothing is installed: it talks to the browser over a pipe, so no port is
+opened either. A step that fails ends the run with exit 1, and the lines before it stand.
+
+The steps, a list. Each has one of these keys:
+
+    {"open": "http://127.0.0.1:8000/page.html"}     goes there and waits for the page
+    {"size": [1440, 900]}                            the size of the page's area
+    {"click": "#save"}   {"click": "text=Save"}      a real press, in the middle of the first visible match
+    {"type": "Blue scarf"}   {"key": "Enter"}        into whatever has the focus
+    {"wait": "document.title === 'Done'", "seconds": 60}     until it is true, 10 seconds unless said
+    {"eval": "document.title"}                       prints the value
+    {"run": "/path/script.js"}                       a whole file, prints its value
+    {"shot": "a.png"}   with "of": "#card" for one part, or "full": true for the whole page
+
+Errors of the page's console are printed as they come, and a dialog the browser puts up is printed and
+closed. {"dialogs": "dismiss"} says no to the ones that follow; they are accepted unless said.
+"""
+import argparse
+import base64
+import json
+import os
+import select
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+PLACES = [
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+]
+NAMES = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "brave-browser"]
+KEYS = {"Enter": (13, "\r"), "Tab": (9, ""), "Escape": (27, ""), "Backspace": (8, ""), "Delete": (46, ""), "Space": (32, " "),
+        "ArrowLeft": (37, ""), "ArrowUp": (38, ""), "ArrowRight": (39, ""), "ArrowDown": (40, ""), "Home": (36, ""), "End": (35, "")}
+
+FIND = """((q) => {
+  const seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  let all;
+  if (q.startsWith('text=')) {
+    const t = q.slice(5).trim(), own = (e) => (e.innerText || e.value || '').trim() === t;
+    all = [...document.querySelectorAll('button, a, label, summary, input, option, [role], [onclick], [tabindex]')].filter(own);
+    if (!all.some(seen)) all = [...document.querySelectorAll('body *')].filter((e) => own(e) && !e.children.length);
+  } else all = [...document.querySelectorAll(q)];
+  const e = all.find(seen);
+  if (!e) return null;
+  e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+  const r = e.getBoundingClientRect();
+  return { x: r.x, y: r.y, w: r.width, h: r.height, sx: scrollX, sy: scrollY, matches: all.filter(seen).length };
+})"""
+
+
+class Failed(Exception):
+    pass
+
+
+def say(**line):
+    print(json.dumps(line, ensure_ascii=False), flush=True)
+
+
+class Browser:
+    def __init__(self, path, window):
+        self.profile = tempfile.mkdtemp(prefix="browser-")
+        r_in, self.w = os.pipe()
+        self.r, w_out = os.pipe()
+        flags = ["--remote-debugging-pipe", f"--user-data-dir={self.profile}", "--no-first-run", "--no-default-browser-check",
+                 "--window-size=1440,900"] + ([] if window else ["--headless", "--hide-scrollbars"]) + ["about:blank"]
+        self.proc = subprocess.Popen(["bash", "-c", f'exec "$0" "$@" 3<&{r_in} 4>&{w_out}', path] + flags,
+                                     pass_fds=(r_in, w_out), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        os.close(r_in)
+        os.close(w_out)
+        self.buf, self.n, self.session, self.events, self.accept = b"", 0, None, [], True
+
+    def _read(self, until):
+        while b"\0" not in self.buf:
+            left = until - time.time()
+            if left <= 0 or not select.select([self.r], [], [], left)[0]:
+                return None
+            got = os.read(self.r, 1 << 20)
+            if not got:
+                raise Failed("the browser closed")
+            self.buf += got
+        one, self.buf = self.buf.split(b"\0", 1)
+        return json.loads(one)
+
+    def _heard(self, m):
+        kind, p = m.get("method"), m.get("params", {})
+        if kind == "Runtime.exceptionThrown":
+            d = p["exceptionDetails"]
+            say(console="error", text=(d.get("exception") or {}).get("description") or d.get("text"))
+        elif kind == "Runtime.consoleAPICalled" and p.get("type") == "error":
+            say(console="error", text=" ".join(str(a.get("value", a.get("description", ""))) for a in p["args"]))
+        elif kind == "Log.entryAdded" and p["entry"]["level"] == "error" and not p["entry"].get("url", "").endswith("/favicon.ico"):
+            say(console="error", text=p["entry"]["text"], url=p["entry"].get("url"))
+        elif kind == "Page.javascriptDialogOpening":
+            say(dialog=p["type"], text=p["message"], closed="accepted" if self.accept else "dismissed")
+            self.send("Page.handleJavaScriptDialog", accept=self.accept)
+        else:
+            self.events.append(kind)
+
+    def send(self, method, **params):
+        self.n += 1
+        m = {"id": self.n, "method": method, "params": params}
+        if self.session:
+            m["sessionId"] = self.session
+        os.write(self.w, json.dumps(m).encode() + b"\0")
+        return self.n
+
+    def call(self, method, seconds=30, **params):
+        me, until = self.send(method, **params), time.time() + seconds
+        while True:
+            m = self._read(until)
+            if m is None:
+                raise Failed(f"no answer to {method} in {seconds} seconds")
+            if m.get("id") == me:
+                if "error" in m:
+                    raise Failed(m["error"]["message"])
+                return m["result"]
+            if "method" in m:
+                self._heard(m)
+
+    def rest(self, seconds):
+        until = time.time() + seconds
+        while True:
+            m = self._read(until)
+            if m is None:
+                return
+            if "method" in m:
+                self._heard(m)
+
+    def start(self):
+        pages = [t for t in self.call("Target.getTargets")["targetInfos"] if t["type"] == "page"]
+        target = pages[0]["targetId"] if pages else self.call("Target.createTarget", url="about:blank")["targetId"]
+        self.session = self.call("Target.attachToTarget", targetId=target, flatten=True)["sessionId"]
+        for d in ("Page", "Runtime", "Log"):
+            self.call(d + ".enable")
+
+    def value(self, js, seconds=30):
+        r = self.call("Runtime.evaluate", seconds, expression=js, returnByValue=True, awaitPromise=True, userGesture=True)
+        if "exceptionDetails" in r:
+            d = r["exceptionDetails"]
+            raise Failed((d.get("exception") or {}).get("description") or d.get("text"))
+        return r["result"].get("value")
+
+    def find(self, q):
+        at = self.value(f"{FIND}({json.dumps(q)})")
+        if not at:
+            raise Failed(f"nothing visible matches {q}")
+        return at
+
+    def step(self, s):
+        if "open" in s:
+            self.events.clear()
+            r = self.call("Page.navigate", url=s["open"])
+            if r.get("errorText"):
+                raise Failed(f"{s['open']}: {r['errorText']}")
+            until = time.time() + 30
+            while "loaderId" in r and "Page.loadEventFired" not in self.events and time.time() < until:
+                self.rest(0.05)
+            return {"title": self.value("document.title")}
+        if "size" in s:
+            w, h = s["size"]
+            self.call("Emulation.setDeviceMetricsOverride", width=w, height=h, deviceScaleFactor=1, mobile=False)
+            return {}
+        if "click" in s:
+            at = self.find(s["click"])
+            x, y = at["x"] + at["w"] / 2, at["y"] + at["h"] / 2
+            self.call("Input.dispatchMouseEvent", type="mouseMoved", x=x, y=y)
+            for kind in ("mousePressed", "mouseReleased"):
+                self.call("Input.dispatchMouseEvent", type=kind, x=x, y=y, button="left", clickCount=1)
+            self.rest(0.1)
+            return {"matches": at["matches"]}
+        if "type" in s:
+            for ch in s["type"]:
+                self.call("Input.dispatchKeyEvent", type="keyDown", text=ch, key=ch)
+                self.call("Input.dispatchKeyEvent", type="keyUp", key=ch)
+            return {}
+        if "key" in s:
+            if s["key"] not in KEYS:
+                raise Failed("key is one of: " + ", ".join(KEYS))
+            code, text = KEYS[s["key"]]
+            p = {"key": " " if s["key"] == "Space" else s["key"], "code": s["key"], "windowsVirtualKeyCode": code}
+            self.call("Input.dispatchKeyEvent", type="keyDown" if text else "rawKeyDown", **p, **({"text": text} if text else {}))
+            self.call("Input.dispatchKeyEvent", type="keyUp", **p)
+            self.rest(0.1)
+            return {}
+        if "wait" in s:
+            until = time.time() + s.get("seconds", 10)
+            while not self.value(f"!!({s['wait']})"):
+                if time.time() > until:
+                    raise Failed("still not true")
+                self.rest(0.1)
+            return {}
+        if "eval" in s:
+            return {"value": self.value(s["eval"])}
+        if "run" in s:
+            with open(s["run"], encoding="utf-8") as f:
+                return {"value": self.value(f.read())}
+        if "dialogs" in s:
+            self.accept = s["dialogs"] != "dismiss"
+            return {}
+        if "shot" in s:
+            clip = {}
+            if s.get("of"):
+                a = self.find(s["of"])
+                clip = {"clip": {"x": a["x"] + a["sx"], "y": a["y"] + a["sy"], "width": a["w"], "height": a["h"], "scale": 1}}
+            elif s.get("full"):
+                w, h = self.value("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]")
+                clip = {"clip": {"x": 0, "y": 0, "width": w, "height": h, "scale": 1}}
+            data = base64.b64decode(self.call("Page.captureScreenshot", format="png", captureBeyondViewport=bool(clip), **clip)["data"])
+            with open(s["shot"], "wb") as f:
+                f.write(data)
+            return {"bytes": len(data)}
+        raise Failed("not a step: " + json.dumps(s))
+
+    def close(self):
+        try:
+            self.session = None
+            self.send("Browser.close")
+            self.proc.wait(5)
+        except (OSError, subprocess.TimeoutExpired):
+            self.proc.kill()
+            self.proc.wait()
+        shutil.rmtree(self.profile, ignore_errors=True)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("steps")
+    ap.add_argument("--window", action="store_true")
+    ap.add_argument("--browser")
+    a = ap.parse_args()
+    try:
+        steps = json.load(sys.stdin if a.steps == "-" else open(a.steps, encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        sys.exit(f"the steps cannot be read: {e}")
+    if not isinstance(steps, list) or not all(isinstance(s, dict) for s in steps):
+        sys.exit("the steps are a list of objects")
+    path = a.browser or next((p for p in PLACES if os.path.exists(p)), None) or next(filter(None, map(shutil.which, NAMES)), None)
+    if not path or not (os.path.exists(path) or shutil.which(path)):
+        print("no browser of the Chromium family was found on this computer", file=sys.stderr)
+        sys.exit(3)
+    b = Browser(path, a.window)
+    try:
+        b.start()
+        for i, s in enumerate(steps, 1):
+            try:
+                say(step=i, ok=True, **s, **b.step(s))
+            except Failed as e:
+                say(step=i, ok=False, **s, why=str(e))
+                sys.exit(1)
+    except (Failed, OSError) as e:
+        sys.exit(f"the browser did not start: {e}")
+    finally:
+        b.close()
+
+
+if __name__ == "__main__":
+    main()

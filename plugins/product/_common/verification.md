@@ -20,7 +20,7 @@ How a check on a running build is run, judged and evidenced. `/product:qa` follo
 
 ## A browser on another computer
 
-A page served on this computer opens only in a browser on this computer. The connected one may be on another: `curl` here answers and the page there says the connection is refused. Then never open the server to the network for it. In order: ask the person to connect the browser that is on this computer; or drive a browser that is installed here, with an empty profile of its own, and say in the report that nobody could watch; or say that it was not verified.
+A page served on this computer opens only in a browser on this computer. The connected one may be on another: `curl` here answers and the page there says the connection is refused. Then never open the server to the network for it. In order: ask the person, where there is one to ask, to connect the browser that is on this computer; or drive one that is installed here (`connections.md`, *No browser connected*), and say in the report that nobody could watch; or say that it was not verified.
 
 ## Data handling
 
@@ -119,11 +119,7 @@ Every line gets evidence **taken at the moment it is observed**, saved to disk. 
 
 With whatever drives the browser, saved as a PNG in the evidence folder at the moment of the observation. A tool that shows a capture and gives no file has not made evidence. Then take it again in a way that does: a browser installed here, with an empty profile of its own, brought to the same state.
 
-```bash
-'{browser}' --headless --user-data-dir='{empty folder}' --window-size=1440,810 --screenshot='{evidence}/{file}.png' '{address}'
-```
-
-That one command only loads a page. A state that has to be pressed for needs a browser that is driven, through its debugging port for instance. Look at every picture once it is saved: a blank one, or one of the state before, is no evidence.
+`browser.py` does that: the steps to the state, then `shot`, with `of` for one part of the page (`connections.md`, *No browser connected*). Look at every picture once it is saved: a blank one, or one of the state before, is no evidence.
 
 ## A defect, written down
 

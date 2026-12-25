@@ -37,6 +37,7 @@ One file per feature, `{design.dir}/<feature>.html`, that opens on a double clic
 <head>
 <meta charset="utf-8">
 <title>Bookings</title>
+<link rel="icon" href="data:,">
 <style>
   :root { --ink: #1c2024; --surface: #ffffff; --canvas: #eceef1; --space: 16px; }
   body { margin: 0; padding: 48px; background: var(--canvas); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
@@ -55,13 +56,17 @@ One file per feature, `{design.dir}/<feature>.html`, that opens on a double clic
 </html>
 ```
 
+**Many states do not fit in one row.** Then `flex-wrap`, or a row for each screen with its states beside it: what belongs together stands together, and the whole can be taken in. A desktop screen is as high as a window, 900, unless its content is higher.
+
+**What no state names is a screen of its own**: a message after saving, a filtered list, a question on top. It is named by what a person sees, `item added-Default`, owes no other state, and no state name is made up for it.
+
 | Mark | Says |
 |---|---|
 | `data-section` | One feature's screens. Named by `naming.section` |
 | `data-screen` | One screen in one state. Named by `naming.frame` |
 | `data-to` | Pressing this leads to that screen, by its name |
 | `data-stub` | The state is missing and nobody has drawn it. It still counts as missing |
-| `data-open` | A question nobody has answered, on the element it is about |
+| `data-open` | A question nobody has answered, on the element it is about, or on the section where it is about none. Under the section all of them stand in words too, or nobody looking at the page sees them |
 | `--name` in `:root` | A token. Colours are typed there and nowhere else |
 
 - The names stand above the screens in the page itself, so that a person looking at it can say which one they mean: `[data-screen]::before { content: attr(data-screen); position: absolute; top: -28px; }`
@@ -77,6 +82,6 @@ python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/html-design.py check <file>
 
 To look at it or measure it, serve its folder with `python3 -m http.server <port> --bind 127.0.0.1` and open that address in the connected browser, since the browser tools do not open a file directly. `${CLAUDE_PLUGIN_ROOT}/_common/scripts/html-measure.js` finds what is cut off or hangs over an edge: send the whole file through `javascript_tool`. Stop the server afterwards.
 
-**To see a whole section**, wider than any window, take the picture with a browser installed here and a window as large as the section, or screen by screen.
+**To see a whole section**, wider than any window, `browser.py` with `full` (`connections.md`) takes the whole page; look at it for how the screens stand together, and at one screen at a time for what is in them.
 
 **No browser connected**, or one on another computer that this address does not open in: `connections.md`, beside this file, has what comes in its place. The words, the names, the links and the colours are read from the file either way.

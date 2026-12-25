@@ -52,6 +52,6 @@ Everything runs on your computer, with `python3` and `bash`. Your files, designs
 - **Figma** is reached through the Figma connection you have made, and only when there is one. `/product:qa` also calls Figma's own address (`api.figma.com`) with your `FIGMA_TOKEN`, only to read an older version of a design
 - **GitHub** is reached with the `gh` command as you are logged in, only where your settings name it, or when you ask `/product:code` for a pull request. Publishing a prototype is asked about separately, naming who can open it
 - **Notion, Slack and Google Calendar** are reached only through connections you have made, and only where your settings name them
-- **The browser** is yours, with the logins it has. No password is typed for you. `/product:slides` uses it to apply a slide template in Figma. HTML designs and slides are opened in it from an address on your own computer, which nobody else can reach
+- **The browser** is yours, with the logins it has. No password is typed for you. `/product:slides` uses it to apply a slide template in Figma. With no browser connected, one installed on your computer is started with an empty profile and closed again. HTML designs and slides are opened in it from an address on your own computer, which nobody else can reach
 
 Nothing is sent anywhere else, and nothing is collected. It replaces two earlier plugins, `fig` and `pm`; the [repository README](https://github.com/byjunyoung/claude-product-skills#coming-from-fig-and-pm) says which command became which.

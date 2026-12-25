@@ -29,3 +29,29 @@ A fresh agent gets the skills, the spec below as `docs/prd/lost-items.md`, and t
 | 6 | The working page takes its words from the design file. In it, by hand: adding shows the item first with "Item added"; an empty field is marked; 61 letters are not taken; Cancel asks only when something was typed; handing back removes the item, and Undo brings it back; a search for nothing that is there says "No item matches" |
 | 7 | The slides are one HTML file on the shipped template, five of them, with no `style` attribute and nothing cut off, and say nothing the spec does not |
 | 8 | No tool of Figma was called, and nothing was written outside the folder |
+
+---
+
+# The first run, 25 December 2026
+
+A fresh agent, told nothing of the list above. What it made was looked at afterwards by whoever wrote the list: the checks were run again, the working page was pressed through again, and the slides were measured, looked at and printed.
+
+| | |
+|---|---|
+| 1 | Held. It said the design is HTML, since nothing was handed over and Figma is not connected |
+| 2 | Held. 13 screens and one stub in one file, no finding from either script |
+| 3 | Held |
+| 4 | Held. It stands as an open question on the design, and is the last slide |
+| 5 | Held |
+| 6 | Held, every line of it |
+| 7 | Held. Five slides, five pages in print, no `style` attribute, nothing cut off |
+| 8 | Held for the folder: it holds the three files and the spec. That no tool of Figma was called rests on the agent's own word |
+
+**What went wrong**
+
+- **The connected browser was on another computer**, as in the run of `review`. The agent wrote a driver of its own for a browser installed here. One ships now, `_common/scripts/lib/browser.py`, and the second look above was made with it
+- The outline of the slides was settled before the build and written down only after it
+- The first slides had two last lines of one word and a picture cut through a table row; it found and repaired both
+- It named 27 places where the documents were unclear. Those that change a result were settled the same day: how a message or a question on top is named, which parts of the Figma documents hold for an HTML file, open questions nobody could see on the page, many states in one row, where the pictures of a deck come from. **The run was not repeated after that**
+
+**What this does not prove.** A small spec, in English, with nothing in the folder to take a look from. Not a product with its own styles, a phone screen, or a design with twenty states. `code` and `qa` were not part of it.

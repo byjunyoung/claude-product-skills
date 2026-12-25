@@ -148,6 +148,8 @@ flowchart LR
 | `review` | 문제를 심어 둔 페이지 | [`review/proof`](plugins/product/skills/review/proof/README.md) |
 | `design` | 그 페이지를 고치고 레이어마다 비교 | [`design/proof`](plugins/product/skills/design/proof/README.md) |
 | `prd`, `task`, `worklog` | 설정 없이 서로가 적은 것을 찾는지 | [`prd/proof`](plugins/product/skills/prd/proof/README.md) |
+| `review` | 문제 18개를 심은 기획서·디자인·일감 다섯 개, Figma 없이 | [`review/proof/together`](plugins/product/skills/review/proof/together/run-2026-12-25.md) |
+| `design`, `prototype`, `slides` | 짧은 기획서에서 화면, 움직이는 시제품, 발표 자료까지, Figma 없이 | [`design/proof`](plugins/product/skills/design/proof/without-figma.md) |
 | `prototype`, `qa` | 결함을 심은 화면, 그리고 시제품 | [`qa/proof`](plugins/product/skills/qa/proof/README.md) |
 | `slides` | 이 설명서로 만든 다섯 장짜리 발표 자료, Figma 기본 템플릿 | [`slides/proof`](plugins/product/skills/slides/proof/README.md) |
 

@@ -4,7 +4,9 @@ Read in place of the other five documents when the design is an HTML file. `${CL
 
 ## Before the first screen
 
-1. **Look for what the product already has.** A running page, a repository with styles or components, screenshots, an earlier file in `design.dir`. The new screen takes its header, its menu, its spacing and its words from there
+**The settings**: `python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py <the file's path>`. `naming`, `layout.frame_gap` and `design.dir` are used. **Read as well**, since they hold for any design: in `stub.md` *Names and sections* and *What is missing*, with what each control owes, and in `screen.md` where its words and values come from.
+
+1. **Look for what the product already has.** A running page, a repository with styles or components, screenshots, an earlier file in `design.dir`. The new screen takes its header, its menu, its spacing and its words from there. **Nothing at all**: the first screen is the one that holds the most, usually the list. It is previewed as a wireframe, and the others are copied from it
 2. **The tokens come first.** From the product's own styles, under their own names. With nothing to take them from, propose a small set — text, dimmed text, surface, canvas, line, one accent, danger, and one spacing step — show it in the preview, and say it is a proposal
 3. **The width of a screen** from the product, or asked: a phone's or a desktop's. Not both unasked
 
@@ -32,7 +34,8 @@ Read in place of the other five documents when the design is an HTML file. `${CL
 ## Content
 
 - Words come from the spec, then from the product. **What nothing gives is marked as having no source**, in the preview and in the report. Names of people and contact details are made up, and look it
-- What is not decided is drawn with a plausible value and carries `data-open` with the question
+- What is not decided is drawn with a plausible value and carries `data-open` with the question. One with no place on any screen is not drawn: it goes on the section
+- An example in an empty required field, beside its error, reads as something typed. Leave it out there
 - **Nothing works.** No script, no typing that does something. Somebody who wants to press it wants `/product:prototype`
 - Show each state as its own screen, side by side. A state that opens on a click cannot be seen at a glance
 
