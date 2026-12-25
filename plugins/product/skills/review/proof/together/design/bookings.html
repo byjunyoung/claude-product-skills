@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Room booking</title>
+<style>
+  :root { --ink: #1c2024; --dim: #59636e; --surface: #ffffff; --canvas: #eceef1; --line: #cfd5dc; --accent: #1f5fbf; --danger: #b3261e; --skeleton: #e3e7eb; --veil: rgba(0, 0, 0, 0.4); }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 48px; background: var(--canvas); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+  [data-section] { display: flex; align-items: flex-start; gap: 80px; width: max-content; }
+  [data-screen] { width: 390px; min-height: 700px; flex: none; background: var(--surface); position: relative; padding: 24px; }
+  [data-screen]::before { content: attr(data-screen); position: absolute; top: -28px; left: 0; color: var(--dim); font-size: 13px; }
+  h1 { font-size: 24px; margin: 0 0 16px; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 12px; }
+  .main { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+  .danger { color: var(--danger); }
+  .bar { display: flex; gap: 8px; margin-bottom: 16px; }
+  .row { border-bottom: 1px solid var(--line); padding: 12px 0; }
+  .row p { margin: 0 0 8px; }
+  .row small, .hint { color: var(--dim); }
+  .grey { height: 56px; background: var(--skeleton); border-radius: 8px; margin-bottom: 12px; }
+  .empty { text-align: center; padding-top: 160px; }
+  label { display: block; margin-bottom: 16px; }
+  input, select { display: block; width: 100%; font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; }
+  .wrong { border-color: var(--danger); }
+  .foot { display: flex; }
+  .wide { width: 420px; flex: none; }
+  .veil { position: absolute; inset: 0; background: var(--veil); display: grid; place-items: center; }
+  .dialog { background: var(--surface); border-radius: 12px; padding: 24px; width: 300px; }
+</style>
+</head>
+<body>
+<section data-section="01. Bookings">
+  <article data-screen="bookings-Default">
+    <h1>Bookings</h1>
+    <div class="bar"><button class="main" data-to="booking form-Default">New booking</button><button class="danger">Delete all</button></div>
+    <div class="row"><p>Room Oak<br><small>12 January 2027, 10:00 to 11:00, 4 people</small></p><button data-to="repeat form-Default">Repeat</button> <button data-to="cancel dialog-Default">Cancel</button></div>
+    <div class="row"><p>Room Elm<br><small>14 January 2027, 15:00 to 16:30, 8 people</small></p><button data-to="repeat form-Default">Repeat</button> <button data-to="cancel dialog-Default">Cancel</button></div>
+  </article>
+  <article data-screen="bookings-Empty">
+    <h1>Bookings</h1>
+    <div class="empty"><p>No bookings yet</p><button class="main" data-to="booking form-Default">New booking</button></div>
+  </article>
+  <article data-screen="bookings-Loading">
+    <h1>Bookings</h1>
+    <div class="grey"></div><div class="grey"></div><div class="grey"></div>
+  </article>
+  <article data-screen="bookings-Error" data-stub data-open="What can a person do when the list does not load?">
+    <h1>Bookings</h1><p class="hint">Not drawn yet: what can a person do when the list does not load?</p>
+  </article>
+  <article data-screen="booking form-Default">
+    <h1>New booking</h1>
+    <label>Room<select><option>Choose a room</option></select></label>
+    <label>Date and time<input placeholder="Choose a time"></label>
+    <label>People<input placeholder="How many"><span class="hint">Up to 10 people</span></label>
+    <div class="foot"><button class="main wide" data-to="bookings-Default">Save booking</button></div>
+  </article>
+  <article data-screen="booking form-Validation">
+    <h1>New booking</h1>
+    <label>Room<select class="wrong"><option>Choose a room</option></select><span class="danger">Fill this in</span></label>
+    <label>Date and time<input value="12 January 2027, 10:00"></label>
+    <label>People<input value="4"><span class="hint">Up to 10 people</span></label>
+    <button class="main">Save booking</button>
+  </article>
+  <article data-screen="repeat form-Default">
+    <h1>Repeat booking</h1>
+    <p>Room Oak, 1 hour, 4 people</p>
+    <label>New date and time<input placeholder="Choose a time"></label>
+    <div class="bar"><button data-to="bookings-Default">Close</button><button class="main" data-to="repeat form-Done">Save booking</button></div>
+  </article>
+  <article data-screen="repeat form-Validation">
+    <h1>Repeat booking</h1>
+    <p>Room Oak, 1 hour, 4 people</p>
+    <label>New date and time<input class="wrong"><span class="danger">Fill this in</span></label>
+    <div class="bar"><button data-to="bookings-Default">Close</button><button class="main">Save booking</button></div>
+  </article>
+  <article data-screen="cancel dialog-Default">
+    <h1>Bookings</h1>
+    <div class="veil" data-over><div class="dialog" style="border: 1px solid #cfd5dc"><p>Cancel this booking?</p><div class="bar"><button data-to="bookings-Default">Keep</button><button class="danger" data-to="bookings-Cancelled">Cancel booking</button></div></div></div>
+  </article>
+  <article data-screen="bookings-Cancelled">
+    <h1>Bookings</h1>
+    <p>Booking cancelled</p>
+    <div class="row"><p>Room Elm<br><small>14 January 2027, 15:00 to 16:30, 8 people</small></p><button data-to="repeat form-Default">Repeat</button> <button data-to="cancel dialog-Default">Cancel</button></div>
+  </article>
+</section>
+</body>
+</html>
