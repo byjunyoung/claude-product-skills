@@ -18,16 +18,16 @@ no adapter for that tool, and the skill stops on it.
 | Question | Who asks | What the answer carries |
 |---|---|---|
 | **A thread from a link** — the root and every reply, in order | a task draft | How the link resolves to the thread root. What attachments come back as |
-| **A channel on a day** — every message, in local time | `/product:log` | The call, and how the day is bounded |
-| **Messages about me on a day** — sent by me, or mentioning me, across channels | `/product:log` | The search call, and its response cap. Page rather than widen |
-| **My notes channel** — a place only I write in | `/product:log` | The same channel read, plus how to tell a message an app posted on my behalf from one I typed |
-| **A permalink** for any message, and **a sender's display name** | `/product:log` | The calls. A quote is recorded with both |
+| **A channel on a day** — every message, in local time | `/product:worklog` | The call, and how the day is bounded |
+| **Messages about me on a day** — sent by me, or mentioning me, across channels | `/product:worklog` | The search call, and its response cap. Page rather than widen |
+| **My notes channel** — a place only I write in | `/product:worklog` | The same channel read, plus how to tell a message an app posted on my behalf from one I typed |
+| **A permalink** for any message, and **a sender's display name** | `/product:worklog` | The calls. A quote is recorded with both |
 
 ## What a calendar adapter has to answer
 
 | Question | Who asks | What the answer carries |
 |---|---|---|
-| **A day's events** in local time, ordered by start, with attendees | `/product:log` | The call. Which entries are noise — working location, birthdays, out of office |
+| **A day's events** in local time, ordered by start, with attendees | `/product:worklog` | The call. Which entries are noise — working location, birthdays, out of office |
 
 ## Always
 

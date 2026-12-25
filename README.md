@@ -4,11 +4,11 @@
 
 [한국어](README.ko.md) · **English**
 
-One plugin for designers and PMs. It covers the work around the code: writing down what to build, drawing it in Figma, reviewing it, making it run, and checking what shipped.
+One plugin for designers and PMs. It covers the work around the code: writing down what to build, drawing it, reviewing the two together, making it run, and checking what shipped. It works with Figma if you have it, and without it if you do not.
 
 It is opinionated. The way one designer works and judges a screen is the default, so it runs the moment it is installed. What differs in your team goes into one short settings file.
 
-**You do not write any code to use it.** You type `/product:design-review` the way you type anything else to Claude, and it answers in words. Where a command to run or a file to edit turns up, hand it to Claude.
+**You do not write any code to use it.** You type `/product:review` the way you type anything else to Claude, and it answers in words. Where a command to run or a file to edit turns up, hand it to Claude.
 
 **Install** — in a terminal, or hand the lines to Claude:
 
@@ -27,7 +27,7 @@ Coming from `fig` or `pm`? They are now this plugin: [Coming from fig and pm](#c
 | **Claude Code** | Anthropic's assistant, running in a terminal, a desktop app or your editor. Install it from [claude.com/claude-code](https://claude.com/claude-code) first |
 | **plugin** | A bundle of commands you add to Claude Code |
 | **marketplace** | Where Claude Code downloads plugins from. `byjunyoung` is this repository's |
-| **skill** | One command, typed as `/product:design-review` |
+| **skill** | One command, typed as `/product:review` |
 | **spec** | The document that says what to build |
 | **criterion** | One written rule for judging a screen |
 | **done conditions** | What has to be true when a task is finished |
@@ -48,13 +48,16 @@ They are named for the stages of the work, and each finds what the one before it
 
 ```mermaid
 flowchart LR
-    prd["prd<br/>the spec"] --> task["task<br/>who does what,<br/>done when"]
-    prd --> wireframe["wireframe<br/>agree the direction<br/>in text"]
-    wireframe --> draw["draw<br/>the Figma page"]
-    draw --> review["design-review<br/>rules and usability"]
-    review -->|repairs| draw
-    review --> build["build<br/>a page that works,<br/>or a pull request"]
-    build --> qa["qa<br/>as designed,<br/>as accepted"]
+    prd["prd<br/>the spec"] --> wireframe["wireframe<br/>agree the direction<br/>in text"]
+    wireframe --> design["design<br/>the screens"]
+    prd --> review["review<br/>the spec and the design,<br/>together"]
+    design --> review
+    review -->|repairs| design
+    review -->|what has to change| task["task<br/>who does what,<br/>done when"]
+    prd --> task
+    review --> prototype["prototype<br/>a page you can press"]
+    review --> code["code<br/>a pull request"]
+    code --> qa["qa<br/>as designed,<br/>as accepted"]
     task --> qa
     qa -->|defects| task
 ```
@@ -64,35 +67,54 @@ flowchart LR
 | `/product:prd` | Writes the spec from whatever you have, offers an answer for every gap, and checks the result for contradictions and missing cases |
 | `/product:task` | Turns a request, a thread or a finding into a task, with its done conditions, and files it in your tracker if you have one |
 | `/product:wireframe` | Agrees how a screen should look and work, one question at a time, with rough pictures in text. Writes nothing |
-| `/product:draw` | Makes every change to a Figma page: tidies it, draws the missing screens, connects them with arrows, binds colours to tokens, repairs what a review found |
-| `/product:design-review` | Reviews a Figma page without changing it: rules measured by scripts, usability judged by written criteria |
-| `/product:build` | Turns a design into one page that really works, or into a pull request (a proposed change) in your product's code |
+| `/product:design` | Draws the screens and makes every change to them, on a Figma page or in an HTML file: missing screens, what leads where, colours on their tokens, repairs of what a review found |
+| `/product:review` | Reviews the spec and the design together, and changes neither: gaps and contradictions, rules, usability, what one has and the other lacks. Then lists the tasks that have to change with them |
+| `/product:prototype` | Turns a design into one page you can press and type into |
+| `/product:code` | Puts a design into your product's code, as a pull request (a proposed change) |
 | `/product:qa` | Checks a running build against its design and against the done conditions of its task, with a picture for every line |
-| `/product:deck` | Builds a presentation in Figma Slides from a document or numbers, measured from your own template |
-| `/product:log` | Writes one file a day of what moved and what was decided, and later turns a period of them into sentences for a self-review |
+| `/product:slides` | Makes a presentation from a document or numbers, on your own template: in Figma Slides, or as an HTML file that prints to PDF |
+| `/product:worklog` | Writes one file a day of what moved and what was decided, and later turns a period of them into sentences for a self-review |
 
-You can start anywhere. With no spec, `design-review` says that it read none and goes on. With no tracker, tasks are files in your folder.
+You can start anywhere. With no spec, `review` says that it read none and reviews the design alone. With no tracker, tasks are files in your folder.
 
-**Nothing is written into your tools without asking.** Figma, a spec, a ticket, a branch: each is shown first and waits for your go. `log` is the exception. It writes its own file on your computer, so that it can run on a schedule.
+**Nothing is written into your tools without asking.** Figma, a spec, a ticket, a branch: each is shown first and waits for your go. `worklog` is the exception. It writes its own file on your computer, so that it can run on a schedule.
 
 ### Your first five minutes
 
 ```
 1  Install                              the two lines above
-2  /product:design-review <Figma page link>    it reads the page and changes nothing
+2  /product:review <a Figma page, a spec, or both>    it reads and changes nothing
 3  Read the report                      each finding says what was seen, and what to do
-4  /product:draw, with that report      it shows the repairs, you say go
+4  /product:design, with that report    it shows the repairs, you say go
 ```
 
-No Figma file at hand? Paste a request, a thread or an email, and ask `/product:task` to turn it into a task. What nobody has decided stands out at once.
+Nothing at hand yet? Paste a request, a thread or an email, and ask `/product:task` to turn it into a task. What nobody has decided stands out at once.
+
+### With Figma, and without
+
+| | With Figma | Without |
+|---|---|---|
+| `design` | Draws on your Figma page | Draws in an HTML file in your folder, which opens on a double click |
+| `review` | Every rule and criterion | The same for an HTML file, except what only Figma has: component defaults, colour modes, the inside of a layout. Of pictures, usability only |
+| `prototype` `code` | Read the page | Read the HTML file, or pictures, whose sizes are estimates |
+| `qa` | Compares with the page, or an older version of it | Compares with the HTML file. Of pictures no number is taken |
+| `slides` | Figma Slides | An HTML file that prints to PDF |
+
+What you hand over decides. With nothing handed over it looks at what is connected, and says which it takes before it starts. The other skills do not need a design at all.
 
 ---
 
-## What `/product:design-review` looks at
+## What `/product:review` looks at
 
-It works in two tracks and gives one verdict: `PASS`, `GATE PASS` (nothing blocks, warnings are open) or `BLOCKED`.
+Hand it a spec, a design or both. It looks for the one you did not hand over, and says what it found. There is one verdict: `PASS`, `GATE PASS` (nothing blocks, warnings are open) or `BLOCKED`.
 
-**Rules.** Scripts measure these, so the answer is the same every time.
+**The spec.** Two rules that cannot both be true, a case nobody wrote, a number nobody can count, something that starts and never ends, and the questions engineering will ask.
+
+**The spec against the design.** What the spec has and no screen shows, what a screen has and the spec never mentions, and what the two say differently.
+
+**The tasks that follow.** When either has moved, the tasks still say the old thing, and whoever builds reads the task. The report lists each line that no longer holds, why, and how it would read. `/product:task` makes the changes, after showing them. This part never changes the verdict.
+
+**Rules of the design.** Scripts measure these, so the answer is the same every time. The table is for a Figma page.
 
 | Where | What is caught |
 |---|---|
@@ -123,11 +145,11 @@ What a script does is held by tests, which run on every change. What an agent ju
 
 | Skill | Run | Where |
 |---|---|---|
-| `design-review` | A page with planted problems | [`design-review/proof`](plugins/product/skills/design-review/proof/README.md) |
-| `draw` | Repairing that page, compared layer by layer | [`draw/proof`](plugins/product/skills/draw/proof/README.md) |
-| `prd`, `task`, `log` | One finds what the other wrote, with no settings | [`prd/proof`](plugins/product/skills/prd/proof/README.md) |
-| `build`, `qa` | A build with planted faults, and a prototype | [`qa/proof`](plugins/product/skills/qa/proof/README.md) |
-| `deck` | Five slides from this README, on a template Figma offers | [`deck/proof`](plugins/product/skills/deck/proof/README.md) |
+| `review` | A page with planted problems | [`review/proof`](plugins/product/skills/review/proof/README.md) |
+| `design` | Repairing that page, compared layer by layer | [`design/proof`](plugins/product/skills/design/proof/README.md) |
+| `prd`, `task`, `worklog` | One finds what the other wrote, with no settings | [`prd/proof`](plugins/product/skills/prd/proof/README.md) |
+| `prototype`, `qa` | A build with planted faults, and a prototype | [`qa/proof`](plugins/product/skills/qa/proof/README.md) |
+| `slides` | Five slides from this README, on a template Figma offers | [`slides/proof`](plugins/product/skills/slides/proof/README.md) |
 
 They are small, and set up by the author. Each says what went wrong as well.
 
@@ -139,12 +161,12 @@ They are small, and set up by the author. Each says what went wrong as well.
 |---|---|---|
 | **Claude Code** | All | |
 | **`python3` with PyYAML** (a small add-on that reads settings) | All | They stop, and say what to install |
-| **The Figma plugin for Claude Code** (`figma`, from Anthropic's own marketplace) | `design-review` `draw` `build` `deck`, and `qa` against a design | They cannot read the design |
-| **An edit seat in Figma** | `draw` `deck` | They can read, not write |
-| **Claude in Chrome** (the browser extension) | `build` `qa`, and `deck` to apply a slide template | A build cannot be operated, so it is not called checked. The template you apply yourself |
+| **The Figma plugin for Claude Code** *(optional)* (`figma`, from Anthropic's own marketplace) | Those that read or draw a design in Figma | HTML files or pictures take its place |
+| **An edit seat in Figma** *(optional)* | `design` `slides`, to write in Figma | They offer the HTML file |
+| **Claude in Chrome** (the browser extension) | `prototype` `code` `qa`; `design` `review` `slides` to look at an HTML file; `slides` to apply a Figma template | What could not be opened is not called checked. The template you apply yourself |
 | **A Figma access token** *(optional)* | `qa`, against an older version of a design | It uses the design as it is now, and says so |
-| **The `gh` command**, logged in | `task` with GitHub Issues, `build` for a pull request | That part stops |
-| **Notion, Slack, Google Calendar** *(optional)* | `prd` `task` `log` `qa`, where your settings name them | Files on your computer are used. `log` says what it did not read |
+| **The `gh` command**, logged in | `task` with GitHub Issues, `code` for a pull request | That part stops |
+| **Notion, Slack, Google Calendar** *(optional)* | `prd` `task` `worklog` `qa`, where your settings name them | Files on your computer are used. `worklog` says what it did not read |
 
 A connection that is missing does not always say so by itself. If a first run looks as though it did nothing, look here first.
 
@@ -191,14 +213,15 @@ claude plugin uninstall pm@byjunyoung
 | `/pm:prd` | `/product:prd` |
 | `/pm:task` | `/product:task` |
 | `/fig:sketch` | `/product:wireframe` |
-| `/fig:prep` `/fig:draw` `/fig:arrows` `/fig:tokens` | `/product:draw` |
-| `/fig:lint` | `/product:design-review`, which judges usability as well |
-| `/fig:proto` `/fig:code` | `/product:build` |
+| `/fig:prep` `/fig:draw` `/fig:arrows` `/fig:tokens` | `/product:design` |
+| `/fig:lint` | `/product:review`, which judges usability and reads the spec as well |
+| `/fig:proto` | `/product:prototype` |
+| `/fig:code` | `/product:code` |
 | `/fig:design-qa` `/pm:qa` | `/product:qa`, in one round |
-| `/fig:deck` | `/product:deck` |
-| `/pm:log` `/pm:log-review` | `/product:log` |
+| `/fig:deck` | `/product:slides` |
+| `/pm:log` `/pm:log-review` | `/product:worklog` |
 | `/fig:setup` `/pm:setup` | Not needed: it runs on its defaults |
-| `/fig:handoff` `/fig:sync` `/fig:read` `/pm:release-notes` | Gone. They served one team's way of releasing |
+| `/fig:handoff` `/fig:sync` `/fig:read` `/pm:release-notes` | Gone, with nothing in their place |
 
 `figma-conventions.yaml` and `pm-conventions.yaml` are no longer read, and each run says so while they are there. Hand them to Claude and ask it to move what you still need into `product.yaml`. Most of the names are the same. `task_tracker` is gone, `task` does its job.
 
@@ -251,7 +274,7 @@ An installed plugin stays at its version. Run `claude plugin marketplace update 
 <details>
 <summary><b>Something was written without a go.</b></summary>
 
-Apart from `log`'s own file, that is a bug. Please [report it](https://github.com/byjunyoung/claude-product-skills/issues).
+Apart from `worklog`'s own file, that is a bug. Please [report it](https://github.com/byjunyoung/claude-product-skills/issues).
 
 </details>
 
@@ -259,7 +282,7 @@ Apart from `log`'s own file, that is a bug. Please [report it](https://github.co
 
 ## The ideas behind it
 
-**One place decides.** `design-review` is the only skill that says what is wrong with a design, and `qa` the only one that says it of a build. The others repair. So a check is never skipped because another skill was used.
+**One place decides.** `review` is the only skill that says what is wrong with a spec or a design, and `qa` the only one that says it of a build. The others repair. So a check is never skipped because another skill was used.
 
 **No finding without a rule.** "This looks off" is not a finding. "This breaks that rule, and here is where" can be checked, and argued with.
 
@@ -267,7 +290,9 @@ Apart from `log`'s own file, that is a bug. Please [report it](https://github.co
 
 **An empty setting beats a guess.** Not knowing a rule and breaking a rule are different things. Mix them, and nobody reads the report.
 
-It works on top of Figma's official skills, which draw what is inside a screen. This plugin decides what to draw, by which rules, and whether it is right.
+**No tool is a condition.** A tracker, a design tool, a chat: each is used where you have it, and a file in your folder does where you do not.
+
+In Figma it works on top of Figma's official skills, which draw what is inside a screen. This plugin decides what to draw, by which rules, and whether it is right.
 
 ---
 
@@ -285,6 +310,8 @@ plugins/product/
   _common/
     defaults.yaml                   every setting, with its default
     product.example.yaml            the settings only a team can fill
+    design-source.md                where a design is, and how each kind is read
+    from-design.md                  what a prototype and a pull request share
     verification.md                 how a running build is checked
     trackers/  sources/             one document per tool: its calls, and what it cannot do
     scripts/                        read by Figma, or run on this computer

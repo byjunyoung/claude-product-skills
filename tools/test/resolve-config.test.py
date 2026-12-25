@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory() as tmp:
           and cfg.get("task", {}).get("record", {}).get("type") == "markdown"
           and cfg.get("task", {}).get("record", {}).get("ref") == "./tasks"
           and cfg.get("task", {}).get("link_property") == "ticket"
-          and cfg.get("log", {}).get("enabled") is True
+          and cfg.get("worklog", {}).get("enabled") is True
           and cfg.get("task", {}).get("mirror", {}).get("type") == "none", r.stderr)
     check("pm floor: design heading", cfg.get("task", {}).get("design_heading") == "Design changes",
           str(cfg.get("task", {}).get("design_heading")))

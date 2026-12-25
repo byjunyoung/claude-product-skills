@@ -85,7 +85,7 @@ check("nothing in defaults.yaml lacks a row", not (new.keys() - rows.keys()), so
 # product, person or tracker has to fill in is an `example`, shown in product.example.yaml
 OFF_BY_CHOICE = {f"task.ticket.link_rows.{k}" for k in ("spec", "design", "version")} \
     | {f"task.contract.design_match_{k}" for k in ("line", "step", "max")} \
-    | {"log.sections.team_tasks", "log.review.sections.company"}
+    | {"worklog.sections.team_tasks", "worklog.review.sections.company"}
 check("a null row is off by choice, anything to fill in is an example", set(kind("null")) == OFF_BY_CHOICE,
       sorted(set(kind("null")) ^ OFF_BY_CHOICE))
 

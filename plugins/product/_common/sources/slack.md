@@ -4,7 +4,7 @@ connector: Slack
 roles: chat
 
 For a `sources.chat_type` of `slack`. The channel and app ids the calls need come from
-`log.sources` — `chat_channels`, `notes_channel`, `notes_exclude_apps`. Your own user id is
+`worklog.sources` — `chat_channels`, `notes_channel`, `notes_exclude_apps`. Your own user id is
 printed in the search tool's own description ("Current logged in user's user_id is U…").
 
 ## A thread from a link
@@ -30,7 +30,7 @@ a DM to yourself.
 
 ## Messages about me on a day
 
-Read only where `log.sources.chat_channels` names at least one channel.
+Read only where `worklog.sources.chat_channels` names at least one channel.
 
 ```
 slack_search_public_and_private   query="from:<@{my id}> on:{YYYY-MM-DD}"   include_context=false   response_format=concise   sort=timestamp   limit=20
@@ -45,8 +45,8 @@ query matches the mention. Results carry a local-time stamp and a `cursor` for t
 
 ## My notes channel
 
-`log.sources.notes_channel` — read as a channel on a day. **An app that posts there on your
-behalf is attributed to the app** — its user id is the author — and `log.sources.notes_exclude_apps`
+`worklog.sources.notes_channel` — read as a channel on a day. **An app that posts there on your
+behalf is attributed to the app** — its user id is the author — and `worklog.sources.notes_exclude_apps`
 lists the ids to drop. Nothing you did not type belongs in your notes.
 
 ## Permalinks and names
@@ -64,7 +64,7 @@ Record a quote with the time, the body as written, and the permalink beside it.
   which reads as a quiet day. Concise, no context, and page
 - **`include_bots` at its default still returned a post from a sender named as a report bot**, in
   a mention search — whether that sender was a bot user or an app was not checked. Drop app
-  authors by id from `log.sources.notes_exclude_apps`, never by that flag
+  authors by id from `worklog.sources.notes_exclude_apps`, never by that flag
 - **Retention expires.** Carry the text across; keep the permalink as a citation, not as the record
 - **Which zone `on:` counts a day in is not documented.** The runs here matched the local day,
   but where the workspace and you sit in different zones, `after` and `before` with your own

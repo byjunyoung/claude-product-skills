@@ -382,7 +382,7 @@ day it fails the other way as well — `since` returns everything touched from t
 so the window in call 2 is the only thing that makes a backfilled day that day's.
 
 **Mine, and the team's where a log collects them:** run call 1 once per username —
-`log.me.tracker_user_id`, then each key of `log.people`. A ticket with several assignees comes back under each; list it once, under the
+`worklog.me.tracker_user_id`, then each key of `worklog.people`. A ticket with several assignees comes back under each; list it once, under the
 person the log is for where they are among them.
 
 **The timeline says a board column changed, not which one.** A

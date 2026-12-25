@@ -5,16 +5,18 @@
 The first version you can install. It takes the place of `fig` and `pm`, which are gone from this repository.
 
 - **One plugin instead of two**, its skills named for the stages of the work. The repository README has a table from each old command to its new one
-- **The skills carry the names designers and PMs already use.** Up to 0.18.1 they were `plan`, `sketch`, `review` and `verify`; they are now `prd`, `wireframe`, `design-review` and `qa`. What they do is the same
+- **The skills carry the names designers and PMs already use.** Up to 0.18.1 they were `plan`, `sketch`, `draw`, `build`, `verify`, `deck` and `log`; they are now `prd`, `wireframe`, `design`, `prototype` and `code`, `qa`, `slides` and `worklog`. The settings `deck` and `log` are `slides` and `worklog` too
 - **It runs with no settings.** The author's way of working is the default. The files the old plugins read are no longer read, and a run says so while they are there
+- **Figma is no longer a condition.** Without it `/product:design` draws in an HTML file, `/product:review` measures that file, `/product:prototype`, `/product:code` and `/product:qa` read it or pictures, and `/product:slides` makes an HTML deck that prints to PDF. What a picture cannot show is said and not estimated in silence. `design.type`, `design.dir` and `slides.type` are new, and `qa.baseline.design` is `given` or `none`
+- **`/product:review` reviews the spec and the design together**, and holds one against the other. A design that passed alone could still lack what the spec asks for. It then lists the tasks that have to change, and `/product:task` changes them
 - **Usability is judged as well as rules**, by criteria that are written down
-- Gone without a successor: handing sections over pinned to a version, bringing a canonical page current, listing a file's pages, release notes. They served one team's way of releasing
+- Gone without a successor: handing sections over pinned to a version, bringing a canonical page current, listing a file's pages, release notes
 - `/product:qa` has a place in its plan for what cannot be judged without really saving, and no longer takes a message that its own blocking caused as evidence
 - `/product:qa` says how a colour and a weight are compared, how a capture is made and named, what happens to a condition met in part, and what to do when the design and the task disagree
-- `/product:deck` applies the slide template itself, through the browser. It used to stop and ask you to. A recorded run is in `skills/deck/proof/`
+- `/product:slides` applies the slide template itself, through the browser. It used to stop and ask you to. A recorded run is in `skills/slides/proof/`
 - A slide's text is no longer bound to a style the file started with when the template has one of the same size
-- `/product:build` reads the notes and placeholders a design still carries and asks about them, and says what it does with a dialog that nothing opens
-- Two recorded runs of `/product:build` and `/product:qa` are in `skills/qa/proof/`, with what went wrong in them
+- `/product:prototype` reads the notes and placeholders a design still carries and asks about them, and says what it does with a dialog that nothing opens
+- Two recorded runs of `/product:prototype` and `/product:qa` are in `skills/qa/proof/`, with what went wrong in them
 
 ## 0.18.1 — 2026-12-25
 

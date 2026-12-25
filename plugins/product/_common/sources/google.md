@@ -3,13 +3,13 @@
 connector: Google Calendar
 roles: calendar
 
-For a `sources.calendar_type` of `google`. The calendar id comes from `log.sources.calendar` —
+For a `sources.calendar_type` of `google`. The calendar id comes from `worklog.sources.calendar` —
 `primary` is the account's own.
 
 ## A day's events
 
 ```
-list_events   calendarId={log.sources.calendar}   startTime={date}T00:00:00{offset}   endTime={date}T23:59:59{offset}
+list_events   calendarId={worklog.sources.calendar}   startTime={date}T00:00:00{offset}   endTime={date}T23:59:59{offset}
               timeZone={IANA zone, e.g. Asia/Seoul}   orderBy=startTime   eventType=["DEFAULT"]   pageSize=50
 ```
 

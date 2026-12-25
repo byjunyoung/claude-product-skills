@@ -1,5 +1,5 @@
 /* =============================================================================
- * image-fills.js — nodes that carry an IMAGE fill, for the asset list of /product:build
+ * image-fills.js — nodes that carry an IMAGE fill, for the asset list of /product:prototype and /product:code
  *
  * Read-only. Input (a global the caller may prepend, after the CFG line):
  *   ROOT_ID   the frame (or section, or page) to scan. Omitted: the current page.

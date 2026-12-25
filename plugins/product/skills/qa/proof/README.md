@@ -4,7 +4,7 @@ Checking a build is judged work, so what the documents of `qa` and `build` are w
 
 ## The build under test
 
-A booking page for meeting rooms, served from this computer, made from the repaired page of the draw proof (`../../draw/proof/README.md`) with these faults put in. The task is one file with five done conditions, five QA steps and one later decision. No settings file.
+A booking page for meeting rooms, served from this computer, made from the repaired page of the draw proof (`../../design/proof/README.md`) with these faults put in. The task is one file with five done conditions, five QA steps and one later decision. No settings file.
 
 | | Put in | Should be reported as |
 |---|---|---|

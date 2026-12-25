@@ -1,7 +1,7 @@
 {
   "name": "product",
   "displayName": "product — from spec to shipped",
-  "description": "Product work from the spec to the shipped screen: write the spec and its tasks, agree and draw screens in Figma, review them by measured rules and written usability criteria, build a prototype or a pull request, check the running build with evidence, make the slides, keep the log. Opinionated defaults, so it runs with no setup; your team's differences go in one file.",
+  "description": "Product work from the spec to the shipped screen: write the spec and its tasks, agree and draw screens, review the spec and the design together by measured rules and written criteria, make a prototype or a pull request, check the running build with evidence, make the slides, keep the log. Works with Figma, and without it. Opinionated defaults, so it runs with no setup; your team's differences go in one file.",
   "version": "1.0.0",
   "author": {
     "name": "Junyoung Kim",
@@ -13,7 +13,7 @@
   "repository": "https://github.com/byjunyoung/claude-product-skills",
   "keywords": [
     "figma",
-    "design-review",
+    "review",
     "prd",
     "product",
     "qa"

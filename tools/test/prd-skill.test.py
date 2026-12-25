@@ -30,12 +30,12 @@ k.check("the file's front matter has no status", "`title`, `product`, `domain`" 
 k.check("a spec in Notion is written down where others look", "qa.baseline.prd" in publish)
 k.check("a term the product defines may be used", "terms table" in k.text and "prd.forbidden_terms" in k.text)
 
-lookup = (P / "skills/design-review/usability.md").read_text(encoding="utf-8").split("## 2. ", 1)[1].split("## 3. ", 1)[0]
+lookup = (P / "skills/review/usability.md").read_text(encoding="utf-8").split("## 2. ", 1)[1].split("## 3. ", 1)[0]
 k.check("the lookup names the settings, the files and the ways to choose",
         all(x in lookup for x in ("qa.baseline.prd", "prd.target", "prd.markdown.dir", "`product`", "index.md", "ask which")))
-review = Skill("design-review")
+review = Skill("review")
 k.check("review may open a spec in Notion", "mcp__claude_ai_Notion__notion-fetch" in review.tools())
-for other in ("wireframe", "draw"):
+for other in ("wireframe", "design"):
     k.check(f"{other} looks a spec up as review does, and names who writes one",
             "section 2" in Skill(other).all and "/product:prd" in Skill(other).all)
 k.check("a spec of one feature needs no more domains than it has", "one feature" in k.text)

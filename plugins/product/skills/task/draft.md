@@ -12,11 +12,11 @@ At once, without asking. No source: ask which kind it is.
 
 - **A chat thread**: the whole of it, parent and replies. The calls are in the adapter for the tool the link belongs to: `adapter.py --kind sources --type slack --role chat`. Where it cannot be read, ask for the text to be pasted; the row keeps the link
 - **A page**: its body. **A design link or pasted text**: as given
-- **A finding of `/product:design-review`**: below
+- **A finding of `/product:review`**: below
 
 ### A review finding
 
-- **What `/product:draw` can put right now goes there**, not into a task. A task is for what waits: a decision, another person, a build
+- **What `/product:design` can put right now goes there**, not into a task. A task is for what waits: a decision, another person, a build
 - **One task per finding**, unless the person groups them. An observation becomes a task only when asked
 - **The source row carries the layer's address and the criterion's id** (or the rule's tag, for a finding of the rules track), with the report's date. That pair is how the same finding is recognised next time: look for both, and offer the record that has them rather than making a second. The page's address with the layer's node id is the layer's address
 - Its evidence is the background, its recommended change the goal, *if left* the reason it matters. A recommendation is not a decision, so another option it names goes to *Undecided*

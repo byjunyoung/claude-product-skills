@@ -90,7 +90,10 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 | `design_system.token_prefixes` | `[]` | default | `[]` | The author's settings and the old default agree |
 | `design_system.match_threshold_channel` | `8` | default | `8` | The author's settings and the old default agree |
 | `references.sources` | `[]` | example | `null` | The name of an outside service a person has connected |
-| `deck.assets_dir` | `"./deck-assets"` | default | `"~/.claude/deck-assets"` | The author shares one set of template measurements across projects |
+| `design.type` | new | default | `"auto"` | Figma is used where it is there, and nothing needs it |
+| `design.dir` | new | default | `"./design"` | HTML designs sit beside the spec and the tasks |
+| `slides.type` | new | default | `"auto"` | The same rule for a deck |
+| `slides.assets_dir` | `"./deck-assets"` | default | `"~/.claude/deck-assets"` | The author shares one set of template measurements across projects |
 | `prd.structure.sections` | `["Overview", "Requirements", "Linked tasks", "Design", "Change log"]` | default | `["Writing principles", "Overview", "Requirements", "Linked tasks", "Design", "Change log"]` | The author's headings in English; the author opens with the writing principles, which the old default did not have |
 | `prd.structure.overview` | `["One-line definition", "Background", "Core value", "Goals and scope", "User groups"]` | default | `["One-line definition", "Background", "Core value", "Goals and scope", "User groups"]` | Same words in the author's own document language; the English ships, and a team writing in another language overrides it |
 | `prd.structure.user_group_rows` | `["Account and access", "Environment", "Primary domains", "Key scenario", "Pain points", "Expectations", "Evidence", "TBD"]` | default | `["Account and access", "Environment", "Primary domains", "Key scenario", "Pain points", "Expectations", "Evidence", "TBD"]` | Same words in the author's own document language; the English ships, and a team writing in another language overrides it |
@@ -195,38 +198,38 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 | `task.contract.split_offer_at` | `null` | default | `4` | The author's limit on scenario groups before a split is offered |
 | `task.mirror_extras` | `{}` | example | `null` | One board's number, owner and field names |
 | `task.notion.body_template` | `null` | example | `null` | A page id |
-| `log.enabled` | `true` | default | `true` | The author leaves the old default in place |
-| `log.out.dir` | `"./logs"` | default | `"./logs"` | The author leaves the old default in place |
-| `log.out.front_matter` | `["date", "tasks_mine", "tasks_others", "meetings", "completed", "sources"]` | default | `["date", "tasks_mine", "meetings", "completed", "sources"]` | The team count goes with the team section, which is off by default |
-| `log.me.tracker_user_id` | `null` | example | `null` | A person's account |
-| `log.people` | `{}` | example | `null` | People's accounts. Null rather than an empty map, because the lookup accepts entries only under a null |
-| `log.sections.did` | new | default | `"What I did"` | A heading under a fixed key, so that renaming it does not break the lookup |
-| `log.sections.meetings` | new | default | `"Meetings"` | A heading under a fixed key, so that renaming it does not break the lookup |
-| `log.sections.tasks` | new | default | `"My tasks"` | A heading under a fixed key, so that renaming it does not break the lookup |
-| `log.sections.team_tasks` | new | null | `null` | One person's log. A team that wants the section names it |
-| `log.sections.decisions` | new | default | `"Decisions"` | A heading under a fixed key, so that renaming it does not break the lookup |
-| `log.sections.said` | new | default | `"What others said"` | A heading under a fixed key, so that renaming it does not break the lookup |
-| `log.sections.evidence` | new | default | `"Evidence"` | A heading under a fixed key, so that renaming it does not break the lookup |
-| `log.sections.notes` | new | default | `"Notes"` | A heading under a fixed key, so that renaming it does not break the lookup |
-| `log.sections.follow_ups` | new | default | `"Follow-ups"` | A heading under a fixed key, so that renaming it does not break the lookup |
-| `log.sections.tomorrow` | new | default | `"Tomorrow"` | A heading under a fixed key, so that renaming it does not break the lookup |
-| `log.empty_line` | `"- Nothing of note"` | default | `"- Nothing of note"` | The author leaves the old default in place |
-| `log.sources.calendar` | `null` | example | `null` | A calendar id |
-| `log.sources.chat_channels` | `[]` | example | `null` | A list of channel ids |
-| `log.sources.notes_channel` | `null` | example | `null` | A channel id |
-| `log.sources.notes_exclude_apps` | `[]` | example | `null` | A list of app ids |
-| `log.backfill.business_days` | `3` | default | `3` | The author leaves the old default in place |
-| `log.review.out` | `"./highlights/{YYYY}.md"` | default | `"./highlights/{YYYY}.md"` | The author leaves the old default in place |
-| `log.review.sections.projects` | new | default | `"Projects"` | A heading under a fixed key, so that renaming it does not break the lookup |
-| `log.review.sections.collaboration` | new | default | `"Collaboration"` | A heading under a fixed key, so that renaming it does not break the lookup |
-| `log.review.sections.documentation` | new | default | `"Design and documentation"` | A heading under a fixed key, so that renaming it does not break the lookup |
-| `log.review.sections.learned` | new | default | `"What I learned"` | A heading under a fixed key, so that renaming it does not break the lookup |
-| `log.review.sections.feedback` | new | default | `"Feedback received"` | A heading under a fixed key, so that renaming it does not break the lookup |
-| `log.review.sections.company` | new | null | `null` | One company's review form. A team that has the section names it |
-| `log.review.max_items` | `6` | default | `6` | The author leaves the old default in place |
-| `log.review.sentence` | `"xyz"` | default | `"xyz"` | The author leaves the old default in place |
-| `log.review.unknown_metric` | `"metric unconfirmed"` | default | `"metric unconfirmed"` | The author leaves the old default in place |
-| `qa.baseline.design` | `"figma"` | default | `"figma"` | The author's settings and the old default agree |
+| `worklog.enabled` | `true` | default | `true` | The author leaves the old default in place |
+| `worklog.out.dir` | `"./logs"` | default | `"./logs"` | The author leaves the old default in place |
+| `worklog.out.front_matter` | `["date", "tasks_mine", "tasks_others", "meetings", "completed", "sources"]` | default | `["date", "tasks_mine", "meetings", "completed", "sources"]` | The team count goes with the team section, which is off by default |
+| `worklog.me.tracker_user_id` | `null` | example | `null` | A person's account |
+| `worklog.people` | `{}` | example | `null` | People's accounts. Null rather than an empty map, because the lookup accepts entries only under a null |
+| `worklog.sections.did` | new | default | `"What I did"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `worklog.sections.meetings` | new | default | `"Meetings"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `worklog.sections.tasks` | new | default | `"My tasks"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `worklog.sections.team_tasks` | new | null | `null` | One person's log. A team that wants the section names it |
+| `worklog.sections.decisions` | new | default | `"Decisions"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `worklog.sections.said` | new | default | `"What others said"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `worklog.sections.evidence` | new | default | `"Evidence"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `worklog.sections.notes` | new | default | `"Notes"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `worklog.sections.follow_ups` | new | default | `"Follow-ups"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `worklog.sections.tomorrow` | new | default | `"Tomorrow"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `worklog.empty_line` | `"- Nothing of note"` | default | `"- Nothing of note"` | The author leaves the old default in place |
+| `worklog.sources.calendar` | `null` | example | `null` | A calendar id |
+| `worklog.sources.chat_channels` | `[]` | example | `null` | A list of channel ids |
+| `worklog.sources.notes_channel` | `null` | example | `null` | A channel id |
+| `worklog.sources.notes_exclude_apps` | `[]` | example | `null` | A list of app ids |
+| `worklog.backfill.business_days` | `3` | default | `3` | The author leaves the old default in place |
+| `worklog.review.out` | `"./highlights/{YYYY}.md"` | default | `"./highlights/{YYYY}.md"` | The author leaves the old default in place |
+| `worklog.review.sections.projects` | new | default | `"Projects"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `worklog.review.sections.collaboration` | new | default | `"Collaboration"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `worklog.review.sections.documentation` | new | default | `"Design and documentation"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `worklog.review.sections.learned` | new | default | `"What I learned"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `worklog.review.sections.feedback` | new | default | `"Feedback received"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `worklog.review.sections.company` | new | null | `null` | One company's review form. A team that has the section names it |
+| `worklog.review.max_items` | `6` | default | `6` | The author leaves the old default in place |
+| `worklog.review.sentence` | `"xyz"` | default | `"xyz"` | The author leaves the old default in place |
+| `worklog.review.unknown_metric` | `"metric unconfirmed"` | default | `"metric unconfirmed"` | The author leaves the old default in place |
+| `qa.baseline.design` | `"figma"` | default | `"given"` | A design may be in Figma, an HTML file or pictures |
 | `qa.baseline.tasks.type` | `null` | example | `null` | Where one team keeps its past decisions |
 | `qa.baseline.tasks.ref` | `null` | example | `null` | Where one team keeps its past decisions |
 | `qa.severity` | `["Critical", "High", "Medium", "Low"]` | default | `["Critical", "High", "Medium", "Low"]` | Severity and frequency words; both old files already had these |

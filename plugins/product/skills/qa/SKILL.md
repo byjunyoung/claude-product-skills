@@ -32,14 +32,14 @@ Both run where both have a baseline. A person who names one gets that one.
 
 ## When NOT to invoke
 
-- Reviewing the design itself → `/product:design-review`
+- Reviewing the design itself → `/product:review`
 - Writing the done conditions → `/product:task publish --contract`
-- Changing the code → `/product:build`
+- Changing the code → `/product:code`
 
 ## Settings
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py <fileKey, where there is a design>
+python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py <fileKey or the HTML design's path, where there is a design>
 ```
 
 A non-zero exit prints one line; show it and stop. `qa.environments` names the servers: one is used, several are asked about, null asks for the address. Never production unless the person says so.
@@ -79,7 +79,7 @@ What has to be prepared before a wait goes first. Under the table: where the evi
 - Reported defects first, then *run now*, then *needs a person*
 - **Notes as you go**: the line, what was done step by step, what was seen with its values, the verdict, each evidence file and what it shows. A verdict that changes keeps its first one and the reason
 
-**Something is uncomfortable and no baseline covers it**, or it is as the design draws it and the design itself is awkward. It is not a defect; what a baseline does cover is a defect only, and is not told twice. Load the criteria as section 1 of `${CLAUDE_PLUGIN_ROOT}/skills/design-review/usability.md` says (`${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/criteria.py`), and judge it as sections 3 to 5 do, with a capture of the page in place of a frame, the address in place of a node id, and the spec entry, where there is one, in `seen`. It becomes a usability finding with its criterion's id, or, where no criterion fits, an observation. Here, unlike in a review, a state that can be produced can be judged.
+**Something is uncomfortable and no baseline covers it**, or it is as the design draws it and the design itself is awkward. It is not a defect; what a baseline does cover is a defect only, and is not told twice. Load the criteria as section 1 of `${CLAUDE_PLUGIN_ROOT}/skills/review/usability.md` says (`${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/criteria.py`), and judge it as sections 3 to 5 do, with a capture of the page in place of a frame, the address in place of a node id, and the spec entry, where there is one, in `seen`. It becomes a usability finding with its criterion's id, or, where no criterion fits, an observation. Here, unlike in a review, a state that can be produced can be judged.
 
 ## 4. Report, then closing
 

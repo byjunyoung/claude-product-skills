@@ -144,7 +144,7 @@
 #     end_field: "To"
 
 ## --- The daily log ------------------------------------------------------------------
-# log:
+# worklog:
 #   me:
 ##     your account in the tracker. null: your tasks are not told apart from the team's
 #     tracker_user_id: "user-0001"

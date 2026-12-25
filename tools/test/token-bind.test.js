@@ -1,4 +1,4 @@
-/* Fixtures for token-bind.js — the bind half of /product:draw's colour work.
+/* Fixtures for token-bind.js — the bind half of /product:design's colour work.
  *
  *     node --test tools/test/
  *

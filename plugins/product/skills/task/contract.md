@@ -13,7 +13,7 @@ It is a run of its own (`--contract`), and part of filing where the level is `ta
 
 ## 1. Cover the material first
 
-Read the spec entries the record links to, the policy entries those name, and the design: which screens and states are drawn and where the flow goes, not how it looks. No spec link on the record: look one up the way section 2 of `${CLAUDE_PLUGIN_ROOT}/skills/design-review/usability.md` starts, and confirm the entry. Then go **row by row**, since a draft from a general impression reads well and hides what it left out:
+Read the spec entries the record links to, the policy entries those name, and the design: which screens and states are drawn and where the flow goes, not how it looks. No spec link on the record: look one up the way section 2 of `${CLAUDE_PLUGIN_ROOT}/skills/review/usability.md` starts, and confirm the entry. Then go **row by row**, since a draft from a general impression reads well and hides what it left out:
 
 - Every row of the behaviour table, of the states and cases, and every rule and exception
 - **Every type** whose fields or rules differ: a line each. Types that behave alike share one that names them
@@ -97,6 +97,6 @@ Groups are `### {name}` inside it. The links stay where the record has them. A r
 
 **A record that has a contract from before the tracker** moves it, each line with its tick, and the ticket's address takes its place in the record. Two copies would each be ticked by somebody.
 
-**A contract that is there already is reconciled, not overwritten.** A line that did not change keeps its tick, one that was dropped is removed and the preview says so, a new one arrives unticked. In a record, make those changes in place with an edit; `append-under` would write the section twice over.
+**A contract that is there already is reconciled, not overwritten.** A line that did not change keeps its tick, one whose meaning changed loses it, one that was dropped is removed and the preview says so, a new one arrives unticked. In a record, make those changes in place with an edit; `append-under` would write the section twice over.
 
 Read it back, and report the number of conditions and steps, where they are, and what was not covered.

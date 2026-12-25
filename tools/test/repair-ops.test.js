@@ -211,6 +211,6 @@ test("repair.md has a row for every tag the scripts can report", () => {
   const tags = new Set(readdirSync(scripts).filter((f) => f.startsWith("audit-"))
     .flatMap((f) => [...readFileSync(join(scripts, f), "utf8").matchAll(/"(\[[a-z ]+\])"/g)].map((m) => m[1])));
   assert.ok(tags.size > 20, String(tags.size));
-  const rows = readFileSync(join(PRODUCT, "skills", "draw", "repair.md"), "utf8").split("\n").filter((l) => l.startsWith("|")).map((l) => l.split("|")[1]).join(" ");
+  const rows = readFileSync(join(PRODUCT, "skills", "design", "repair.md"), "utf8").split("\n").filter((l) => l.startsWith("|")).map((l) => l.split("|")[1]).join(" ");
   assert.deepStrictEqual([...tags].filter((t) => !rows.includes("`" + t + "`")), []);
 });

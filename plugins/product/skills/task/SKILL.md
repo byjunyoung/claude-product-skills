@@ -25,15 +25,28 @@ Where tasks are kept in the tracker and nowhere else, read [`tracker-alone.md`](
 - A thread, a page, a conversation or a review finding has to become a task
 - A task has to say when it is finished, or has to reach engineering as a ticket
 - The task list and the tracker may have drifted apart
+- **`/product:review` listed tasks that have to change** with the spec or the design
 
 ## When NOT to invoke
 
 - Writing what the product has to do → `/product:prd`
-- Repairing what a review found, now → `/product:draw`
-- Recording what was done today → `/product:log`
+- Repairing what a review found, now → `/product:design`
+- Recording what was done today → `/product:worklog`
 - Checking a running build against the done conditions → `/product:qa`
 
 Without a mode word the request decides: something to turn into a task is `draft`, "done conditions" is `--contract`, "file" or "update the ticket" is `publish`, "reconcile" is `sync`. Ask only when it is still unclear.
+
+## A review's list of tasks
+
+Each kind has its way, and all of them share one preview that shows every line before and after. What `waits` on a finding is left out until that is settled.
+
+| Kind in the list | What is done |
+|---|---|
+| `behind`, `line missing`, `line without ground` | `publish <record> --contract`, section 7 of `contract.md`: the contract that is there is reconciled. **A ticked line that changes loses its tick**, and the preview says so |
+| `answered` | The open question goes, and the answer goes where it belongs: the scope, or a condition |
+| `link` | The one property or row is corrected |
+| `scope` | A preview of its own: what stays, and what moves to which task |
+| `no task`, `finished before the change` | `draft`, with the entry, and for the second a link to the finished one |
 
 ## Settings
 

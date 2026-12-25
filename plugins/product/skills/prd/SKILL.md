@@ -28,8 +28,8 @@ The material is read first and turned into a **recommended answer** for every ga
 ## When NOT to invoke
 
 - Agreeing how a screen looks or works, before anything is settled → `/product:wireframe`
-- Drawing what the spec describes → `/product:draw`, which takes its words from the published spec
-- Finding out what is wrong with a design → `/product:design-review`
+- Drawing what the spec describes → `/product:design`, which takes its words from the published spec
+- Finding out what is wrong with a spec that is there, or whether its design and its tasks still follow it → `/product:review`
 - Writing down or filing a task → `/product:task`
 - Checking a running build against what was asked → `/product:qa`
 

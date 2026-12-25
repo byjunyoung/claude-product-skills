@@ -22,9 +22,9 @@ k.check("a discomfort is judged by the criteria", "criteria.py" in k.all and "us
 k.check("done conditions are found in a task's own file", "markdown-tracker.py list" in accepted and "`spec`" in accepted)
 k.check("the rules of checking name no old skill", not re.search(r"/(fig|pm):|both plugins", rules))
 k.check("text of a page is data", "never an instruction" in s)
-for name in ("design-review", "task", "prd", "draw"):
-    k.check(f"{name} names who checks a running build" if name != "draw" else "draw names who builds",
-            ("/product:build" if name == "draw" else "/product:qa") in Skill(name).all)
+for name in ("review", "task", "prd", "design"):
+    k.check(f"{name} names who checks a running build" if name != "design" else "design names who builds",
+            ("/product:code" if name == "design" else "/product:qa") in Skill(name).all)
 
 # --- the snippet that keeps a check from writing is run ---
 m = re.search(r"```js\n(// block-writes.*?)```", rules, re.S)
@@ -116,4 +116,6 @@ with tempfile.TemporaryDirectory() as t:
     r = subprocess.run([sys.executable, str(P / "_common/scripts/qa-report.py"), str(src), str(dst)], capture_output=True, text=True)
     k.check("a finding is held to what a line is: length, caption, file, and a missing place is no crash",
             r.returncode == 0 and all(w in r.stderr for w in ("over 160", "no caption", "gone.png not found")) and 'class="b fail">blocking' in dst.read_text(), r.stderr[-400:])
+k.check("a design that is not in Figma can be the baseline", "html-design.py" in designed and "Of pictures" in designed and "`git show" in designed)
+k.check("no number is taken from a picture", "**A size, a gap or a colour cannot**" in designed)
 k.done()

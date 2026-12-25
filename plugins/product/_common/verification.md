@@ -1,6 +1,6 @@
 # Verifying a build in the browser
 
-How a check on a running build is run, judged and evidenced. `/product:qa` follows all of it, in both its passes; `/product:build` follows the window, the logins, the browser and the captures when it tries out what it made, and *Data handling* wherever the page talks to a server that is not on this computer. **What** is checked is theirs to say.
+How a check on a running build is run, judged and evidenced. `/product:qa` follows all of it, in both its passes; `/product:prototype` and `/product:code` follow the window, the logins, the browser and the captures when it tries out what it made, and *Data handling* wherever the page talks to a server that is not on this computer. **What** is checked is theirs to say.
 
 ## Access
 

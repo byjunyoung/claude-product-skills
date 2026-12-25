@@ -1,6 +1,6 @@
 # Recorded run, 2026-12-25, the second
 
-Run under the names the skills have now, on the documents as they were changed after the first run. Two agents with a request and the skills, and nothing of this folder. A third session ran `design-review` on the same design, by its new name, to the end. Both agents used a browser on this computer without a window, so nobody watched.
+Run under the names the skills have now, on the documents as they were changed after the first run. Two agents with a request and the skills, and nothing of this folder. A third session ran `review` on the same design, by its new name, to the end. Both agents used a browser on this computer without a window, so nobody watched.
 
 ## The round
 

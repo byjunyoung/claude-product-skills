@@ -1,7 +1,7 @@
 /* =====================================================================
  * DECK BASE — the helpers a Figma Slides deck is built with
  *
- * A build script is this file, then the template.js that /product:deck measured from the
+ * A build script is this file, then the template.js that /product:slides measured from the
  * template (setup.md), then the slides. The functions here are declarations, and read C, T
  * and FAMS only when they are called, so those may be defined below.
  *

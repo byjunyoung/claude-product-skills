@@ -74,7 +74,7 @@ case("stale reference in the example config",
      1, "→ /product:nonexistent does not exist")
 
 case("unknown config key in a mode file",
-     lambda r: write(r, "plugins/product/skills/design-review/extra.md", "`qa.nonexistent_key`\n"),
+     lambda r: write(r, "plugins/product/skills/review/extra.md", "`qa.nonexistent_key`\n"),
      1, "extra.md: `qa.nonexistent_key` is not in the schema")
 
 
@@ -158,8 +158,8 @@ def plant_desc(r, skill, desc):
 
 
 case("long description fails",
-     lambda r: plant_desc(r, "log", "a" * 600),
-     1, "[product:log] description is 600 characters (limit 500)")
+     lambda r: plant_desc(r, "worklog", "a" * 600),
+     1, "[product:worklog] description is 600 characters (limit 500)")
 
 def plant_market_drift(r):
     f = r / "plugins" / "product" / ".claude-plugin" / "plugin.json"
@@ -275,7 +275,7 @@ case("a rename map with both ends backticked passes",
 
 case("a bare stale name next to a backticked rename map still fails",
      lambda r: write(r, "README.md",
-                     "\n`/fig:old-name` → `/product:design-review`\n\nRun /fig:old-name to see it.\n", append=True),
+                     "\n`/fig:old-name` → `/product:review`\n\nRun /fig:old-name to see it.\n", append=True),
      1, "→ /fig:old-name does not exist")
 
 case("a removal note in either language passes",
@@ -312,7 +312,7 @@ case("unregistered plugin: a stale reference to its own skill fails",
      plant_unregistered_skill("/newone:nope"), 1, "→ /newone:nope does not exist")
 
 case("unregistered plugin: a skill absent from the READMEs passes, and may name the other plugin's",
-     plant_unregistered_skill("/product:design-review"), 0, "unregistered: newone")
+     plant_unregistered_skill("/product:review"), 0, "unregistered: newone")
 
 case("a command of a removed plugin is a stale reference",
      lambda r: write(r, "plugins/product/skills/prd/notes.md", "see /fig:lint\n"),

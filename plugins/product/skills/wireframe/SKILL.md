@@ -18,9 +18,10 @@ allowed-tools: AskUserQuestion, Bash, Read, Glob, mcp__plugin_figma_figma__get_m
 
 ## When NOT to invoke
 
-- A stub that already settles the layout, where the screen it comes from fixes the rest → `/product:draw`
-- Writing anything into the design file → `/product:draw`
-- Finding out what is wrong with a screen that exists → `/product:design-review`
+- A stub that already settles the layout, where the screen it comes from fixes the rest → `/product:design`
+- Writing anything into the design file → `/product:design`
+- A picture people can look at instead of text → `/product:design`
+- Finding out what is wrong with a screen that exists → `/product:review`
 - Writing the requirements down → `/product:prd`, which takes a wireframe agreed in the same conversation as settled
 
 ## Inputs
@@ -32,15 +33,15 @@ allowed-tools: AskUserQuestion, Bash, Read, Glob, mcp__plugin_figma_figma__get_m
 
 Three things, before the first question. Say what was read in the first message, so the person can say *that is the wrong screen* early.
 
-1. **Today's screen.** Its structure with `get_metadata`, and one picture. For a new screen, the nearest one in the same feature: the new one takes its header, menu and frame from it.
-2. **The spec**: `spec_url`, or the one `/product:design-review` would read, looked up as the start of section 2 in `${CLAUDE_PLUGIN_ROOT}/skills/design-review/usability.md` says. None is fine; say so.
+1. **Today's screen.** In Figma, its structure with `get_metadata`, and one picture; or its HTML file, a screenshot, or the running page, whichever there is (`${CLAUDE_PLUGIN_ROOT}/_common/design-source.md`). None of them: the person's description, and say so. For a new screen, the nearest one in the same feature: the new one takes its header, menu and frame from it.
+2. **The spec**: `spec_url`, or the one `/product:review` would read, looked up as the start of section 2 in `${CLAUDE_PLUGIN_ROOT}/skills/review/usability.md` says. None is fine; say so.
 3. **The criteria**: the rules this screen will be judged by once it is drawn.
 
 ```
 python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/criteria.py --locale <tag> <fileKey>
 ```
 
-`<tag>` is the language of the screen's own words, `ko` for Korean. With no design file yet, leave `<fileKey>` out. A non-zero exit prints one line: show it and stop, since the settings need fixing first. Keep the criteria whose `applies` fits this screen; the others are not mentioned.
+`<tag>` is the language of the screen's own words, `ko` for Korean. For an HTML design it is the file's path. With no design yet, leave it out. A non-zero exit prints one line: show it and stop, since the settings need fixing first. Keep the criteria whose `applies` fits this screen; the others are not mentioned.
 
 ## The shape — always this order
 
@@ -51,7 +52,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/criteria.py --locale <tag> <fi
 5. **A tree of what leads to what**, and on which action.
 6. **Two or three lines on what differs from today.**
 
-Then ask once whether the wireframe is right. **A yes ends this skill. It is not a go for anything**: `/product:draw` still shows its own preview and asks.
+Then ask once whether the wireframe is right. **A yes ends this skill. It is not a go for anything**: `/product:design` still shows its own preview and asks.
 
 ## What a recommendation rests on
 
@@ -80,11 +81,11 @@ Each part has a place of its own once it is agreed. A copy kept beside it is one
 
 ```
 decision table   ->  the spec                   /product:prd
-each moment      ->  a screen in the file       /product:draw
-tree             ->  the arrows                 /product:draw
+each moment      ->  a screen in the file       /product:design
+tree             ->  the arrows                 /product:design
 ```
 
-`/product:draw` goes on from a wireframe agreed in the same conversation. In a later one it asks again, since a direction from last week is worth a moment's check. Anyone who needs the sketch elsewhere can copy it from the conversation.
+`/product:design` goes on from a wireframe agreed in the same conversation. In a later one it asks again, since a direction from last week is worth a moment's check. Anyone who needs the sketch elsewhere can copy it from the conversation.
 
 ## The report
 
@@ -94,7 +95,7 @@ tree             ->  the arrows                 /product:draw
 [moments]    the pictures and the tree
 [differs]    what changes from today
 [open]       what was put off, and the spec entry it belongs to
-[next]       what can go to /product:draw now, and what has to be settled first
+[next]       what can go to /product:design now, and what has to be settled first
 ```
 
 ## Constraints

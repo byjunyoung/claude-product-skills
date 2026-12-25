@@ -211,12 +211,22 @@ references:
                                               # name your client lists. null skips the lookup; one not connected in a
                                               # session is skipped and reported
 
+# --- Where a design is ----------------------------------------------------------
+# Figma is used where it is there, and nothing needs it. _common/design-source.md says how each kind is read.
+design:
+  type: auto                                  # what a new design is drawn in, when nothing that was handed over
+                                              # settles it. figma | html | auto. auto is Figma where it is connected
+                                              # with a seat that can edit, an HTML file otherwise
+  dir: "./design"                             # where HTML designs are kept, one file per feature. null asks each time
+
 # --- Presentation decks ---------------------------------------------------------
 # Template values — colours, type, coordinates, archetypes — do not belong here. They are
 # measured off your team template into assets_dir the first time, or when the template is
 # revised, and stay local: template backgrounds usually carry a company wordmark, which
 # must never ship inside a plugin.
-deck:
+slides:
+  type: auto                                  # what a deck is made in: figma (Figma Slides) | html (one file that prints
+                                              # to PDF) | auto, as for design.type
   assets_dir: "~/.claude/deck-assets"         # shared by every project that uses the template. "./deck-assets" keeps them
                                               # with one project. null asks each time
 
@@ -678,7 +688,7 @@ task:
 # the things a file cannot know. Do not try to make the daily run do the second
 # job — an unattended agent writing about its own significance is how a log
 # fills with sentences nobody can check later.
-log:
+worklog:
   enabled: true                # it runs when you ask for it, and writes one file a day under out.dir. false or null refuses to run
   out:
     dir: "./logs"              # written as <dir>/YYYY/MM/YYYY-MM-DD.md. null refuses to run, since a scheduled run cannot ask
@@ -720,7 +730,7 @@ log:
   # --- The periodic write-up ----------------------------------------------------
   review:
     out: "./highlights/{YYYY}.md"    # accumulating document. {YYYY} is the year an item ended in. null keeps it in the conversation
-    sections:                        # as log.sections: key -> heading. null leaves that section out
+    sections:                        # as worklog.sections: key -> heading. null leaves that section out
       projects:      "Projects"
       collaboration: "Collaboration"
       documentation: "Design and documentation"
@@ -749,7 +759,8 @@ qa:
     #         null means the PRD this plugin writes, where prd above says it lives
     # Usually written per file, under files.<fileKey>, where each design file has its own PRD.
     prd:    { type: markdown, ref: null }
-    design: figma                             # design source — figma | none
+    design: given                             # given = the design the request, the task or the spec links to, or the
+                                              # feature's file in design.dir, whatever it is drawn in. none = not compared
     # Where past decisions and reversals are kept, as { type, ref }.
     #   type  markdown | notion | none
     #   ref   a folder of task files, or a Notion database (there is no GitHub read path)

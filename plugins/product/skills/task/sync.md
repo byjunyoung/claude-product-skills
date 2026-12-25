@@ -15,7 +15,7 @@ Reads both sides, says how they drifted, and changes only what is approved.
 
 ## 1. Scope and scan
 
-`mine` is one person's: the records whose assignee is `log.me.tracker_user_id`. Null: ask who, once. With no argument, the whole list.
+`mine` is one person's: the records whose assignee is `worklog.me.tracker_user_id`. Null: ask who, once. With no argument, the whole list.
 
 Read both sides in full, closed tickets too. **A listing can be cut short without saying so**: as many rows as the limit asked for means there may be more. Where the record side can only be searched, use several differently worded searches, fetch each hit, and keep only real rows of the list.
 

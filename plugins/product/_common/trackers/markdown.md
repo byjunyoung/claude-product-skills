@@ -85,7 +85,7 @@ the project's folder and the entry's anchor, `docs/prd/store-app.md#entry-3`. Th
 screen to its done conditions: the spec, its entry, then the record. Several may answer one entry;
 read them all. None: the entry has no task yet, which is said, not guessed around by title.
 
-**What moved on a day** (`/product:log`):
+**What moved on a day** (`/product:worklog`):
 
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/markdown-tracker.py moved --dir {dir} --date {date}
@@ -97,7 +97,7 @@ today, files edited and not yet committed are added too (`git+uncommitted`). Out
 answer is the modification times (`mtime`), which survive neither a clone nor a checkout — say
 in the log that the day was read that way. A missing `{dir}` is `[]` with method `none`.
 
-`log.me.tracker_user_id` is the assignee string, since there is no user id. Where it is null,
+`worklog.me.tracker_user_id` is the assignee string, since there is no user id. Where it is null,
 nobody's rows are told apart: a log puts every row under the person's own tasks and says so.
 
 ## Writing back

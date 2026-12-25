@@ -53,14 +53,14 @@ headings are yours; the questions are not. A question the tool cannot answer is 
 | Question | Who asks | What the answer carries |
 |---|---|---|
 | **The schema** — property names and types, the options of every select, the user list | writing the settings | The call, and which property could hold the mirror's url |
-| **The list** — every record with title, project, group, priority, status, assignee, and the link property | a sync, `/product:log` | The call, and whether it is **exhaustive**. Where it is a search, say so and say what a search misses |
+| **The list** — every record with title, project, group, priority, status, assignee, and the link property | a sync, `/product:worklog` | The call, and whether it is **exhaustive**. Where it is a search, say so and say what a search misses |
 | **One record** — its properties and its body | a draft, publishing | The call. Which part of the body is the context table |
-| **What moved on a day** — rows last edited on a date, split by assignee | `/product:log` | Filter on last-edited, never created. How the day filter is applied, and whether it is exact |
+| **What moved on a day** — rows last edited on a date, split by assignee | `/product:worklog` | Filter on last-edited, never created. How the day filter is applied, and whether it is exact |
 | **A new record** — with the properties the interview settled and the context table as its body | a draft | The call. Whether a database template is applied on create — usually not, which is what `task.notion.body_template` and its equivalents are for |
 | **Writing the link property** | publishing, a sync | The call. This is the one property matching runs on, so say how to verify it landed |
 | **Appending a change summary** — one dated line after what is already there | publishing | Append, never replace. How to catch the end of the existing text |
 | **Appending a line under a heading** — the change summary, the done conditions, a design link | publishing | Append after what is already in that section; add the heading when it is missing; never a second heading |
-| **A user directory** — id to display name | `/product:log` | The call, so a name is looked up rather than guessed |
+| **A user directory** — id to display name | `/product:worklog` | The call, so a name is looked up rather than guessed |
 
 ### As the mirror — `task.mirror.type`
 
@@ -83,8 +83,8 @@ A team that plans where engineering tracks keeps no record, and the mirror's fil
 |---|---|---|
 | **One ticket in full** — body, labels, assignees, parent, milestone, its board fields from the ticket's own id, and its comments | a draft, publishing, verifying a build | The calls. Where a line appended by another tool lands when the body has no section for it |
 | **A ticket that already carries a link** | a draft | The call, and whether it is a search — an empty search is not evidence of absence |
-| **What moved on a day** — tickets a person acted on within a date, per assignee | `/product:log` | How the day is bounded, what automation does to a last-updated filter, and what a past day cannot recover |
-| **Who is running this**, and a username to a display name | tasks, `/product:log` | The calls, so an assignee is confirmed rather than assumed and a name is looked up rather than guessed |
+| **What moved on a day** — tickets a person acted on within a date, per assignee | `/product:worklog` | How the day is bounded, what automation does to a last-updated filter, and what a past day cannot recover |
+| **Who is running this**, and a username to a display name | tasks, `/product:worklog` | The calls, so an assignee is confirmed rather than assumed and a name is looked up rather than guessed |
 
 ### Always
 

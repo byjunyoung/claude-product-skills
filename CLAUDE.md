@@ -15,9 +15,10 @@ works — it is finished when the sentences that describe it are still true.
    |---|---|
    | What a skill does | its row in `plugins/product/README.md`, and in both root READMEs |
    | What a skill needs — a tool, a token, a connector | root READMEs: *What you need*, and *What it runs and sends* in `plugins/product/README.md` |
-   | A rule or a criterion `/product:design-review` judges by | root READMEs: *What `/product:design-review` looks at* |
+   | A rule or a criterion `/product:review` judges by | root READMEs: *What `/product:review` looks at* |
    | What one skill writes and another reads | the documents of both, and the picture in the root READMEs' *The skills* |
 | Something a picture shows (`.github/*.html`) | re-render it with `bash tools/render-images.sh <name>` |
+   | How a design outside Figma is read or drawn (`_common/design-source.md`) | the `html.md` of `design`, `review` and `slides`, `qa/designed.md`, and root READMEs: *With Figma, and without* |
    | A default that ships on or off | wherever a README states that default — a promise turned off in code stays a promise in prose |
    | A config key a document names | `_common/defaults.yaml`, whose comments are the guide to the settings |
 
