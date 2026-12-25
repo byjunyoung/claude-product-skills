@@ -7,7 +7,7 @@ One plugin (an add-on for Claude Code) for the work around the code, with its sk
 Install it by typing this to Claude Code:
 
 ```
-/plugin install product --marketplace byjunyoung/claude-product-skills
+/plugin install product --marketplace byjunyoung/product-skills
 ```
 
 ## Three layers of settings
@@ -55,4 +55,4 @@ Everything runs on your computer, with `python3` and `bash`. Your files, designs
 - **Notion, Slack and Google Calendar** are reached only through connections you have made, and only where your settings name them
 - **The browser** is yours, with the logins it has. No password is typed for you. `/product:slides` uses it to apply a slide template in Figma. With no browser connected, one installed on your computer is started with an empty profile and closed again. HTML designs and slides are opened in it from an address on your own computer, which nobody else can reach
 
-Nothing is sent anywhere else, and nothing is collected. It replaces two earlier plugins, `fig` and `pm`; the [repository README](https://github.com/byjunyoung/claude-product-skills#coming-from-fig-and-pm) says which command became which.
+Nothing is sent anywhere else, and nothing is collected. It replaces two earlier plugins, `fig` and `pm`; the [repository README](https://github.com/byjunyoung/product-skills#coming-from-fig-and-pm) says which command became which.

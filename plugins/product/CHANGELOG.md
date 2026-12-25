@@ -1,5 +1,9 @@
 # product
 
+## 1.0.1 — 2026-12-26
+
+The repository is now byjunyoung/product-skills, and its title and descriptions no longer carry the name of one tool. The old address still redirects. No skill, command or setting changed.
+
 ## 1.0.0 — 2026-12-25
 
 The first version you can install. It takes the place of `fig` and `pm`, which are gone from this repository.
