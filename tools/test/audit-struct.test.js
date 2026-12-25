@@ -11,8 +11,9 @@ const assert = require("node:assert");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 
+const { PLUGIN, SCRIPTS } = require("./each-plugin")(__filename, "audit-struct.js");
 const SRC = readFileSync(
-  join(__dirname, "..", "..", "plugins", "fig", "_common", "scripts", "audit-struct.js"),
+  join(SCRIPTS, "audit-struct.js"),
   "utf8"
 );
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
@@ -251,4 +252,17 @@ test("SECTION keeps only the [variant stack] findings of component sets inside i
   const stacks = (out) => out.findings.filter((i) => i.tag === "[variant stack]").map((i) => i.node);
   assert.deepStrictEqual(stacks(await run(page, baseCfg(), undefined, sets)), ["cs:in", "cs:out"]);
   assert.deepStrictEqual(stacks(await run(page, baseCfg(), "id:In", sets)), ["cs:in"]);
+});
+
+// The config comment says null skips the pin warning. `product` ships these two with values, so
+// null is how a team turns the warning off; in `fig` a null still falls back to the built-in 2 and 3.
+test("annotations set to null skip the pin warnings", { skip: PLUGIN !== "product" }, async () => {
+  const pinned = (name, x, n) => ({ ...frame(name, x, 0), annotations: Array.from({ length: n }, (_, i) => ({ label: "note " + i })) });
+  const page = () => [section("S", 0, 0, 2000, 500, [pinned("A-Default", 0, 5), pinned("B-Default", 200, 5), pinned("C-Default", 400, 5)])];
+  const tags = async (annotations) => (await run(page(), { ...baseCfg(), annotations })).findings.filter((f) => f.tag === "[annotation]");
+  assert.ok((await tags({ max_per_screen: 2, same_text_screens: 3 })).length >= 4, "with values: three crowded screens and the repeated text");
+  assert.strictEqual((await tags({ max_per_screen: null, same_text_screens: 3 })).filter((f) => f.node).length, 0, "null max: no per-screen warning");
+  assert.strictEqual((await tags({ max_per_screen: 2, same_text_screens: null })).filter((f) => !f.node).length, 0, "null same-text: no repeated-text warning");
+  assert.strictEqual((await tags({ max_per_screen: null, same_text_screens: null })).length, 0);
+  assert.strictEqual((await tags(null)).length, 0, "the whole block null");
 });

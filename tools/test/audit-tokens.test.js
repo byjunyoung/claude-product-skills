@@ -12,8 +12,9 @@ const assert = require("node:assert");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 
+const { PLUGIN, SCRIPTS } = require("./each-plugin")(__filename, "audit-tokens.js");
 const SRC = readFileSync(
-  join(__dirname, "..", "..", "plugins", "fig", "_common", "scripts", "audit-tokens.js"),
+  join(SCRIPTS, "audit-tokens.js"),
   "utf8"
 );
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;

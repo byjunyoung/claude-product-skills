@@ -1,5 +1,10 @@
 # product
 
+## 0.7.0 — 2026-12-25
+
+- **The four checks that read a design page are here.** Structure, flow arrows, components and colour tokens are the scripts the design plugin ran, with the same tests now run against both copies. Nothing calls them yet; the review skill that does comes next
+- **Turning the pin warning off turns it off.** The settings said `null` for `annotations.max_per_screen` or `annotations.same_text_screens` skips that warning, and the check put its own 2 and 3 back. Each `null` now skips its warning
+
 ## 0.6.0 — 2026-12-25
 
 - **An accepted usability finding is written under the Figma file it belongs to.** `criteria.exceptions` now goes under `files.<fileKey>`, the way accepted rule findings already do, because a layer's id means something in one file only. Written at the top of `product.yaml` it is refused, with a sentence saying where it goes. Each one gives the rule's id, the layer's id, the reason and the date, and one that leaves any out is named. A rule can be switched off or regraded for one file in the same place
