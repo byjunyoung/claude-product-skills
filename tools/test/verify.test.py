@@ -254,6 +254,51 @@ case("a bare stale name next to a removal note still fails",
                      "\n`/fig:old-name` → (removed — nothing replaces it)\n\nRun /fig:old-name to see it.\n", append=True),
      1, "→ /fig:old-name does not exist")
 
+PJ = '{"name": "product", "version": "0.1.0", "description": "d"}\n'
+CHANGELOG_010 = "# product\n\n## 0.1.0 — 2026-12-25\n\n- **First entry.**\n"
+
+
+def plant_unregistered(r):
+    write(r, "plugins/product/.claude-plugin/plugin.json", PJ)
+    write(r, "plugins/product/CHANGELOG.md", CHANGELOG_010)
+
+
+case("unregistered plugin with no skills is a warning",
+     plant_unregistered, 0, "unregistered: product", "WARN  [product] no skills/")
+
+
+def plant_unregistered_skill(r):
+    plant_unregistered(r)
+    write(r, "plugins/product/skills/review/SKILL.md",
+          "---\nname: review\ndescription: d\n---\nsee /product:nope and /fig:lint\n")
+
+
+case("unregistered plugin: a stale reference to its own skill fails",
+     plant_unregistered_skill, 1, "→ /product:nope does not exist")
+
+
+def plant_unregistered_ok(r):
+    plant_unregistered(r)
+    write(r, "plugins/product/skills/review/SKILL.md",
+          "---\nname: review\ndescription: d\n---\nsee /fig:lint\n")
+
+
+case("unregistered plugin: a skill absent from the READMEs passes",
+     plant_unregistered_ok, 0, "unregistered: product")
+
+
+def plant_unregistered_shared(r):
+    plant_unregistered(r)
+    write(r, "plugins/product/_common/verification.md", "different\n")
+
+
+case("unregistered plugin is left out of the shared-copies comparison",
+     plant_unregistered_shared, 0)
+
+case("a plugin.json that does not parse is reported, and the run finishes",
+     lambda r: write(r, "plugins/product/.claude-plugin/plugin.json", "{not json"),
+     1, "[product] plugin.json failed to parse", "plugins ")
+
 print()
 if failures:
     print(f"{len(failures)} failed — " + ", ".join(failures)); sys.exit(1)

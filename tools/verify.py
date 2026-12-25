@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Repository consistency check — every plugin registered in the marketplace.
+"""Repository consistency check — every plugin under plugins/, registered in the marketplace or not.
 
     python3 tools/verify.py      # this check alone
     bash tools/verify-all.sh     # this plus every fixture — the list CI runs
@@ -28,8 +28,10 @@ MARKET = REPO / ".claude-plugin" / "marketplace.json"
 DESC_LIMIT = 500
 DESC_LIMIT_OVERRIDE = {("fig", "deck"): 700, ("pm", "task"): 700}
 
-# The team config filename differs per plugin. Only fig keeps the older name (it is a file already in use)
-TEAM_FILE = {"fig": "figma-conventions.yaml"}
+# The team config filename differs per plugin; the default is <name>-conventions.yaml
+TEAM_FILE = {"fig": "figma-conventions.yaml", "product": "product.yaml"}
+# The file under _common/ that declares a plugin's config keys; the default is conventions.example.yaml
+SCHEMA_FILE = {"product": "defaults.yaml"}
 
 # Files that live as copies across plugins. Let them diverge and one gets fixed while the other ships —
 # during the fig rework the audit code had already split into three copies. Keep the copies, but check they match.
@@ -113,41 +115,53 @@ def leaf_paths(o, prefix=""):
             yield from leaf_paths(v, p)
 
 
-def check_plugin(name, root, yaml):
-    """Checks one plugin. root is <repo>/plugins/<name>."""
+def skill_names(root):
+    """The skill list comes from the directory — a hand-written list does not grow when a skill is added."""
+    skills = root / "skills"
+    return sorted(d.name for d in skills.iterdir() if (d / "SKILL.md").exists()) if skills.is_dir() else []
+
+
+def schema_path(name, root):
+    return root / "_common" / SCHEMA_FILE.get(name, "conventions.example.yaml")
+
+
+def check_plugin(name, root, yaml, registered: bool):
+    """Checks one plugin. root is <repo>/plugins/<name>. An unregistered one is still being built:
+    it may have no skills yet, and the READMEs do not have to introduce it."""
     common = root / "_common"
     skills = root / "skills"
-    example = common / "conventions.example.yaml"
+    example = schema_path(name, root)
 
-    if not skills.is_dir():
-        fails.append(f"[{name}] no skills/")
-        return
-    # The skill list comes from the directory — a hand-written list does not grow when a skill is added
-    names = sorted(d.name for d in skills.iterdir() if (d / "SKILL.md").exists())
-    if not names:
-        fails.append(f"[{name}] no SKILL.md at all")
-        return
-
-    schema, known = {}, set()
-    if example.exists():
-        schema = yaml.safe_load(example.read_text()) or {}
-        known = set(leaf_paths(schema))
-    else:
-        warns.append(f"[{name}] no conventions.example.yaml — config checks skipped")
-
-    # Manifest
+    # Manifest — ahead of the skills check, so a broken one is reported even with no skills
     pj = root / ".claude-plugin" / "plugin.json"
+    ver = None
     if not pj.exists():
         fails.append(f"[{name}] no .claude-plugin/plugin.json")
     else:
         try:
             d = json.loads(pj.read_text())
+            ver = d.get("version")
             if d.get("name") != name:
                 fails.append(f"[{name}] plugin.json name mismatch: {d.get('name')}")
             if not d.get("version"):
                 fails.append(f"[{name}] plugin.json has no version")
         except Exception as e:
             fails.append(f"[{name}] plugin.json failed to parse: {e}")
+
+    names = skill_names(root)
+    if not names:
+        missing = "no SKILL.md at all" if skills.is_dir() else "no skills/"
+        if registered:
+            fails.append(f"[{name}] {missing}")
+            return
+        warns.append(f"[{name}] {missing}")
+
+    schema, known = {}, set()
+    if example.exists():
+        schema = yaml.safe_load(example.read_text()) or {}
+        known = set(leaf_paths(schema))
+    else:
+        warns.append(f"[{name}] no {example.name} — config checks skipped")
 
     # Does every team config key exist in the schema
     team = Path.home() / ".claude" / TEAM_FILE.get(name, f"{name}-conventions.yaml")
@@ -321,7 +335,8 @@ def check_plugin(name, root, yaml):
     # usually several commands in one cell, and never the whole set. Picking by count rather than
     # by position means reordering the document cannot change which table is judged.
     row_cmd = re.compile(rf"^`/{name}:([a-z-]+)`$")
-    for f in (root / "README.md", REPO / "README.md", REPO / "README.ko.md"):
+    readmes = (root / "README.md", REPO / "README.md", REPO / "README.ko.md") if registered else ()
+    for f in readmes:
         if not f.exists():
             continue
         block, blocks = 0, {}
@@ -346,7 +361,6 @@ def check_plugin(name, root, yaml):
     # A version bump with no changelog entry loses the only account of what changed. The manifest
     # is the version people install; the changelog is where they read why.
     ch = root / "CHANGELOG.md"
-    ver = json.loads((root / ".claude-plugin" / "plugin.json").read_text()).get("version") if (root / ".claude-plugin" / "plugin.json").exists() else None
     if ver and ch.exists() and not re.search(rf"^##\s+{re.escape(ver)}\b", ch.read_text(), re.M):
         fails.append(f"[{name}] CHANGELOG.md has no entry for {ver} — the version people install is undocumented")
 
@@ -380,19 +394,24 @@ def check_plugin(name, root, yaml):
     counts.append(f"{name} {len(names)} skills / {len(known)} keys")
 
 
-# A reference to a skill can sit in any document and name either plugin. The lookbehind keeps a URL
-# or a path (`example.com/a/pm:b`) from reading as a command. CHANGELOGs are never scanned — they
-# name skills that no longer exist, on purpose.
-SKILL_REF = re.compile(r"(?<![\w/.-])/(fig|pm):([a-z][a-z-]*)")
-# A rename map — `/pm:old-name → /pm:new-name` — is how a README tells a reader what an old command is
-# called now. The old side is a name that no longer exists on purpose; the new side is still checked.
-# A removal note — `/fig:old-name` → (removed — …) / (삭제 — …) — is the same map for a skill with no
-# successor: only the old name is skipped, and the same name written bare elsewhere still fails.
-RENAME_FROM = re.compile(r"(?<![\w/.-])/(?:fig|pm):[a-z][a-z-]*(?=`? → (?:`?/(?:fig|pm):[a-z]|\(removed|\(삭제))")
+def reference_patterns(plugin_names):
+    """The patterns for a skill reference and for the old side of a rename, over these plugin names."""
+    alt = "|".join(map(re.escape, sorted(plugin_names)))
+    # A reference to a skill can sit in any document and name any plugin. The lookbehind keeps a URL
+    # or a path (`example.com/a/pm:b`) from reading as a command. CHANGELOGs are never scanned — they
+    # name skills that no longer exist, on purpose.
+    skill_ref = re.compile(rf"(?<![\w/.-])/({alt}):([a-z][a-z-]*)")
+    # A rename map — `/pm:old-name → /pm:new-name` — is how a README tells a reader what an old command
+    # is called now. The old side is a name that no longer exists on purpose; the new side is still
+    # checked. A removal note — `/fig:old-name` → (removed — …) / (삭제 — …) — is the same map for a
+    # skill with no successor: only the old name is skipped, and the same name written bare elsewhere
+    # still fails.
+    rename_from = re.compile(rf"(?<![\w/.-])/(?:{alt}):[a-z][a-z-]*(?=`? → (?:`?/(?:{alt}):[a-z]|\(removed|\(삭제))")
+    return skill_ref, rename_from
 
 
-def check_references(plugins: dict[str, set[str]]) -> None:
-    """Every /plugin:skill a shipped document names must be a skill that exists, in either plugin."""
+def check_references(plugins: dict[str, set[str]], skill_ref, rename_from) -> None:
+    """Every /plugin:skill a shipped document names must be a skill that exists, in any plugin."""
     targets = []                                   # (file, tag)
     for p in sorted(plugins):
         root = REPO / "plugins" / p
@@ -402,15 +421,15 @@ def check_references(plugins: dict[str, set[str]]) -> None:
         for pat in ("*.md", "*.py", "*.js"):
             targets += [(f, p) for f in sorted((root / "_common").rglob(pat))]
         targets += [(root / "README.md", p),
-                    (root / "_common" / "conventions.example.yaml", p)]   # a comment there once kept a pre-rename name
+                    (schema_path(p, root), p)]                            # a comment there once kept a pre-rename name
     targets += [(REPO / "README.md", "repo"), (REPO / "README.ko.md", "repo")]
     targets += [(f, "repo") for f in sorted((REPO / ".github").glob("*.html"))]
 
     for f, tag in targets:
         if not f.is_file():
             continue
-        text = RENAME_FROM.sub("", f.read_text(errors="ignore"))
-        for plug, ref in sorted(set(SKILL_REF.findall(text))):
+        text = rename_from.sub("", f.read_text(errors="ignore"))
+        for plug, ref in sorted(set(skill_ref.findall(text))):
             if ref not in plugins.get(plug, set()):
                 fails.append(f"[{tag}] {f.relative_to(REPO)} → /{plug}:{ref} does not exist")
 
@@ -439,16 +458,26 @@ def main():
             fails.append(f"[{name}] source path does not exist: {src}")
             continue
         roots[name] = root
-        check_plugin(name, root, yaml)
+        check_plugin(name, root, yaml, registered=True)
 
         # One description per plugin: plugin.json is the source, the marketplace entry repeats it.
         pj = root / ".claude-plugin" / "plugin.json"
         if pj.exists() and json.loads(pj.read_text()).get("description") != e.get("description"):
             fails.append(f"[{name}] plugin.json and marketplace.json descriptions differ")
 
-    # After every plugin is known: a reference may name the other plugin's skills
-    check_references({n: {d.name for d in (r / "skills").iterdir() if (d / "SKILL.md").exists()}
-                      for n, r in roots.items()})
+    # A directory with a manifest that the marketplace does not list is a plugin being built
+    visited = set(roots.values())
+    unregistered = {}
+    for pj in sorted((REPO / "plugins").glob("*/.claude-plugin/plugin.json")):
+        root = pj.parents[1].resolve()
+        if root not in visited:
+            unregistered[root.name] = root
+            check_plugin(root.name, root, yaml, registered=False)
+    all_roots = {**roots, **unregistered}
+
+    # After every plugin is known: a reference may name another plugin's skills
+    check_references({n: set(skill_names(r)) for n, r in all_roots.items()},
+                     *reference_patterns(all_roots))
 
     # Files outside plugins/ ship too — the repository is public, so a diagram, a dev checklist or a
     # tool carries a team's name just as far as a SKILL.md does. The per-plugin check never looked
@@ -492,7 +521,7 @@ def main():
             fails.append(f"[docs] README.md and README.ko.md have different sections ({diff})"
                          " — one side gained a section the other never got")
 
-    # Have the shared copies diverged
+    # Have the shared copies diverged — registered plugins only
     for rel in SHARED:
         seen = {}
         for name, root in roots.items():
@@ -507,7 +536,7 @@ def main():
     # block is pasted into each script that needs it, between `// <name>` and `// </name>` markers.
     # Every script under _common/scripts that carries a marker is compared with the first such file
     # in sorted path order. A marker carried by one file only has nothing to differ from.
-    for root in roots.values():
+    for plugin, root in all_roots.items():
         scripts = sorted((root / "_common" / "scripts").glob("*.js"))
         for marker in MARKED_BLOCKS:
             pat = re.compile(rf"// <{re.escape(marker)}>\n.*?// </{re.escape(marker)}>", re.S)
@@ -520,13 +549,13 @@ def main():
                 # the audit scripts all walk sections; a deleted marker must not pass as "no copy"
                 for f in scripts:
                     if f.name.startswith("audit-") and f.name not in blocks:
-                        fails.append(f"[fig] {marker} marker missing from {f.name}")
+                        fails.append(f"[{plugin}] {marker} marker missing from {f.name}")
             if len(blocks) < 2:
                 continue
             ref_name = next(iter(blocks))
             for name, b in blocks.items():
                 if b != blocks[ref_name]:
-                    fails.append(f"[fig] {marker} copy in {name} differs from {ref_name}")
+                    fails.append(f"[{plugin}] {marker} copy in {name} differs from {ref_name}")
 
     print("=" * 60)
     for x in warns:
@@ -534,7 +563,8 @@ def main():
     for x in fails:
         print("FAIL ", x)
     print("=" * 60)
-    print("plugins " + " · ".join(counts) + f" · {len(fails)} violations · {len(warns)} warnings")
+    tail = f" · unregistered: {', '.join(unregistered)}" if unregistered else ""
+    print("plugins " + " · ".join(counts) + f" · {len(fails)} violations · {len(warns)} warnings" + tail)
     print("PASS" if not fails else "FAIL")
     return 1 if fails else 0
 
