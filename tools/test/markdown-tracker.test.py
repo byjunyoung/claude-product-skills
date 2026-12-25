@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Fixtures for markdown-tracker.py — the pm plugin's markdown record store, one op per case.
+"""Fixtures for markdown-tracker.py — the markdown record store, one op per case.
 
     python3 tools/test/markdown-tracker.test.py
 
 Every case runs the script as a subprocess in a temp dir. The git cases pin author and committer
 dates, since "what moved on a day" is read from commit dates.
 """
-import datetime, json, os, site, subprocess, sys, tempfile
+import datetime, json, os, re, site, subprocess, sys, tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPT = REPO / "plugins" / "pm" / "_common" / "scripts" / "lib" / "markdown-tracker.py"
+SCRIPT = REPO / "plugins" / "product" / "_common" / "scripts" / "lib" / "markdown-tracker.py"
 failures = []
 
 
@@ -103,6 +103,10 @@ with tempfile.TemporaryDirectory() as tmp:
     r = run(tmp, "set-link", "--path", rec, "--key", "ticket", "--value", "u2")
     keys = [x for x in (tmp / rec).read_text(encoding="utf-8").splitlines() if x.startswith("ticket:")]
     check("set-link twice → one key", r.returncode == 0 and keys == ["ticket: u2"], str(keys))
+    was = (tmp / rec).read_text(encoding="utf-8")
+    run(tmp, "set-link", "--path", rec, "--key", "project", "--value", "Web")
+    check("set-link changes any one property and nothing else",
+          (tmp / rec).read_text(encoding="utf-8") == was.replace("project: App", "project: Web") != was)
     crlf = tmp / "crlf.md"
     crlf.write_bytes(b"---\r\ntitle: A\r\nticket:\r\n---\r\n\r\n## Change summary\r\n- old\r\n")
     run(tmp, "set-link", "--path", "crlf.md", "--key", "ticket", "--value", "u3")
@@ -203,6 +207,19 @@ with tempfile.TemporaryDirectory() as tmp:
     r = run(plain, "moved", "--dir", "none", "--date", D)
     check("moved on a missing dir → [] and none",
           r.returncode == 0 and parse(r) == {"paths": [], "method": "none"}, r.stdout + r.stderr)
+
+with tempfile.TemporaryDirectory() as t:
+    for name, value in (("list", "assignee:\n  - jane\n  - kim"), ("flush list", "assignee:\n- jane"), ("block", "assignee: |\n  jane"),
+                        ("blank line first", "assignee: >\n\n  jane"), ("quoted", 'assignee: "jane\nkim"')):
+        f = Path(t, "r.md"); before = f"---\ntitle: x\n{value}\nticket:\n---\nbody\n"; f.write_text(before)
+        r = run(t, "set-link", "--path", str(f), "--key", "assignee", "--value", "lee")
+        check(f"a value over several lines ({name}) is refused, not half replaced",
+              r.returncode == 1 and f.read_text() == before and "over several lines" in r.stderr, f.read_text() + r.stderr)
+    r = run(t, "slug", "can't `id` $(x); & y")
+    check("a slug holds nothing a shell would read", re.fullmatch(r"[\w-]+", r.stdout.strip()) is not None, r.stdout)
+    f.write_text("---\ntitle: x\nticket:\n---\n")
+    r = run(t, "set-link", "--path", str(f), "--key", "ticket", "--value", "u")
+    check("a one-line key beside it is still set", r.returncode == 0 and "\nticket: u\n" in f.read_text())
 
 print()
 print("FAILED: " + ", ".join(failures) if failures else "all passed")

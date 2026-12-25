@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Deck</title>
+<link rel="icon" href="data:,">
+<style>
+  /* A team's look is changed here and nowhere below. */
+  :root {
+    --ink: #1b1f24; --dim: #5b6570; --surface: #ffffff; --panel: #f2f4f6; --line: #d5dae0; --accent: #2457d6; --stage: #30353b;
+    --font: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    --size-cover: 112px; --size-statement: 88px; --size-title: 60px; --size-figure: 140px; --size-body: 36px; --size-small: 26px;
+    --edge: 120px; --gap: 48px;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-snap-type: y proximity; background: var(--stage); }
+  body { font-family: var(--font); color: var(--ink); font-size: var(--size-body); line-height: 1.5; word-break: keep-all; overflow-wrap: break-word; }
+  .slide { position: relative; width: 1920px; height: 1080px; margin: 0 auto 40px; padding: var(--edge); background: var(--surface); overflow: hidden; scroll-snap-align: start; display: flex; flex-direction: column; }
+  h1, h2 { font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
+  .slide > h2 { font-size: var(--size-title); margin-bottom: 72px; }
+  .cover, .statement { justify-content: center; }
+  .cover h1 { font-size: var(--size-cover); }
+  .cover p { margin-top: 40px; color: var(--dim); }
+  .statement h2 { font-size: var(--size-statement); margin: 0; max-width: 1500px; }
+  .statement p { margin-top: 48px; color: var(--dim); max-width: 1300px; }
+  .text ul { list-style: none; padding: 0; display: grid; gap: 32px; max-width: 1500px; }
+  .text li { padding-left: 44px; position: relative; }
+  .text li::before { content: ""; position: absolute; left: 0; top: 0.68em; width: 20px; height: 4px; background: var(--accent); }
+  .columns .row, .figures .row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--gap); }
+  .columns .row > div { background: var(--panel); border-radius: 16px; padding: 48px; }
+  .columns h3 { font-size: var(--size-body); margin-bottom: 20px; }
+  .columns p { font-size: 30px; }
+  .figures b { display: block; font-size: var(--size-figure); line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .figures p { margin-top: 16px; }
+  .figures small, figcaption { display: block; margin-top: 12px; font-size: var(--size-small); color: var(--dim); }
+  table { width: 100%; border-collapse: collapse; font-size: 32px; }
+  th, td { text-align: left; vertical-align: top; padding: 20px 24px 20px 0; border-bottom: 2px solid var(--line); }
+  th { font-size: var(--size-small); color: var(--dim); font-weight: 600; }
+  .picture figure { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .picture img { flex: 1; min-height: 0; width: 100%; object-fit: contain; object-position: left center; }
+  .steps ol { list-style: none; padding: 0; counter-reset: step; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--gap); }
+  .steps li { counter-increment: step; border-top: 4px solid var(--accent); padding-top: 32px; font-size: 30px; }
+  .steps li::before { content: counter(step); display: block; font-size: var(--size-title); font-weight: 700; line-height: 1.2; margin-bottom: 16px; }
+  .steps b { display: block; font-size: var(--size-body); }
+  @page { size: 1920px 1080px; margin: 0; }
+  @media print { html { background: none; } .slide { margin: 0; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; } .slide:last-of-type { break-after: auto; } }
+</style>
+</head>
+<body>
+<section class="slide cover" data-slide="1 Cover"><h1>Title of the talk</h1><p>Who gives it, and when</p></section>
+<section class="slide statement" data-slide="2 Statement"><h2>One sentence that carries the talk</h2><p>What it rests on, in a line or two.</p></section>
+<section class="slide text" data-slide="3 Text"><h2>A title that says something</h2><ul><li>One thing a line</li><li>Five lines at most</li></ul></section>
+<section class="slide columns" data-slide="4 Columns"><h2>Things side by side</h2><div class="row"><div><h3>First</h3><p>What it is.</p></div><div><h3>Second</h3><p>What it is.</p></div></div></section>
+<section class="slide figures" data-slide="5 Figures"><h2>What the numbers say</h2><div class="row"><div><b>42</b><p>What was counted</p><small>Source, and when</small></div></div></section>
+<section class="slide table" data-slide="6 Table"><h2>Rows to compare</h2><table><thead><tr><th>Name</th><th>What it does</th></tr></thead><tbody><tr><td>First</td><td>In a few words</td></tr></tbody></table></section>
+<section class="slide picture" data-slide="7 Picture"><h2>What the picture shows</h2><figure><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 6'%3E%3Crect width='16' height='6' fill='%23d5dae0'/%3E%3C/svg%3E"><figcaption>What to look at, and where it is from</figcaption></figure></section>
+<section class="slide steps" data-slide="8 Steps"><h2>In this order</h2><ol><li><b>First</b>What happens</li><li><b>Then</b>What happens</li><li><b>Last</b>What happens</li></ol></section>
+<script>
+  // arrow keys, space and page keys go slide by slide
+  addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (!step || e.metaKey || e.ctrlKey || e.altKey) return;
+    e.preventDefault();
+    const all = [...document.querySelectorAll('.slide')], tops = all.map((s) => Math.abs(s.getBoundingClientRect().top));
+    const now = tops.indexOf(Math.min(...tops));
+    all[Math.max(0, Math.min(all.length - 1, now + step))].scrollIntoView();
+  });
+</script>
+</body>
+</html>

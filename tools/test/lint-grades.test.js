@@ -12,11 +12,13 @@ const assert = require("node:assert");
 const { readFileSync, readdirSync } = require("node:fs");
 const { join } = require("node:path");
 
-const ROOT = join(__dirname, "..", "..", "plugins", "fig");
+// `fig` keeps the table in lint's SKILL.md; `product` keeps it in review's rules.md.
+const ROOT = join(__dirname, "..", "..", "plugins", "product");
+const TABLE = join("skills", "review", "rules.md");
 // Every audit script, so a new one is held to the table without being listed here.
 const SCRIPTS = readdirSync(join(ROOT, "_common", "scripts")).filter((f) => /^audit-.*\.js$/.test(f)).sort();
 
-const LINT = readFileSync(join(ROOT, "skills", "lint", "SKILL.md"), "utf8");
+const LINT = readFileSync(join(ROOT, TABLE), "utf8");
 
 // The table rows between the "## Severity" heading and the next heading.
 const severity = LINT.split(/^## Severity/m)[1].split(/^## /m)[0];

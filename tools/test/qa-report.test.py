@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fixtures for plugins/pm/_common/scripts/qa-report.py — the folder page and the single file.
+"""Fixtures for qa-report.py — the folder page and the single file.
 
     python3 tools/test/qa-report.test.py
 
@@ -10,7 +10,7 @@ import base64, json, subprocess, sys, tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPT = REPO / "plugins" / "pm" / "_common" / "scripts" / "qa-report.py"
+SCRIPT = REPO / "plugins" / "product" / "_common" / "scripts" / "qa-report.py"
 failures = []
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==")
 

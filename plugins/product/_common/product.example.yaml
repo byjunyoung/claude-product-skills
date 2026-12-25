@@ -1,0 +1,224 @@
+## =============================================================================
+## product.example.yaml — the settings that belong to one product
+##
+## Almost everything else already has a value in defaults.yaml, beside this file. These are
+## the keys that cannot have one until you give it — an id, an address, an account, a name
+## your tracker uses, a distance on your own file. Each ships null, and this file shows what
+## a filled one looks like. Every value here is invented.
+##
+## To use one, copy it into ~/.claude/product.yaml (all your projects) or ./product.yaml
+## (this project, wins), with the lines above it that it sits under, and take the "# " off
+## the front. If your file already has that heading (task:, say), put the new lines under the
+## one that is there: a heading written twice is refused. Lines starting "##" are explanation. Leave out what you do not need — a key
+## you do not write stays null, and what null does is said beside each one.
+## =============================================================================
+
+## --- Page roles ---------------------------------------------------------------
+## The page everything is compared against. match: name takes the pages whose name matches
+## pattern; match: divider takes every page from an empty page named `## label ##` to the
+## next one. It usually differs per file, so it is more often written under files.<fileKey>
+## below. null: you are asked.
+# pages:
+#   canonical: { match: name, pattern: '^\[Live\] ' }
+
+## --- Layout, measured on your own file ------------------------------------------
+## Distances in pixels, read off your own file. null: the check that reads the value is skipped.
+# layout:
+##   horizontal pitch between screens
+#   column_grid: 1600
+##   section edge to the screens inside it
+#   section_padding: 100
+##   between two screens in a section
+#   frame_gap: 100
+##   between two sections side by side
+#   section_gap_same_row: 200
+##   between one domain's row of sections and the next
+#   domain_row_gap: 400
+##   room around the content when a section is resized: left and right, then above and below
+#   section_resize_margin: [60, 140]
+
+## The width of your side navigation and the height of your top bar. What lies inside that
+## band is not examined. null: the whole frame is read.
+# component_audit:
+#   body_offset: { left: 200, top: 64 }
+
+## --- What's new ----------------------------------------------------------------
+## The Notion page the notes go under, read only with target: notion. null: asked.
+# whats_new:
+#   page: "https://www.notion.so/Release-notes-0123456789abcdef0123456789abcdef"
+
+## --- Outside references ---------------------------------------------------------
+## Screen-reference services connected to your Claude, by the name your client lists.
+## Looked at only when the file has no precedent. null: the lookup is skipped.
+# references:
+#   sources: ["example-screens"]
+
+## --- The spec -------------------------------------------------------------------
+# prd:
+#   precedent:
+##     a folder of your own research, read before the web. null: skipped
+#     archive_dir: "~/Documents/research"
+##     as references.sources above, for a new feature entry. null: skipped
+#     reference_sources: ["example-screens"]
+#   notion:
+##     the page a new document is copied from. null: created under parent below, or asked
+#     template: "0123456789abcdef0123456789abcdef"
+##     the page a new document is created under when there is no template. null: asked
+#     parent: "0123456789abcdef0123456789abcde1"
+#     inline_db:
+##       the database of user groups. null: user groups are not linked
+#       users: "collection://00000000-0000-0000-0000-000000000001"
+##       the database of features and policies. null: entries are not linked
+#       features: "collection://00000000-0000-0000-0000-000000000002"
+##     the database of tasks linked from a document. null: tasks are not linked
+#     task_db: "collection://00000000-0000-0000-0000-000000000003"
+##     documents to follow for tone and format. null: none is read
+#     reference_docs: ["0123456789abcdef0123456789abcde0"]
+
+## --- Tasks ----------------------------------------------------------------------
+# task:
+#   mirror:
+##     the tracker engineering works in. Needs task.mirror.type beside it. null: one tracker only
+#     type: github
+#     ref: "acme/tickets"
+#   policy:
+##     the written rules your tracker is run by. null: there are none
+#     doc: "https://github.com/acme/tickets/blob/main/docs/rules.md"
+#   template:
+##     the templates your tracker publishes. null: the section names in defaults.yaml decide alone
+#     task: ".github/ISSUE_TEMPLATE/work-item.md"
+#     parent: ".github/ISSUE_TEMPLATE/feature.md"
+#   properties:
+##     the projects a task can belong to. null: asked each time
+#     projects: [Store App, Back Office]
+##     the status, or board column, a new task starts in. null: left to the tracker
+#     status_initial: "To do"
+##     the account a task goes to by default. null: whoever runs the skill is suggested
+#     default_assignee: octocat
+##     what your task record calls its own properties. null: that one is not read or written
+#     progress: "Done %"
+#     start: "Started on"
+#     end: "Finished on"
+#     version: "Ships in"
+##     what an open task with no version shows. null: blank
+#     version_unset: "Not planned"
+##   record status -> the board column a task is placed in when first filed. null: the board decides
+#   status_map:
+#     Ready: "Up next"
+#   hierarchy:
+##     how each project names a milestone. One string, or a map by project. null: only open ones are offered
+#     milestone_format:
+#       Store App: "Store App vX.Y"
+#       Back Office: "Back Office YYYY-MM"
+##     the projects that use milestones. null: none do
+#     milestone_projects: [Store App, Back Office]
+##     where a new parent waits until a release is agreed. null: asked
+#     backlog_milestone:
+#       Store App: "Store App later"
+##   what your tracker calls each project and priority. null: nothing is mapped, and a value with no
+##   label stops the run rather than inventing one
+#   label_map:
+#     project:
+#       Store App: "area: store"
+#       Back Office: "area: office"
+#     priority:
+#       high: "P1"
+#       low: "P3"
+##   record user id -> username in the tracker. null: nobody is mapped
+#   assignee_map:
+#     "user-0001": octocat
+#   ticket:
+##     labels every task gets. They have to exist in the tracker already. null: none is added
+#     default_labels: ["kind: task"]
+#   contract:
+#     sections:
+##       headings your ticket template has for these. null: the section is left out
+#       requirements: "What it has to do"
+#       open: "Questions for engineering"
+##     a label the tracker already has, for a ticket filed before its contract is settled. null: none
+#     incomplete_label: "needs detail"
+##   the page whose body a new record copies. null: starts from the context table
+#   notion:
+#     body_template: "0123456789abcdef0123456789abcde2"
+##   which board a ticket is placed on, and the names of its fields. null: it is placed on none
+#   mirror_extras:
+#     project_number: 7
+#     project_owner: acme
+#     project_field: "Area"
+#     start_field: "From"
+#     end_field: "To"
+
+## --- The daily log ------------------------------------------------------------------
+# worklog:
+#   me:
+##     your account in the tracker. null: your tasks are not told apart from the team's
+#     tracker_user_id: "user-0001"
+##   account -> the name to show. null: the accounts are shown
+#   people:
+#     "user-0002": "Sam"
+#   sources:
+##     the calendar to read. null: skipped
+#     calendar: "someone@example.com"
+##     chat channels to read. null: none
+#     chat_channels: ["C0123ABCDEF"]
+##     a channel only you write notes in. null: skipped
+#     notes_channel: "C0456GHIJKL"
+##     apps that post in that channel for you, left out of your notes. null: none
+#     notes_exclude_apps: ["U0123ABCDEF"]
+
+## --- Verification on a running build ------------------------------------------------
+# qa:
+##   the addresses you test on, by name. null: the address is asked for every run
+#   environments:
+#     staging: "https://staging.example.com"
+##   your tracker's words for a parent waiting for QA or in it. null: no parent is left out by its stage
+#   ready_stages: ["Ready for QA", "In QA"]
+##   the folder reports are written to. null: asked once per run
+#   report_dir: "./qa-reports"
+#   baseline:
+##     where past decisions are kept: a folder of task files, or a Notion database. null: not read
+#     tasks: { type: markdown, ref: "./decisions" }
+##     the spec a build is judged against, when it is not the one `prd` points to. Usually written
+##     per design file, under files.<fileKey> below. null for ref: the one prd points to
+#     prd: { type: markdown, ref: "./docs/prd/store-app.md" }
+#   close:
+##     the mark that says QA is done: a comment, a label or a board column. null: none is left
+#     signal: { kind: label, value: "qa: passed" }
+
+## --- Publishing a prototype -------------------------------------------------------------
+# tools:
+#   proto_publish:
+##     the repository a prototype is published to. null: it stays on your machine
+#     repo: "acme/prototypes"
+##     the GitHub account to publish with. null: the active one
+#     account: octocat
+##     your copy of that repository. null: it is cloned
+#     local: "~/code/prototypes"
+##     the address it is read back from. null: not read back
+#     pages_url: "https://acme.example.com/prototypes"
+
+## --- Per-file overrides -----------------------------------------------------------------
+## Any key above or in defaults.yaml, for one Figma file only. The name of each entry is the
+## file key, the part after figma.com/design/ in the file's address. null: no file has any.
+# files:
+#   "AbC123":
+##     the name used in reports
+#     label: "Store App design file"
+#     pages:
+#       canonical: { match: divider, pattern: 'current screens' }
+##     the spec this file is judged against. null for ref: the one prd in defaults.yaml points to
+#     qa:
+#       baseline:
+#         prd: { type: markdown, ref: "./docs/prd/store-app.md" }
+#     section_style: { fill: "#123ABC", stroke: "#123ABC" }
+#     lint:
+##       a finding you accepted: the tag and the node id as reported, why, and when
+#       exceptions:
+#         - { tag: "[clip]", node: "12:34", reason: "map image cropped by its card", date: "2026-01-01" }
+#     criteria:
+##       a usability finding you accepted: the rule's id, the node id as reported, why, and when.
+##       Keep the node id and the date in quotes
+#       exceptions:
+#         - { id: grid-before-fill, node: "12:56", reason: "the short card is on purpose", date: "2026-01-01" }
+##       a rule this file does not use
+#       off: [short-placeholder]

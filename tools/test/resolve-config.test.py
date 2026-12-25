@@ -13,8 +13,8 @@ import json, os, site, subprocess, sys, tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPT = REPO / "plugins" / "pm" / "_common" / "scripts" / "lib" / "resolve-config.py"
-NAME = "pm-conventions.yaml"
+SCRIPT = REPO / "plugins" / "product" / "_common" / "scripts" / "lib" / "resolve-config.py"
+NAME = "product.yaml"
 
 failures = []
 
@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory() as tmp:
           and cfg.get("task", {}).get("record", {}).get("type") == "markdown"
           and cfg.get("task", {}).get("record", {}).get("ref") == "./tasks"
           and cfg.get("task", {}).get("link_property") == "ticket"
-          and cfg.get("log", {}).get("enabled") is True
+          and cfg.get("worklog", {}).get("enabled") is True
           and cfg.get("task", {}).get("mirror", {}).get("type") == "none", r.stderr)
     check("pm floor: design heading", cfg.get("task", {}).get("design_heading") == "Design changes",
           str(cfg.get("task", {}).get("design_heading")))
@@ -225,69 +225,6 @@ with tempfile.TemporaryDirectory() as tmp:
     r = run(empty, bare, "--origin")
     check("--origin → says so where there is no config of your own",
           "every value came from the plugin's defaults" in r.stdout, r.stdout)
-
-    # 10. A script knows its plugin by plugin.json, not by the path it was installed under
-    import shutil
-
-    def run_script(script, cwd, home, *args):
-        env = dict(os.environ, HOME=str(home), PYTHONUSERBASE=site.getuserbase())
-        return subprocess.run([sys.executable, str(script), *args], cwd=cwd, env=env,
-                              capture_output=True, text=True)
-
-    ignore = shutil.ignore_patterns(".git", "__pycache__")
-    nested = Path(tmp) / "pm" / "plugins" / "fig"
-    shutil.copytree(REPO / "plugins" / "fig", nested, ignore=ignore)
-    r = run_script(nested / "_common" / "scripts" / "lib" / "resolve-config.py", empty, bare,
-                   "--need", "task_tracker.ref")
-    check("fig copied under a path containing /pm/ is still fig",
-          "/fig:setup" in r.stderr and "/pm:setup" not in r.stderr, r.stderr.strip())
-
-    (home / ".claude" / "pm-conventions.yaml").write_text("task:\n  contract:\n    level: parent\n")
-    r = run_script(SCRIPT, empty, home)
-    meta = (parse(r) or {}).get("meta", {})
-    check("pm's default name is pm-conventions.yaml",
-          any(str(home / ".claude" / "pm-conventions.yaml") in l for l in meta.get("layers", [])), r.stderr.strip())
-
-    bare_copy = Path(tmp) / "pm" / "_common"
-    shutil.copytree(REPO / "plugins" / "pm" / "_common", bare_copy, ignore=ignore)
-    r = run_script(bare_copy / "scripts" / "lib" / "resolve-config.py", empty, bare)
-    check("no plugin.json → path fallback",
-          "Traceback" not in r.stderr and r.returncode in (0, 2), f"rc={r.returncode} {r.stderr.strip()}")
-
-    # 11. fig's own floor and its paired key. Run fig's copy; the pm one is identical.
-    FIG = REPO / "plugins" / "fig" / "_common" / "scripts" / "lib" / "resolve-config.py"
-    FIG_NAME = "figma-conventions.yaml"
-    r = run_script(FIG, empty, bare, "--name", FIG_NAME)
-    fcfg = parse(r) or {}
-    check("fig floor: the local defaults", r.returncode == 0
-          and fcfg.get("component_audit", {}).get("body_offset") is None
-          and fcfg.get("task_tracker", {}).get("type") is None
-          and fcfg.get("qa", {}).get("baseline", {}).get("prd") == {"type": "markdown", "ref": None},
-          r.stderr)
-
-    fig_proj = Path(tmp) / "fig-proj"
-    fig_proj.mkdir()
-    (fig_proj / FIG_NAME).write_text("task_tracker:\n  ref: x\n")
-    r = run_script(FIG, fig_proj, bare, "--name", FIG_NAME, "--authored", "task_tracker.type")
-    check("fig paired: task_tracker.ref without type → --authored stops",
-          r.returncode == 3 and "task_tracker.type is not set in figma-conventions.yaml, while "
-          "task_tracker.ref is" in r.stderr, f"rc={r.returncode} {r.stderr.strip()}")
-
-    # 12. Keys a shipped config may still hold after they retire must not break the read.
-    old_proj = Path(tmp) / "old-proj"
-    old_proj.mkdir()
-    (old_proj / FIG_NAME).write_text("sync:\n  " + "pair_" + "patterns" + ":\n    to_be: x\n"
-                                     "task_tracker:\n  annotation_category: y\n  scope_tags: [z]\n")
-    r = run_script(FIG, old_proj, bare, "--name", FIG_NAME)
-    check("retired keys are tolerated", r.returncode == 0 and parse(r) is not None, f"rc={r.returncode} {r.stderr.strip()}")
-
-    # 13. The deck keys nothing reads (template_file, fidelity, batch_size) left the example; a
-    #     config that still sets them must keep resolving.
-    dk_proj = Path(tmp) / "dk-proj"
-    dk_proj.mkdir()
-    (dk_proj / FIG_NAME).write_text("deck:\n  template_file: abc\n  fidelity: title-unified\n  batch_size: 4\n")
-    r = run_script(FIG, dk_proj, bare, "--name", FIG_NAME)
-    check("retired deck keys are tolerated", r.returncode == 0 and parse(r) is not None, f"rc={r.returncode} {r.stderr.strip()}")
 
 print()
 if failures:
