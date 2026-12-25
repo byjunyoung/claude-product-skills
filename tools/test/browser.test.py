@@ -83,6 +83,29 @@ with tempfile.TemporaryDirectory() as d:
             return int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big")
         check("a picture of the whole page, a part, the window", size(d / "all.png")[1] >= 3000 and size(d / "part.png") == (300, 200) and size(d / "view.png") == (800, 600),
               str([size(d / f) for f in ("all.png", "part.png", "view.png")]))
+    code, out, err = run([{"open": url}, {"size": [800, 600]}, {"record": str(d / "a.gif"), "width": 400}, {"click": "#name"}, {"type": "Hi"},
+                          {"click": "text=Save"}, {"stop": True}])
+    made = (d / "a.gif").read_bytes() if (d / "a.gif").exists() else b""
+    check("a recording is a GIF of the size asked for, that moves", code == 0 and made[:6] == b"GIF89a" and made[-1:] == b";"
+          and int.from_bytes(made[6:8], "little") == 400 and int.from_bytes(made[8:10], "little") == 300 and out[-1]["frames"] >= 4, f"{err} {out[-1:]}")
+    # read back by the browser itself, which is what will show it: the first press is where the field is
+    look = """(async () => { const b = await (await fetch('a.gif')).arrayBuffer(); const g = new ImageDecoder({ data: b, type: 'image/gif' }); await g.tracks.ready;
+      const n = g.tracks.selectedTrack.frameCount, c = new OffscreenCanvas(400, 300).getContext('2d'); let rings = 0, was = false;
+      for (let i = 0; i < n; i++) { c.drawImage((await g.decode({ frameIndex: i })).image, 0, 0); const p = c.getImageData(0, 0, 400, 300).data; let k = 0;
+        for (let j = 0; j < p.length; j += 4) if (p[j] > 230 && p[j + 1] > 120 && p[j + 1] < 170 && p[j + 2] < 60) k++; if (k > 40 && !was) rings++; was = k > 40; }
+      return [n, rings]; })()"""
+    server = subprocess.Popen([sys.executable, "-c", "import http.server,functools,sys\nh=functools.partial(http.server.SimpleHTTPRequestHandler,directory=sys.argv[1])\ns=http.server.ThreadingHTTPServer(('127.0.0.1',0),h)\nprint(s.server_port,flush=True)\ns.serve_forever()", str(d)],
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    try:
+        port = server.stdout.readline().strip()
+        code, out, err = run([{"open": f"http://127.0.0.1:{port}/page.html"}, {"eval": look}])
+    finally:
+        server.kill()
+        server.wait()
+    n, rings = out[-1].get("value") or [0, 0]
+    check("a browser reads every picture of it, and each press has its ring", code == 0 and n >= 4 and rings == 2, f"{err} {out[-1:]}")
+    code, _, err = run([{"open": url}, {"record": str(d / "b.gif")}])
+    check("a recording nobody stopped is said", code == 1 and "never stopped" in err and not (d / "b.gif").exists(), err)
     code, out, _ = run([{"open": url}, {"click": "text=Hidden"}, {"eval": "1"}])
     check("nothing visible to press ends the run and says what", code == 1 and len(out) == 2 and "Hidden" in out[-1]["why"], str(out))
     code, out, _ = run([{"open": "http://127.0.0.1:9/"}])

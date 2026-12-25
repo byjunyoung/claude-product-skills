@@ -266,20 +266,24 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 | `handoff.version.match` | `"^(.+) handover$"` | retired | — | Read only by the old `handoff` skill, which is not carried over |
 | `handoff.version.ref` | `"{label} · {date}"` | retired | — | Read only by the old `handoff` skill, which is not carried over |
 | `handoff.ready_for_dev` | `false` | retired | — | Read only by the old `handoff` skill, which is not carried over |
-| `release.channel` | `null` | retired | — | Read only by the old `release-notes` skill, which is not carried over |
-| `release.lead_time_hours` | `12` | retired | — | Read only by the old `release-notes` skill, which is not carried over |
-| `release.quiet_hours` | `null` | retired | — | Read only by the old `release-notes` skill, which is not carried over |
-| `release.notes.target` | `"markdown"` | retired | — | Read only by the old `release-notes` skill, which is not carried over |
-| `release.notes.dir` | `"./docs/release-notes"` | retired | — | Read only by the old `release-notes` skill, which is not carried over |
-| `release.notes.section` | `"Release notes"` | retired | — | Read only by the old `release-notes` skill, which is not carried over |
-| `release.notes.voice` | `null` | retired | — | Read only by the old `release-notes` skill, which is not carried over |
-| `release.actions` | `["Tell customers", "Know it", "None"]` | retired | — | Read only by the old `release-notes` skill, which is not carried over |
-| `release.customers_operate` | `false` | retired | — | Read only by the old `release-notes` skill, which is not carried over |
-| `release.audience` | `[]` | retired | — | Read only by the old `release-notes` skill, which is not carried over |
-| `release.cc` | `[]` | retired | — | Read only by the old `release-notes` skill, which is not carried over |
-| `release.forbidden_terms` | `["API", "server", "database", "field", "modal", "epic", "QA", "ticket"]` | retired | — | Read only by the old `release-notes` skill, which is not carried over |
-| `release.capture.dir` | `"~/Downloads/release-notes"` | retired | — | Read only by the old `release-notes` skill, which is not carried over |
-| `release.capture.seconds` | `[10, 17]` | retired | — | Read only by the old `release-notes` skill, which is not carried over |
+| `release.channel` | `null` | retired | — | Not carried over: it served one team's channel, readers or timing |
+| `release.lead_time_hours` | `12` | retired | — | Not carried over: it served one team's channel, readers or timing |
+| `release.quiet_hours` | `null` | retired | — | Not carried over: it served one team's channel, readers or timing |
+| `release.notes.target` | `"markdown"` | retired | — | `release.target` now |
+| `release.target` | new | default | `"markdown"` | Author's decision, 2026-12-25: release notes came back in a lighter form |
+| `release.notes.dir` | `"./docs/release-notes"` | retired | — | `release.dir` now |
+| `release.dir` | new | default | `"./docs/release-notes"` | The old folder, one level up in the settings |
+| `release.page` | new | example | `null` | A document's location |
+| `release.notes.section` | `"Release notes"` | retired | — | Not carried over: it served one team's channel, readers or timing |
+| `release.notes.voice` | `null` | retired | — | Not carried over: it served one team's channel, readers or timing |
+| `release.actions` | `["Tell customers", "Know it", "None"]` | default | `["Tell customers", "Know it", "None"]` | Author's decision, 2026-12-25: release notes came back in a lighter form |
+| `release.customers_operate` | `false` | retired | — | Not carried over: it served one team's channel, readers or timing |
+| `release.audience` | `[]` | retired | — | Not carried over: it served one team's channel, readers or timing |
+| `release.cc` | `[]` | retired | — | Not carried over: it served one team's channel, readers or timing |
+| `release.forbidden_terms` | `["API", "server", "database", "field", "modal", "epic", "QA", "ticket"]` | default | `["API", "server", "database", "modal", "epic", "QA", "ticket"]` | As it was, without `field`, a word people use |
+| `release.capture.dir` | `"~/Downloads/release-notes"` | retired | — | Not carried over: it served one team's channel, readers or timing |
+| `release.capture.seconds` | `[10, 17]` | retired | — | `release.recording_seconds` now |
+| `release.recording_seconds` | new | default | `[4, 17]` | A single press needs no ten seconds |
 | `tools.frame_count_guard` | `20` | retired | — | Read only by the old `read` skill, which is not carried over |
 | `guide_source.type` | `"none"` | retired | — | Read only by the old `setup` skill, which is not carried over |
 | `guide_source.ref` | `null` | retired | — | Read only by the old `setup` skill, which is not carried over |

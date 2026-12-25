@@ -60,6 +60,7 @@ flowchart LR
     code --> qa["qa<br/>시안대로인지,<br/>약속대로인지"]
     task --> qa
     qa -->|결함| task
+    qa --> notes["release-notes<br/>바뀐 것마다<br/>GIF 하나"]
 ```
 
 | 스킬 | 하는 일 |
@@ -72,6 +73,7 @@ flowchart LR
 | `/product:prototype` | 시안을 누르고 입력할 수 있는 화면 하나로 만듭니다 |
 | `/product:code` | 시안을 제품 코드에 풀 리퀘스트(변경 제안)로 넣습니다 |
 | `/product:qa` | 돌아가는 화면을 시안과 일감의 완료 조건에 견줍니다. 확인한 줄마다 사진을 남깁니다 |
+| `/product:release-notes` | 배포로 바뀐 것을 쓰는 사람에게 알립니다. 어디가, 누구에게, 무엇을 해야 하는지 적고, 바뀐 것마다 실제 화면을 GIF로 보여 줍니다 |
 | `/product:slides` | 문서나 숫자로 발표 자료를 만듭니다. 여러분의 템플릿을 따르고, Figma Slides나 PDF로 저장되는 HTML 파일로 나옵니다 |
 | `/product:worklog` | 움직인 일과 정한 일을 하루 한 파일로 적습니다. 나중에 기간을 정해 자기 평가에 쓸 문장으로 바꿉니다 |
 
@@ -172,9 +174,9 @@ flowchart LR
 | 쓰고 있다면 | 어느 스킬 | 있으면 | 없으면 |
 |---|---|---|---|
 | **Figma**(Anthropic 공식 마켓플레이스의 `figma` 플러그인) | `design` `review` `prototype` `code` `qa` `slides` `wireframe` `prd` `task` | 시안을 Figma에서 읽고 그립니다. 그리려면 편집 좌석이 있어야 합니다 | 폴더 안의 HTML 파일이나 그림 |
-| **GitHub**(로그인된 `gh` 명령) | `task` `code` `prototype` `review` `qa` `worklog` | 일감은 이슈가 되고, 코드는 풀 리퀘스트가 됩니다 | 일감은 파일로 둡니다. 코드는 브랜치와 풀 리퀘스트에 넣을 글까지 만듭니다 |
-| **Notion** | `prd` `task` `review` `design` `wireframe` `qa` `worklog` | 기획서와 일감을 Notion에 둡니다 | 폴더 안의 파일 |
-| **Slack** | `prd` `task` `qa` `worklog` | 링크로 대화를 읽고, 일지에 그날 메시지를 담습니다 | 대화를 붙여 넣습니다. 일지에는 읽지 않았다고 적습니다 |
+| **GitHub**(로그인된 `gh` 명령) | `task` `code` `prototype` `review` `qa` `worklog` `release-notes` | 일감은 이슈가 되고, 코드는 풀 리퀘스트가 됩니다 | 일감은 파일로 둡니다. 코드는 브랜치와 풀 리퀘스트에 넣을 글까지 만듭니다 |
+| **Notion** | `prd` `task` `review` `design` `wireframe` `qa` `worklog` `release-notes` | 기획서, 일감, 릴리즈 노트를 Notion에 둡니다 | 폴더 안의 파일 |
+| **Slack** | `prd` `task` `qa` `worklog` `release-notes` | 링크로 대화를 읽고, 일지에 그날 메시지를 담습니다 | 대화를 붙여 넣습니다. 일지에는 읽지 않았다고 적습니다 |
 | **Google Calendar** | `worklog` | 일지에 그날 회의를 담습니다 | 일지에 읽지 않았다고 적습니다 |
 
 하나 더 있습니다. Figma 접근 토큰이 있으면 `qa`가 시안의 예전 버전과도 견줍니다. 없으면 지금 시안을 쓰고 그렇다고 밝힙니다.
@@ -232,7 +234,8 @@ claude plugin uninstall pm@byjunyoung
 | `/fig:deck` | `/product:slides` |
 | `/pm:log` `/pm:log-review` | `/product:worklog` |
 | `/fig:setup` `/pm:setup` | 필요 없습니다. 기본값으로 돌아갑니다 |
-| `/fig:handoff` `/fig:sync` `/fig:read` `/pm:release-notes` | 없앴고, 대신하는 것은 없습니다 |
+| `/pm:release-notes` | `/product:release-notes`. 설정이 줄었고, 연결이 없어도 됩니다 |
+| `/fig:handoff` `/fig:sync` `/fig:read` | 없앴고, 대신하는 것은 없습니다 |
 
 `figma-conventions.yaml`과 `pm-conventions.yaml`은 더 읽지 않습니다. 파일이 남아 있으면 돌릴 때마다 알려 줍니다. Claude에게 두 파일을 주고 필요한 것을 `product.yaml`로 옮겨 달라고 하세요. 이름은 대부분 그대로입니다. `task_tracker`는 없어졌고 `task`가 그 일을 합니다.
 

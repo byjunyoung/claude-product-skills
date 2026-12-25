@@ -18,6 +18,9 @@ The steps, a list. Each has one of these keys:
     {"wait": "document.title === 'Done'", "seconds": 60}     until it is true, 10 seconds unless said
     {"eval": "document.title"}                       prints the value
     {"run": "/path/script.js"}                       a whole file, prints its value
+    {"record": "a.gif"} … {"stop": true}             everything between, as a moving picture: "width" 960 unless
+                                                     said. The steps are slowed so that a person can follow,
+                                                     and a ring shows where it was pressed
     {"shot": "a.png"}   with "of": "#card" for one part, or "full": true for the whole page
 
 Errors of the page's console are printed as they come, and a dialog the browser puts up is printed and
@@ -60,6 +63,9 @@ FIND = """((q) => {
 })"""
 
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
 class Failed(Exception):
     pass
 
@@ -80,6 +86,7 @@ class Browser:
         os.close(r_in)
         os.close(w_out)
         self.buf, self.n, self.session, self.events, self.accept = b"", 0, None, [], True
+        self.film = None
 
     def _read(self, until):
         while b"\0" not in self.buf:
@@ -105,6 +112,10 @@ class Browser:
         elif kind == "Page.javascriptDialogOpening":
             say(dialog=p["type"], text=p["message"], closed="accepted" if self.accept else "dismissed")
             self.send("Page.handleJavaScriptDialog", accept=self.accept)
+        elif kind == "Page.screencastFrame":
+            self.send("Page.screencastFrameAck", sessionId=p["sessionId"])
+            if self.film:
+                self.film["frames"].append((time.time(), p["data"]))
         else:
             self.events.append(kind)
 
@@ -158,7 +169,64 @@ class Browser:
             raise Failed(f"nothing visible matches {q}")
         return at
 
+    def press(self, x, y):
+        if self.film:
+            w, h = self.value("[innerWidth, innerHeight]")
+            self.film["presses"].append((time.time(), x / w, y / h))
+            self.rest(0.35)
+
+    def record(self, s):
+        if self.film:
+            raise Failed("it is recording already")
+        self.film = {"to": s["record"], "width": s.get("width", 960), "frames": [], "presses": []}
+        self.call("Page.startScreencast", format="png", everyNthFrame=1)
+        self.rest(0.8)
+        return {}
+
+    def stop(self):
+        if not self.film:
+            raise Failed("nothing is being recorded")
+        self.rest(1)
+        self.call("Page.stopScreencast")
+        end, film, self.film = time.time() + 1, self.film, None
+        frames = []
+        for at, data in film["frames"]:              # closer together than an eye can follow: the later one stays
+            if frames and at - frames[-1][0] < 0.08:
+                frames[-1] = (frames[-1][0], data)
+            elif not frames or frames[-1][1] != data:
+                frames.append((at, data))
+        if not frames:
+            raise Failed("the page gave no picture")
+        plain = list(frames)
+        for at, x, y in film["presses"]:             # the ring stands for 0.35 seconds, as a picture of its own
+            under = [f for f in plain if f[0] <= at] or plain[:1]
+            frames.append((at, under[-1][1]))
+        frames.sort(key=lambda f: f[0])
+        page = self.session
+        self.session = None
+        blank = self.call("Target.createTarget", url="about:blank")["targetId"]
+        self.session = self.call("Target.attachToTarget", targetId=blank, flatten=True)["sessionId"]
+        try:
+            with open(os.path.join(HERE, "gif-encode.js"), encoding="utf-8") as f:
+                self.value(f.read())
+            for i, (at, data) in enumerate(frames):
+                ms = ((frames[i + 1][0] if i + 1 < len(frames) else end) - at) * 1000
+                rings = [{"x": x, "y": y} for t, x, y in film["presses"] if t <= at < t + 0.35]
+                self.value(f"gif.add({json.dumps(data)}, {ms}, {json.dumps(rings)})")
+            made = base64.b64decode(self.value(f"gif.done({int(film['width'])})", 120))
+        finally:
+            self.session = None
+            self.call("Target.closeTarget", targetId=blank)
+            self.session = page
+        with open(film["to"], "wb") as f:
+            f.write(made)
+        return {"file": film["to"], "bytes": len(made), "frames": len(frames), "seconds": round(end - frames[0][0], 1)}
+
     def step(self, s):
+        if "record" in s:
+            return self.record(s)
+        if "stop" in s:
+            return self.stop()
         if "open" in s:
             self.events.clear()
             r = self.call("Page.navigate", url=s["open"])
@@ -176,14 +244,17 @@ class Browser:
             at = self.find(s["click"])
             x, y = at["x"] + at["w"] / 2, at["y"] + at["h"] / 2
             self.call("Input.dispatchMouseEvent", type="mouseMoved", x=x, y=y)
+            self.press(x, y)
             for kind in ("mousePressed", "mouseReleased"):
                 self.call("Input.dispatchMouseEvent", type=kind, x=x, y=y, button="left", clickCount=1)
-            self.rest(0.1)
+            self.rest(0.9 if self.film else 0.1)
             return {"matches": at["matches"]}
         if "type" in s:
             for ch in s["type"]:
                 self.call("Input.dispatchKeyEvent", type="keyDown", text=ch, key=ch)
                 self.call("Input.dispatchKeyEvent", type="keyUp", key=ch)
+                if self.film:
+                    self.rest(0.07)
             return {}
         if "key" in s:
             if s["key"] not in KEYS:
@@ -192,7 +263,7 @@ class Browser:
             p = {"key": " " if s["key"] == "Space" else s["key"], "code": s["key"], "windowsVirtualKeyCode": code}
             self.call("Input.dispatchKeyEvent", type="keyDown" if text else "rawKeyDown", **p, **({"text": text} if text else {}))
             self.call("Input.dispatchKeyEvent", type="keyUp", **p)
-            self.rest(0.1)
+            self.rest(0.9 if self.film else 0.1)
             return {}
         if "wait" in s:
             until = time.time() + s.get("seconds", 10)
@@ -259,6 +330,8 @@ def main():
             except Failed as e:
                 say(step=i, ok=False, **s, why=str(e))
                 sys.exit(1)
+        if b.film:
+            sys.exit("a recording was started and never stopped: no file was made")
     except (Failed, OSError) as e:
         sys.exit(f"the browser did not start: {e}")
     finally:

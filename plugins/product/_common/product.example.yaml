@@ -42,6 +42,11 @@
 # component_audit:
 #   body_offset: { left: 200, top: 64 }
 
+## --- Release notes --------------------------------------------------------------
+## The Notion page the notes go under, read only with target: notion. null: asked.
+# release:
+#   page: "https://www.notion.so/Release-notes-0123456789abcdef0123456789abcdef"
+
 ## --- Outside references ---------------------------------------------------------
 ## Screen-reference services connected to your Claude, by the name your client lists.
 ## Looked at only when the file has no precedent. null: the lookup is skipped.

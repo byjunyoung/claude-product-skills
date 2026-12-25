@@ -117,7 +117,7 @@ notice pointing here, and leave `marketplace.json` when `product` 1.0.0 ships **
 | `log` | `pm:log` + `pm:log-review` | The period review becomes a mode |
 
 Nine skills. Not carried over **(author's decision, 2026-12-25)**: `fig:handoff`, `pm:release-notes`,
-`fig:sync`, `fig:setup`, `pm:setup` and `fig:read`. The plugin now has one user and nobody to hand
+`fig:sync`, `fig:setup`, `pm:setup` and `fig:read`. *(Changed the same day, by the author: release notes came back in a lighter form, with a GIF for every entry as a condition; the skills were renamed, `build` was split and Figma became optional. The README and the changelog have the state that ships.)* The plugin now has one user and nobody to hand
 work to, and none of the six had a typed invocation on record. They stay in the tags of the old
 plugins and can come back as skills if a second user needs them. What each one guarded moves as
 follows: `review` ends with a verdict — passes, or blocked and by what — which is the gate

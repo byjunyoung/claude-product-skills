@@ -24,7 +24,7 @@ rows = {}
 for line in text.splitlines():
     m = re.match(r"\| \*\*.+?\*\*.*?\(`([\w-]+)`\) \| (.+?) \| (.+?) \| (.+?) \|$", line)
     if m:
-        rows[m[1]] = (set(re.findall(r"`([a-z]+)`", m[2])), m[4].strip())
+        rows[m[1]] = (set(re.findall(r"`([a-z-]+)`", m[2])), m[4].strip())
 check("the table has rows", len(rows) >= 5, str(rows))
 check("every row says what stands in", all(r[1] for r in rows.values()))
 
@@ -48,8 +48,8 @@ names = {"figma": "Figma", "gh": "GitHub", "Notion": "Notion", "Slack": "Slack",
 for readme in ("README.md", "README.ko.md"):
     r = (REPO / readme).read_text(encoding="utf-8")
     for key, label in names.items():
-        m = re.search(rf"^\| \*\*{label}\*\*.*?\| ((?:`[a-z]+` ?)+) \|", r, re.M)
-        got = set(re.findall(r"`([a-z]+)`", m[1])) if m else set()
+        m = re.search(rf"^\| \*\*{label}\*\*.*?\| ((?:`[a-z-]+` ?)+) \|", r, re.M)
+        got = set(re.findall(r"`([a-z-]+)`", m[1])) if m else set()
         check(f"{readme}: {label} names the same skills", got == rows.get(key, (set(),))[0], str(got ^ rows.get(key, (set(),))[0]))
 
 print()

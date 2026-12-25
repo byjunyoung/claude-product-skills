@@ -6,12 +6,12 @@ Every skill finishes its work with files in the project's folder and nothing con
 
 | Connection | Skills | With it | Without it |
 |---|---|---|---|
-| **Claude in Chrome** (`claude-in-chrome`) | `design` `review` `prototype` `code` `qa` `slides` | Claude opens the page, presses it, measures it and takes the pictures | *No browser connected*, below |
+| **Claude in Chrome** (`claude-in-chrome`) | `design` `review` `prototype` `code` `qa` `slides` `release-notes` | Claude opens the page, presses it, measures it and takes the pictures | *No browser connected*, below |
 | **Figma** (`figma`) | `design` `review` `prototype` `code` `qa` `slides` `wireframe` `prd` `task` | Designs are read and drawn where the team keeps them | An HTML file, or pictures: `design-source.md` |
-| **Notion** (`Notion`) | `prd` `task` `review` `design` `wireframe` `qa` `worklog` | Specs and tasks are kept in Notion | Markdown files in the folder |
-| **Slack** (`Slack`) | `prd` `task` `qa` `worklog` | A thread is read from its link; the log has the day's messages | The thread is pasted. The log says chat was not read |
+| **Notion** (`Notion`) | `prd` `task` `review` `design` `wireframe` `qa` `worklog` `release-notes` | Specs, tasks and release notes are kept in Notion | Markdown files in the folder |
+| **Slack** (`Slack`) | `prd` `task` `qa` `worklog` `release-notes` | A thread is read from its link; the log has the day's messages | The thread is pasted. The log says chat was not read |
 | **Google Calendar** (`Google_Calendar`) | `worklog` | The log has the day's meetings | The log says the calendar was not read |
-| **The `gh` command** (`gh`) | `task` `code` `prototype` `review` `qa` `worklog` | Tasks become issues; a pull request is opened | Tasks stay files. The branch is there, and the text of the pull request beside it |
+| **The `gh` command** (`gh`) | `task` `code` `prototype` `review` `qa` `worklog` `release-notes` | Tasks become issues; a pull request is opened | Tasks stay files. The branch is there, and the text of the pull request beside it |
 
 **Worth having first: the browser, and only that.** It is the one connection whose work nothing else does as well. The others are worth it where the team already keeps its work there, and not otherwise.
 
@@ -34,7 +34,7 @@ The same holds for one that is connected and is on another computer: a page serv
 
 In this order, and the report says which it was:
 
-1. **A browser installed on this computer**, driven by a script that ships here. Chrome, Chromium, Edge or Brave, with an empty profile of its own, closed at the end. It opens, presses, types, measures and saves pictures. Nobody can watch it, and the report says so
+1. **A browser installed on this computer**, driven by a script that ships here. Chrome, Chromium, Edge or Brave, with an empty profile of its own, closed at the end. It opens, presses, types, measures, saves pictures and records GIFs. Nobody can watch it, and the report says so
 
    ```bash
    python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/browser.py steps.json

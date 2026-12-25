@@ -804,6 +804,21 @@ qa:
                                # e.g. { kind: comment, value: "QA passed on {build} — {passed}/{lines} lines. {removed}" }
 
 # =============================================================================
+# Release notes
+# =============================================================================
+# Written for the people a release reaches. Every entry has a GIF of the real screen; no setting turns that off.
+release:
+  target: markdown             # markdown | notion. null asks
+  dir: "./docs/release-notes"  # one file per release, its GIFs in a folder beside it. null asks. With notion the
+                               # file is written here first, and the page is made from it
+  page: null                   # the Notion page the notes go under. null asks. Read only with target: notion
+  actions: ["Tell customers", "Know it", "None"]   # what a reader has to do, one per entry, the most pressing
+                               # first. Write them in the language of the notes. Three, in this order of meaning
+  forbidden_terms: ["API", "server", "database", "modal", "epic", "QA", "ticket"]   # words the readers do not use.
+                               # Empty or null: none are looked for
+  recording_seconds: [4, 17]   # the shortest and the longest a GIF may be. null: as long as the change needs
+
+# =============================================================================
 # Tools and exceptions
 # =============================================================================
 tools:
