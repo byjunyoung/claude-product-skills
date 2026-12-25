@@ -46,18 +46,27 @@ function f(style) { return { family: FAM, style: _styles[_plain(style)] || style
 /* ---- Named text styles -------------------------------------------------
  * After the build, bind each text to the file's own style of the same family, weight and
  * size. What is left has mixed formatting, a size outside the scale, or a font that does not
- * load here, which is named in `failed`: one such text does not stop the others. */
+ * load here, which is named in `failed`: one such text does not stop the others.
+ * A file keeps the styles it started with beside the template's, and some have the same family,
+ * weight and size. Then line height and letter spacing decide, and where they do not, nothing is
+ * bound: the wrong style changes how the text looks. */
 let _styleIdx = null;
+const _same = (a, b) => !!a && !!b && a.unit === b.unit && (a.unit === 'AUTO' || Math.abs(a.value - b.value) < 0.01);
 async function applyTextStyles(root) {
   if (!_styleIdx) {
     _styleIdx = {};
-    for (const s of await figma.getLocalTextStylesAsync()) _styleIdx[`${s.fontName.family}|${s.fontName.style}|${s.fontSize}`] = s.id;
+    for (const s of await figma.getLocalTextStylesAsync()) (_styleIdx[`${s.fontName.family}|${s.fontName.style}|${s.fontSize}`] ||= []).push(s);
   }
   let bound = 0, left = 0; const failed = [];
   for (const t of root.type === 'TEXT' ? [root] : root.findAllWithCriteria({ types: ['TEXT'] })) {
     const mixed = typeof t.fontName === 'symbol' || typeof t.fontSize === 'symbol';
-    const id = mixed ? null : _styleIdx[`${t.fontName.family}|${t.fontName.style}|${t.fontSize}`];
-    if (!id) { left++; continue; }
+    let found = (!mixed && _styleIdx[`${t.fontName.family}|${t.fontName.style}|${t.fontSize}`]) || [];
+    if (found.length > 1) {
+      found = found.filter(s => _same(s.lineHeight, t.lineHeight) && _same(s.letterSpacing, t.letterSpacing));
+      if (found.length !== 1) { left++; failed.push(`${t.characters.slice(0, 40)}: more than one named style of this size, none of them clearly its own`); continue; }
+    }
+    if (!found.length) { left++; continue; }
+    const id = found[0].id;
     try {
       if (t.textStyleId !== id) { await figma.loadFontAsync(t.fontName); await t.setTextStyleIdAsync(id); }
       bound++;

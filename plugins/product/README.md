@@ -40,7 +40,7 @@ They all run with no settings file. For the first three, hand Claude a Figma lin
 
 `/product:draw` was then run on a copy of that page with four more problems added. Of ten findings that blocked the page, nine were repaired. The tenth waits for a person to decide what counts as a wrong entry. A script compared every layer before and after and found nothing changed that the preview had not named. The record, with what it does not show, is under `skills/draw/proof/`.
 
-The other skills keep their runs in the same way: `skills/prd/proof/` for the spec, the task and the log, and `skills/qa/proof/` for a build with planted faults and a prototype. `/product:deck` has none yet.
+The other skills keep their runs in the same way: `skills/prd/proof/` for the spec, the task and the log, and `skills/qa/proof/` for a build with planted faults and a prototype. `skills/deck/proof/` has a short deck made from the root README.
 
 ## What it runs and sends
 

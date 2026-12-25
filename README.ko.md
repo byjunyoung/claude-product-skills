@@ -127,8 +127,9 @@ Figma 파일이 없다면 요청이나 대화, 메일을 붙여 넣고 `/product
 | `draw` | 그 페이지를 고치고 레이어마다 비교 | [`draw/proof`](plugins/product/skills/draw/proof/README.md) |
 | `prd`, `task`, `log` | 설정 없이 서로가 적은 것을 찾는지 | [`prd/proof`](plugins/product/skills/prd/proof/README.md) |
 | `build`, `qa` | 결함을 심은 화면, 그리고 시제품 | [`qa/proof`](plugins/product/skills/qa/proof/README.md) |
+| `deck` | 이 설명서로 만든 다섯 장짜리 발표 자료, Figma 기본 템플릿 | [`deck/proof`](plugins/product/skills/deck/proof/README.md) |
 
-모두 규모가 작고, 만든 사람이 꾸민 시험입니다. 잘못된 점도 함께 적었습니다. `deck`은 아직 실행 기록이 없습니다.
+모두 규모가 작고, 만든 사람이 꾸민 시험입니다. 잘못된 점도 함께 적었습니다.
 
 ---
 

@@ -19,9 +19,9 @@ A template that can be opened is measured where it is, and the test slides still
 `use_figma` cannot do it. Figma's web app can, driven through the connected browser (Claude in Chrome), in a tab of its own:
 
 1. Open the file's address. Where Figma passes it to the desktop app, *Open here instead*
-2. In the *File* panel on the left, the menu beside *New slide*, then the Templates panel. Pick the template by its name, which the person has given or chosen from what is listed. Two of the same name: ask
+2. In the *File* panel on the left, *New slide* opens the Templates panel. A team's own are listed above Figma's. Pick the template by its name, which the person has given or chosen from what is listed. Two of the same name: ask
 3. *Add all slides*
-4. **Confirm by reading the file, not the screen**, which may still be drawing: with `use_figma`, the slide count has gone up and `getLocalTextStylesAsync` returns the template's styles. Text still in Figma's default font means it is not applied
+4. **Confirm by reading the file, not the screen**, which may still be drawing: with `use_figma`, the slide count has gone up and `getLocalTextStylesAsync` returns the template's styles. The file may keep the ones it was made with beside them: the template's are those its samples use. Text still in Figma's default font means it is not applied
 5. Close the tab
 
 These are clicks on somebody's account, so only these. A dialog that asks for anything else, a purchase or access to a library, is the person's. **No browser connected, another account signed in, or the menu is not as described**: ask the person to do steps 2 and 3, say why, and wait. Never sign in for them.
@@ -33,7 +33,7 @@ Load `figma:figma-use` and `figma:figma-use-slides`. Read every sample slide:
 | What | How |
 |---|---|
 | Canvas and margins | A slide's `absoluteBoundingBox`; the left and right edges its children most often have |
-| Type scale | **The named text styles**, `getLocalTextStylesAsync`. Sizes found on the slides include ones changed by hand |
+| Type scale | **The named text styles**, `getLocalTextStylesAsync`. Sizes found on the slides include ones changed by hand. A sample in such a size takes the nearest named style, and the spec says so |
 | Colour | `getLocalPaintStylesAsync`, and the fills and strokes in use |
 | Archetypes | Per slide: its name, what is on it, where the title and the content start |
 

@@ -120,3 +120,13 @@ test("named styles are bound, and what is left raw is counted", async () => {
   const r = await api.applyTextStyles({ type: "SLIDE", findAllWithCriteria: () => all });
   assert.deepStrictEqual(r, { bound: 1, left: 3, failed: [] }); assert.strictEqual(all[0].textStyleId, "S:1");
 });
+test("two styles of one size: the one with the text's spacing, whichever comes first, and none by guess", async () => {
+  const font = { family: "Ganada Sans", style: "Bold" }, style = (id, lh, ls) => ({ id, fontName: font, fontSize: 80, lineHeight: lh, letterSpacing: pct(ls) });
+  const theirs = style("S:template", pct(120.00000476), -2), scaffold = style("S:start", auto, 0);
+  const t = (lh, ls) => ({ type: "TEXT", characters: "Title", fontName: font, fontSize: 80, lineHeight: lh, letterSpacing: pct(ls), textStyleId: "", async setTextStyleIdAsync(id) { this.textStyleId = id; } });
+  for (const styles of [[theirs, scaffold], [scaffold, theirs]]) {
+    const a = t(pct(120), -2), b = t(pct(150), 0), r = await world({ styles }).api.applyTextStyles({ type: "SLIDE", findAllWithCriteria: () => [a, b] });
+    assert.strictEqual(a.textStyleId, "S:template"); assert.strictEqual(b.textStyleId, "");
+    assert.strictEqual(r.left, 1); assert.match(r.failed[0], /more than one/);
+  }
+});

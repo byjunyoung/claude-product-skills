@@ -127,8 +127,9 @@ What a script does is held by tests, which run on every change. What an agent ju
 | `draw` | Repairing that page, compared layer by layer | [`draw/proof`](plugins/product/skills/draw/proof/README.md) |
 | `prd`, `task`, `log` | One finds what the other wrote, with no settings | [`prd/proof`](plugins/product/skills/prd/proof/README.md) |
 | `build`, `qa` | A build with planted faults, and a prototype | [`qa/proof`](plugins/product/skills/qa/proof/README.md) |
+| `deck` | Five slides from this README, on a template Figma offers | [`deck/proof`](plugins/product/skills/deck/proof/README.md) |
 
-They are small, and set up by the author. Each says what went wrong as well. `deck` has no recorded run yet.
+They are small, and set up by the author. Each says what went wrong as well.
 
 ---
 
