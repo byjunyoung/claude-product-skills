@@ -479,7 +479,7 @@ for (const g of groups.values()) {
   const pct = Math.round(r.da / 255 * 100), alpha = r.da ? `, opacity off by ${pct ? pct + "%" : "<1%"}` : "";
   if (r.grade === 1 && g.where !== null) add("[unbound]", "blocking", g.n.id, `${loc}: ${what} — an exact token for this colour exists and was not used`);
   else add("[unbound]", "warning", g.n.id, r.grade === 1
-    ? `${loc}: ${what} — matches a token exactly but sits outside every section, which handoff does not gate; bind it all the same`
+    ? `${loc}: ${what} — matches a token exactly but sits outside every section, so it holds none back; bind it all the same`
     : r.unfit ? `${loc}: ${what} — exact colour, no token scoped for ${g.kinds.join(" or ")} colours; the tokens of this colour are scoped for other properties`
     : r.grade === 2 ? `${loc}: ${what} — near a token (${r.nearest}, ${r.d} off per channel${alpha})${r.unfitExact ? "; this exact colour's tokens are scoped for other properties" : ""}; a designer decides whether to snap it`
     : `${loc}: ${what} — no token within ${TH} per channel; a designer decides whether it needs one`);

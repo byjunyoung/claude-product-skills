@@ -15,7 +15,7 @@ const assert = require("node:assert");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 
-const DIR = join(__dirname, "..", "..", "plugins", "fig", "_common", "scripts");
+const { SCRIPTS: DIR } = require("./each-plugin")(__filename, "token-bind.js");
 const BIND = readFileSync(join(DIR, "token-bind.js"), "utf8");
 const AUDIT = readFileSync(join(DIR, "audit-tokens.js"), "utf8");
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;

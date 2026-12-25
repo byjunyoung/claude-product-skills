@@ -1,5 +1,14 @@
 # product
 
+## 0.10.0 — 2026-12-25
+
+- **The three scripts that write to a Figma file are here**: tidying a page, drawing arrows, binding colours. No skill uses them yet; the next versions bring it
+- **A frame moved from one section into another stays where it was on the canvas.** The old script was right only for a frame that sat loose on the page, and sent any other one off by the place of the section it came from
+- **A setting left empty leaves the thing alone.** The old scripts filled in a colour, a weight or a distance of their own, so a file with no settings got someone else's look
+- An arrow can start in one section and end in another, and go left, up or down as well as right. Two screens that touch are refused a state line, which would have had no length
+- `layout.section_resize_margin` is now the room left and right, then above and below. Its second number was never used before
+- `arrows.parallel_offset` is gone: it was read and never used
+
 ## 0.9.3 — 2026-12-25
 
 - **An accepted rule finding needs its reason and date, as a usability one does.** One written without them, or as a bare name, used to be taken in silence. It now stops the run and says what is missing

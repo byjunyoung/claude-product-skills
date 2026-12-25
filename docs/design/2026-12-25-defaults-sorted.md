@@ -64,7 +64,7 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 | `arrows.head_gap` | `12` | default | `12` | The author's settings and the old default agree |
 | `arrows.trunk` | `120` | default | `120` | The author's settings and the old default agree |
 | `arrows.trunk_to_target_min` | `240` | default | `240` | The author's settings and the old default agree |
-| `arrows.parallel_offset` | `24` | default | `24` | The author's settings and the old default agree |
+| `arrows.parallel_offset` | `24` | retired | — | The arrow script read it and never used it |
 | `arrows.cap.start` | `"ROUND"` | default | `"ROUND"` | The author's settings and the old default agree |
 | `arrows.cap.end` | `"ARROW_EQUILATERAL"` | default | `"ARROW_EQUILATERAL"` | The author's settings and the old default agree |
 | `arrows.label.font.family` | `"Inter"` | default | `"Inter"` | The author's settings and the old default agree |

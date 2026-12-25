@@ -105,7 +105,7 @@ layout:
   frame_gap:            null                  # between two screens in a section
   section_gap_same_row: null                  # between two sections side by side
   domain_row_gap:       null                  # between one domain's row of sections and the next
-  section_resize_margin: null                 # [min, max] padding around the content when a section is resized
+  section_resize_margin: null                 # [left and right, above and below] room around the content when a section is resized
   # The two below are tuning knobs rather than measurements. Keep a number in both
   row_bucket: 1000                            # rounding unit for deciding what shares a row
   reference_frame_width: 1440                 # screen width the arrow defaults assume
@@ -143,7 +143,6 @@ arrows:
   head_gap: 12                                # between the arrowhead and the target edge
   trunk: 120                                  # how far a branch trunk runs before splitting
   trunk_to_target_min: 240                    # minimum trunk-to-target gap, to leave room for a label
-  parallel_offset: 24                         # offset when two arrows join the same pair of frames
   cap: { start: ROUND, end: ARROW_EQUILATERAL }
   label:
     font: { family: Inter, style: Medium, size: 20 }

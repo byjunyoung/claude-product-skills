@@ -5,6 +5,7 @@ Each case copies the repository, plants one file, and runs the copy's own verify
     python3 tools/test/verify.test.py
 """
 import json, re, shutil, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -31,11 +32,22 @@ def verify(repo):
     return r.returncode, r.stdout + r.stderr
 
 
+# Each case waits on its own run of the checker, so the runs go four at a time. The copy and the planting
+# happen in order, in this thread; results are read in order at the end.
+pool, runs = ThreadPoolExecutor(4), []
+
+
 def case(label, plant, code, *contains):
-    with tempfile.TemporaryDirectory() as tmp:
-        repo = copy_repo(tmp)
-        plant(repo)
-        rc, out = verify(repo)
+    tmp = tempfile.TemporaryDirectory()
+    repo = copy_repo(tmp.name)
+    plant(repo)
+    runs.append((label, code, contains, tmp, pool.submit(verify, repo)))
+
+
+def settle():
+    for label, code, contains, tmp, run in runs:
+        rc, out = run.result()
+        tmp.cleanup()
         ok = rc == code and all(s in out for s in contains)
         check(label, ok, f"exit {rc}, wanted {code}; missing {[s for s in contains if s not in out]}\n{out[-1500:]}")
 
@@ -357,6 +369,7 @@ case("a plugin.json that does not parse is reported, and the run finishes",
      lambda r: write(r, "plugins/product/.claude-plugin/plugin.json", "{not json"),
      1, "[product] plugin.json failed to parse", "plugins ")
 
+settle()
 print()
 if failures:
     print(f"{len(failures)} failed — " + ", ".join(failures)); sys.exit(1)

@@ -11,13 +11,13 @@ const assert = require("node:assert");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 
-const DIR = join(__dirname, "..", "..", "plugins", "fig", "_common", "scripts");
+const { PLUGIN, SCRIPTS: DIR } = require("./each-plugin")(__filename, "arrow-build.js");
 const BUILD = readFileSync(join(DIR, "arrow-build.js"), "utf8");
 const AUDIT = readFileSync(join(DIR, "audit-flow.js"), "utf8");
 
 const CFG = {
   naming: { arrow_delimiter: " --> ", state_chain_delimiter: " ~ ", label_prefix: "[label] ", state_chain_prefix: "[state] " },
-  arrows: { audit: { edge_tolerance: 2, gap_range: [9, 15], label_clear: 30 } },
+  arrows: { color: "#4A5463", stroke_weight: 3, dash_conditional: [12, 8], head_gap: 12, trunk: 120, cap: { start: "ROUND", end: "ARROW_EQUILATERAL" }, audit: { edge_tolerance: 2, gap_range: [9, 15], label_clear: 30 } },
   pages: {},
 };
 
@@ -68,4 +68,13 @@ test("a state link drawn by arrow-build passes audit-flow", async () => {
   const s = section("S1", 0, [frame("p_default", 0, 200), frame("p_empty", 0, 400)]);
   const out = await draw([s], [L => L.stateLink(s, "p_default", "p_empty")]);
   assert.deepStrictEqual(out, PASS);
+});
+
+test("an arrow into another section passes audit-flow", { skip: PLUGIN !== "product" && "product only" }, async () => {
+  const s1 = section("S1", 0, [frame("a", 0, 0)]), s2 = section("S2", 1000, [frame("b", 0, 0)]);
+  for (const s of [s1, s2]) { s.absoluteTransform = [[1, 0, 0], [0, 1, s.y]]; for (const f of s.children) f.absoluteTransform = [[1, 0, f.x], [0, 1, s.y + f.y]]; }
+  const figma = { ...fakeFigma(), currentPage: { name: "[UI] Fixture", children: [s1, s2] } };
+  const { straight } = new Function("CFG", "figma", BUILD + "\nreturn { straight };")(CFG, figma);
+  await straight(s1, "a", "b");
+  assert.deepStrictEqual(new Function("CFG", "figma", AUDIT)(CFG, figma), PASS);
 });
