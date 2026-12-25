@@ -1,5 +1,11 @@
 # product
 
+## 0.9.0 — 2026-12-25
+
+- **The rules track is proved by a test.** A page is seeded with one violation for every tag the four scripts can report, and run on the shipped defaults with no settings file. The test fails unless every seeded one is found and nothing else is, and a tag added to the scripts later fails it until it is seeded too. It also checks a page with no sections, and that an accepted finding moves out of the count
+- **The usability track has its proof laid out, not yet made.** `skills/review/proof/` describes a small page with eight known problems and one oddity that breaks no rule, and lists what a correct review reports. The run itself needs a Figma file somebody can edit
+- The review's own text said loose frames are reported "on strict pages". They are reported on every page, as the script always did
+
 ## 0.8.0 — 2026-12-25
 
 - **`/product:review` — the first skill.** It reads one Figma design page without changing it and reports in two tracks that are never added together. The rules track is what the design plugin's audit did: placement, flow arrows, component defaults and colours left off their tokens, each finding graded by the script that found it. The usability track is new: each screen is judged against the written criteria, and a finding gives the rule's id, the layer, what was seen, the spec entry it touches, its grade, the change recommended and what happens if it is left. The report ends in one verdict — `PASS`, `GATE PASS` or `BLOCKED` — with one count line per track, and always says what it did not look at and why
