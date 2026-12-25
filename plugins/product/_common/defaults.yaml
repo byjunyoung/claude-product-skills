@@ -346,7 +346,7 @@ sources:
 # not overwrite them; later dirs cover earlier, like the config layers. null uses the
 # bundled ones only.
 adapters:
-  dirs: ["~/.claude/pm-adapters", "./pm-adapters"]
+  dirs: ["~/.claude/product-adapters", "./product-adapters"]
 
 # =============================================================================
 # Tasks
@@ -459,6 +459,10 @@ task:
                                  # Null leaves it blank. A closed task that never had a ticket
                                  # stays blank either way — a placeholder on finished work
                                  # reads as a decision still pending
+
+  # The statuses that mean a task is finished, in your record's words or, with the tracker alone, its
+  # columns and states. Compared without regard to case. null treats nothing as finished.
+  done_statuses: [Done, Closed]
 
   # What a progress figure is counted from. `contract` = the ticked fraction of the
   # contract checklist, the only number neither side has to invent. Null turns the
@@ -673,35 +677,55 @@ task:
 # job — an unattended agent writing about its own significance is how a log
 # fills with sentences nobody can check later.
 log:
-  enabled: true                # it runs only when you call it by name, and writes one file under out.dir. false or null refuses to run
+  enabled: true                # it runs when you ask for it, and writes one file a day under out.dir. false or null refuses to run
   out:
-    dir: "./logs"              # written as <dir>/YYYY/MM/YYYY-MM-DD.md. null asks each time
-    front_matter: [date, tasks_mine, tasks_others, meetings, completed, sources]
-                               # completed is an index of title and url, not prose. null writes no front matter
+    dir: "./logs"              # written as <dir>/YYYY/MM/YYYY-MM-DD.md. null refuses to run, since a scheduled run cannot ask
+    front_matter: [date, tasks_mine, meetings, completed, sources]
+                               # completed is an index of title and url, not prose. Add tasks_others where
+                               # sections.team_tasks is on. null writes no front matter
   me:
     tracker_user_id: null      # your id in the record tracker. tells your rows from the team's.
                                # with the tracker alone (task.record.type: none), your username there.
                                # null, and the rows are not told apart
   people: null                 # tracker user id -> display name, for the team section.
                                # with the tracker alone, username -> display name. null shows the ids
-  sections: [What I did, Meetings, My tasks, Team tasks (reference),
-             Decisions, What others said, Evidence, Notes, Follow-ups, Tomorrow]
+  # The headings of a day's file, in the order they are written. Rename the right-hand side freely:
+  # the skills find a section by its key. Files already written keep the heading they have, so rename
+  # before you start or rename in them too. null leaves that section out.
+  sections:
+    did:        "What I did"
+    meetings:   "Meetings"
+    tasks:      "My tasks"
+    team_tasks: null           # other people's tasks that moved that day, for reference, e.g.
+                               # "Team tasks (reference)". null does not collect them
+    decisions:  "Decisions"
+    said:       "What others said"
+    evidence:   "Evidence"
+    notes:      "Notes"
+    follow_ups: "Follow-ups"
+    tomorrow:   "Tomorrow"
   empty_line: "- Nothing of note"   # what a section with nothing in it says. null leaves it blank
   sources:
     calendar: null             # calendar id, or null to skip
-    chat_channels: null        # list of channel ids to read for the day. null reads none
+    chat_channels: null        # list of channel ids to read for the day. null skips chat, mentions of you included
     notes_channel: null        # where you type notes to yourself — meetings, memos.
                                # a channel only you write in, so nothing has to be tagged. null skips it
     notes_exclude_apps: null   # list of user ids of apps that post there on your behalf.
                                # their output is not something you wrote. null excludes none
   backfill:
-    business_days: 3           # how many past days to re-check for gaps. null re-checks none
+    business_days: 3           # how many past days to re-check for gaps, once there is an earlier file. null re-checks none
 
   # --- The periodic write-up ----------------------------------------------------
   review:
-    out: "./highlights/{YYYY}.md"    # accumulating document. {YYYY} is the period's year. null keeps it in the conversation
-    sections: [Projects, Collaboration and mentoring, Design and documentation,
-               What I learned, Feedback received, Company building]
+    out: "./highlights/{YYYY}.md"    # accumulating document. {YYYY} is the year an item ended in. null keeps it in the conversation
+    sections:                        # as log.sections: key -> heading. null leaves that section out
+      projects:      "Projects"
+      collaboration: "Collaboration"
+      documentation: "Design and documentation"
+      learned:       "What I learned"
+      feedback:      "Feedback received"
+      company:       null            # work for the company outside your projects, where your review form
+                                     # asks for it, e.g. "Company building"
     max_items: 6               # how many to interview about. the rest are listed, not asked. null asks about all
     sentence: xyz              # xyz = accomplished X as measured by Y by doing Z
                                # plain = what was done and what changed. null reads as plain

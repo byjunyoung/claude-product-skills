@@ -129,7 +129,7 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 | `sources.chat` | `true` | default | `true` | The author leaves the old default in place |
 | `sources.chat_type` | `"slack"` | default | `"slack"` | The author leaves the old default in place |
 | `sources.calendar_type` | `"google"` | default | `"google"` | The author leaves the old default in place |
-| `adapters.dirs` | `["~/.claude/pm-adapters", "./pm-adapters"]` | default | `["~/.claude/pm-adapters", "./pm-adapters"]` | The author leaves the old default in place. The folder name still says `pm`; renaming it belongs to the step that moves the adapters |
+| `adapters.dirs` | `["~/.claude/pm-adapters", "./pm-adapters"]` | default | `["~/.claude/product-adapters", "./product-adapters"]` | Renamed with the step that moved the adapters |
 | `task.record.ref` | `"./tasks"` | default | `"./tasks"` | The author leaves the old default in place |
 | `task.record.scope` | `"members"` | default | `"members"` | The author's settings and the old default agree |
 | `task.mirror.ref` | `null` | example | `null` | A repository name |
@@ -153,6 +153,7 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 | `task.properties.end` | `null` | example | `null` | The name of a property in one tracker |
 | `task.properties.version` | `null` | example | `null` | The name of a property in one tracker |
 | `task.properties.version_unset` | `null` | example | `null` | The word one tracker shows for a task with no version |
+| `task.done_statuses` | new | default | `["Done", "Closed"]` | What finished means was decided in prose, differently in two skills |
 | `task.progress_source` | `"contract"` | default | `"contract"` | The author's settings and the old default agree |
 | `task.required_fields` | `{}` | default | `{"always": ["project", "group", "priority", "assignee"]}` | The four fields every task needs. Entries keyed by one board's column names stay out |
 | `task.status_map` | `{}` | example | `null` | A status or column name in one tracker |
@@ -196,10 +197,19 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 | `task.notion.body_template` | `null` | example | `null` | A page id |
 | `log.enabled` | `true` | default | `true` | The author leaves the old default in place |
 | `log.out.dir` | `"./logs"` | default | `"./logs"` | The author leaves the old default in place |
-| `log.out.front_matter` | `["date", "tasks_mine", "tasks_others", "meetings", "completed", "sources"]` | default | `["date", "tasks_mine", "tasks_others", "meetings", "completed", "sources"]` | The author leaves the old default in place |
+| `log.out.front_matter` | `["date", "tasks_mine", "tasks_others", "meetings", "completed", "sources"]` | default | `["date", "tasks_mine", "meetings", "completed", "sources"]` | The team count goes with the team section, which is off by default |
 | `log.me.tracker_user_id` | `null` | example | `null` | A person's account |
 | `log.people` | `{}` | example | `null` | People's accounts. Null rather than an empty map, because the lookup accepts entries only under a null |
-| `log.sections` | `["What I did", "Meetings", "My tasks", "Team tasks (reference)", "Decisions", "What others said", "Evidence", "Notes", "Follow-ups", "Tomorrow"]` | default | `["What I did", "Meetings", "My tasks", "Team tasks (reference)", "Decisions", "What others said", "Evidence", "Notes", "Follow-ups", "Tomorrow"]` | The author leaves the old default in place |
+| `log.sections.did` | new | default | `"What I did"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `log.sections.meetings` | new | default | `"Meetings"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `log.sections.tasks` | new | default | `"My tasks"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `log.sections.team_tasks` | new | null | `null` | One person's log. A team that wants the section names it |
+| `log.sections.decisions` | new | default | `"Decisions"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `log.sections.said` | new | default | `"What others said"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `log.sections.evidence` | new | default | `"Evidence"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `log.sections.notes` | new | default | `"Notes"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `log.sections.follow_ups` | new | default | `"Follow-ups"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `log.sections.tomorrow` | new | default | `"Tomorrow"` | A heading under a fixed key, so that renaming it does not break the lookup |
 | `log.empty_line` | `"- Nothing of note"` | default | `"- Nothing of note"` | The author leaves the old default in place |
 | `log.sources.calendar` | `null` | example | `null` | A calendar id |
 | `log.sources.chat_channels` | `[]` | example | `null` | A list of channel ids |
@@ -207,7 +217,12 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 | `log.sources.notes_exclude_apps` | `[]` | example | `null` | A list of app ids |
 | `log.backfill.business_days` | `3` | default | `3` | The author leaves the old default in place |
 | `log.review.out` | `"./highlights/{YYYY}.md"` | default | `"./highlights/{YYYY}.md"` | The author leaves the old default in place |
-| `log.review.sections` | `["Projects", "Collaboration and mentoring", "Design and documentation", "What I learned", "Feedback received", "Company building"]` | default | `["Projects", "Collaboration and mentoring", "Design and documentation", "What I learned", "Feedback received", "Company building"]` | The author leaves the old default in place |
+| `log.review.sections.projects` | new | default | `"Projects"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `log.review.sections.collaboration` | new | default | `"Collaboration"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `log.review.sections.documentation` | new | default | `"Design and documentation"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `log.review.sections.learned` | new | default | `"What I learned"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `log.review.sections.feedback` | new | default | `"Feedback received"` | A heading under a fixed key, so that renaming it does not break the lookup |
+| `log.review.sections.company` | new | null | `null` | One company's review form. A team that has the section names it |
 | `log.review.max_items` | `6` | default | `6` | The author leaves the old default in place |
 | `log.review.sentence` | `"xyz"` | default | `"xyz"` | The author leaves the old default in place |
 | `log.review.unknown_metric` | `"metric unconfirmed"` | default | `"metric unconfirmed"` | The author leaves the old default in place |
@@ -268,3 +283,5 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 | `task_tracker.type` | `null` | retired | — | Author's decision, 2026-12-25: `task.record` and `task.mirror` already say where tasks live, so the same fact is not written twice |
 | `task_tracker.ref` | `null` | retired | — | Author's decision, 2026-12-25: `task.record` and `task.mirror` already say where tasks live, so the same fact is not written twice |
 | `task_tracker.ui_section_heading` | `null` | retired | — | Author's decision, 2026-12-25: `task.record` and `task.mirror` already say where tasks live, so the same fact is not written twice |
+| `log.sections` | `["What I did", "Meetings", "My tasks", "Team tasks (reference)", "Decisions", "What others said", "Evidence", "Notes", "Follow-ups", "Tomorrow"]` | retired | — | Became one key per section |
+| `log.review.sections` | `["Projects", "Collaboration and mentoring", "Design and documentation", "What I learned", "Feedback received", "Company building"]` | retired | — | Became one key per section |

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Fixtures for markdown-tracker.py — the pm plugin's markdown record store, one op per case.
+"""Fixtures for markdown-tracker.py — the markdown record store, one op per case. Runs on pm's copy
+and on product's; name a plugin to run one.
 
-    python3 tools/test/markdown-tracker.test.py
+    python3 tools/test/markdown-tracker.test.py [pm|product]
 
 Every case runs the script as a subprocess in a temp dir. The git cases pin author and committer
 dates, since "what moved on a day" is read from commit dates.
@@ -10,7 +11,9 @@ import datetime, json, os, site, subprocess, sys, tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPT = REPO / "plugins" / "pm" / "_common" / "scripts" / "lib" / "markdown-tracker.py"
+if len(sys.argv) < 2:
+    sys.exit(max(subprocess.run([sys.executable, __file__, p]).returncode for p in ("pm", "product")))
+SCRIPT = REPO / "plugins" / sys.argv[1] / "_common" / "scripts" / "lib" / "markdown-tracker.py"
 failures = []
 
 
@@ -103,6 +106,10 @@ with tempfile.TemporaryDirectory() as tmp:
     r = run(tmp, "set-link", "--path", rec, "--key", "ticket", "--value", "u2")
     keys = [x for x in (tmp / rec).read_text(encoding="utf-8").splitlines() if x.startswith("ticket:")]
     check("set-link twice → one key", r.returncode == 0 and keys == ["ticket: u2"], str(keys))
+    was = (tmp / rec).read_text(encoding="utf-8")
+    run(tmp, "set-link", "--path", rec, "--key", "project", "--value", "Web")
+    check("set-link changes any one property and nothing else",
+          (tmp / rec).read_text(encoding="utf-8") == was.replace("project: App", "project: Web") != was)
     crlf = tmp / "crlf.md"
     crlf.write_bytes(b"---\r\ntitle: A\r\nticket:\r\n---\r\n\r\n## Change summary\r\n- old\r\n")
     run(tmp, "set-link", "--path", "crlf.md", "--key", "ticket", "--value", "u3")

@@ -1,5 +1,15 @@
 # product
 
+## 0.14.0 — 2026-12-25
+
+- **`/product:log` writes the day and sums up a period.** Two skills became one with two modes. The old daily skill listed phrases to say and was also switched off for speaking, so none of them ever worked; now they do
+- **With no settings file it writes a day's file from the tasks in the project's folder.** Calendar and chat wait until you name them, and with no channel named the workspace is not searched at all
+- **Section headings can be renamed.** Each heading sits under a fixed key in `log.sections` and `log.review.sections`; before, a renamed heading was one the review could no longer find
+- Other people's tasks and work for the company are sections a team turns on, no longer in everyone's log
+- A first run no longer writes three nearly empty files for the days before it
+- `task.done_statuses` says which statuses mean finished. It was decided in prose, differently in two places
+- The scripts and documents that read a tracker, chat and a calendar came over. A mistake in the settings file now stops the lookup instead of quietly passing over your own adapter, and the list of parent tickets on GitHub is read to the end
+
 ## 0.13.1 — 2026-12-25
 
 What a review of the code and a first real repair of a page turned up.
