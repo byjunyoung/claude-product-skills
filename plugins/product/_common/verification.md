@@ -1,6 +1,6 @@
 # Verifying a build in the browser
 
-The rules every skill follows once it is clicking through a running build — `/pm:qa` against what the work was accepted on, `/fig:design-qa` against the design. Each skill decides **what** is checked; this file decides **how** a check is run, judged and evidenced, so that the two never disagree about what "verified" means. It ships byte-identical in both plugins.
+How a check on a running build is run, judged and evidenced. `/product:verify` follows all of it, in both its passes; `/product:build` follows the window and the logins when it tries out what it made. **What** is checked is theirs to say.
 
 ## Access
 
@@ -17,7 +17,37 @@ The rules every skill follows once it is clicking through a running build — `/
 ## Data handling
 
 - **Do not create or delete.** Go as far as the modal appearing, the required-field guard, and cancel.
-- A check that has to press save runs with writes blocked in the page: wrap the page's request function so every non-read request is refused, press save, and read the result on screen. Count the refused requests and put the number in the report — zero writes sent is a claim the report makes, so it is counted rather than assumed.
+- A check that has to press save runs with writes refused in the page. Run this first, press save, and read the result on screen:
+
+```js
+// block-writes: refuses whatever would change something on the server, and counts it
+(() => {
+  if (window.__refusedWrites) return;
+  const refused = window.__refusedWrites = [], reads = ['GET', 'HEAD', 'OPTIONS'];
+  const read = (m) => reads.includes(String(m || 'GET').toUpperCase());
+  const note = (how, m, u) => { refused.push(`${how} ${m} ${u}`); };
+  const fetch0 = window.fetch;
+  window.fetch = function (u, o) {
+    const m = (o && o.method) || (u && u.method);
+    if (read(m)) return fetch0.apply(this, arguments);
+    note('fetch', m, (u && u.url) || u); return Promise.reject(new TypeError('refused for a check'));
+  };
+  const X = XMLHttpRequest.prototype, open0 = X.open, send0 = X.send;
+  X.open = function (m, u) { this.__m = m; this.__u = u; return open0.apply(this, arguments); };
+  X.send = function () {
+    if (read(this.__m)) return send0.apply(this, arguments);
+    note('xhr', this.__m, this.__u); throw new Error('refused for a check');
+  };
+  navigator.sendBeacon = (u) => { note('beacon', 'POST', u); return true; };
+  HTMLFormElement.prototype.submit = function () { note('form', this.method, this.action); };
+  window.addEventListener('submit', (e) => {
+    if (String(e.target.method).toLowerCase() === 'get') return;
+    note('form', e.target.method, e.target.action); e.preventDefault();
+  }, true);
+})();
+```
+
+  **It is gone after every page load**: run it again, and check `window.__refusedWrites` is there before pressing. It does not reach a web socket, a frame of another address, or a request the page's own worker sends, so look at the network list afterwards. A write that is there anyway is reported at once. A service that also *reads* by POST shows errors under it: such a line needs a go of its own, or is *not verified*. Put the count of refused writes in the report: zero sent is a claim, so it is counted.
 - If a value was changed, **restore it before saving**, or leave without saving. Any change that could not be restored is recorded on the spot and carried into the report.
 - Content changed only on screen to produce a state (a long name injected to see it wrap) is said to be screen-only in the report; the server value is untouched.
 

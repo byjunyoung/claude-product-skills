@@ -1,5 +1,15 @@
 # product
 
+## 0.18.0 — 2026-12-25
+
+- **`/product:build` makes a design run**: as one page you can press and type into, or as a pull request in your product's code. Both read the design the same way, and neither is called done before it was operated in a browser
+- **`/product:verify` checks a running build in one round, with one report**: against its design, and against the done conditions of its task. These were two skills in two plugins, and each sent you to the other
+- Done conditions kept in a task's own file are enough. Checking against them used to need a tracker
+- Something that is uncomfortable to use, and that no design or condition covers, is judged by the written criteria and reported beside the defects. It used to end as *needs confirmation*
+- Against an older version of a design, a number says whether it was measured in the live file, since an old version can only be read as a picture
+- The code that keeps a check from saving anything is written out and tested, with what it cannot stop
+- A session for the defects is opened only when you agreed to one
+
 ## 0.17.2 — 2026-12-25
 
 The smaller things left over from the review of 0.17.0.

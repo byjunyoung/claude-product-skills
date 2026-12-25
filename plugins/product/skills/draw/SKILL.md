@@ -35,7 +35,7 @@ repair   repair.md   each finding of a review, and which of the above fixes it
 - Writing down what the screen has to do → `/product:plan`
 - Making a component, a variant set or the tokens themselves → `figma:figma-generate-library`
 - Flow across several product areas on one board → a FigJam diagram, `figma:figma-generate-diagram`
-- Building a design as code, or checking a build against it
+- Building a design as code → `/product:build`; checking a build against it → `/product:verify`
 
 ## Inputs
 

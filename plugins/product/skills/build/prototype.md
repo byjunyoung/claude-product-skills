@@ -1,0 +1,50 @@
+# prototype — a page that works
+
+One HTML file: styles, script and pictures inside it, no address it loads from, the computer's own fonts. It opens on a double click. Close to the design in looks, exact in words and behaviour. For a pixel-exact show, use pictures of the design instead.
+
+Settle as well: one flow or all (one core flow is worth more), whether what is made stays for the session (for anything that creates, yes), and the width.
+
+## Building
+
+- **One object holds the truth.** A choice or a new row draws the screen again; typing only updates the object, or the cursor is lost
+- One listener on the page, by `data-action` and `data-field`
+- Saving checks everything, marks what is wrong beside its field and goes to the first. A combination that is not allowed cannot be chosen, and is checked again on saving
+- What was saved appears in the list. Dialogs are there as drawn: leaving, deleting, cancelling
+- Example rows are the design's own
+- **Text a person types is put in as text** (`textContent`), never as markup
+- Colours, gaps and corners are named once, at the top
+
+## Pictures
+
+Export each node `image-fills.js` listed, whole, so that what is laid over it comes along. Write `__IMG_<NAME>__` where it goes, then put them in by script. Typing the data by hand wastes a session:
+
+```bash
+python3 - <page.html> __IMG_MAP__=map.png __IMG_PHOTO__=photo.png <<'PY'
+import base64, pathlib, re, sys
+page = pathlib.Path(sys.argv[1]); s = page.read_text(encoding="utf-8")
+for pair in sys.argv[2:]:
+    token, name = pair.split("=", 1)
+    if token not in s: sys.exit(f"not in the page: {token}")
+    s = s.replace(token, "data:image/png;base64," + base64.b64encode(pathlib.Path(name).read_bytes()).decode())
+left = re.findall(r"__IMG_\w+?__", s)
+if left: sys.exit(f"no picture given for: {', '.join(left)}")
+page.write_text(s, encoding="utf-8")
+PY
+```
+
+A picture that is left out is asked about first.
+
+## Where it goes
+
+`tools.proto_output_dir`, as `<name>-prototype.html`. Null: ask. Show the path. A file that is there already is another version of somebody's: ask before replacing it.
+
+The browser tools do not open a file directly: serve its folder with `python3 -m http.server <port> --bind 127.0.0.1`, and stop that server afterwards.
+
+## Publishing
+
+Only when asked, and never offered as a next step. `tools.proto_publish.repo` at null: it stays here; ask where it should go.
+
+1. Preview: the repository, the address, **who can open it there** (`tools.proto_publish.visibility`; null reads as `private`), what is on the screens that is not public yet, and the card added to `tools.proto_publish.landing` (null: none). A repository whose real visibility differs from the setting stops this: `gh repo view <repo> --json visibility`. Private does not always make the published page private, so say what the host does. Close with `shall I proceed? (go / changes)`. An earlier go covers an earlier version only
+2. Bring the copy at `tools.proto_publish.local` up to date (null: clone it into a temporary folder), put the file in `<short-english-name>/index.html`, add the card in the form of its neighbours, commit those files only
+3. `tools.proto_publish.account` may differ from the active one (null: the active one). `gh auth switch` changes it for the whole computer, so switch, `git push` and switch back in one command, back also when the push failed
+4. Read it back at `tools.proto_publish.pages_url`, which can take a few minutes. Null: skip that, and say so

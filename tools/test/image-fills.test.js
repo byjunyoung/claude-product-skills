@@ -7,13 +7,8 @@ const assert = require("node:assert");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 
-const SRC = (() => {
-  try {
-    return readFileSync(join(__dirname, "..", "..", "plugins", "fig", "_common", "scripts", "image-fills.js"), "utf8");
-  } catch (e) {
-    return "";
-  }
-})();
+const { SCRIPTS } = require("./each-plugin")(__filename, "image-fills.js");
+const SRC = readFileSync(join(SCRIPTS, "image-fills.js"), "utf8");
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 
 const node = (id, name, type, fills, children = [], w = 100, h = 50) =>

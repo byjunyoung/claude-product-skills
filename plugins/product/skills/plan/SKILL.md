@@ -30,7 +30,8 @@ The material is read first and turned into a **recommended answer** for every ga
 - Agreeing how a screen looks or works, before anything is settled → `/product:sketch`
 - Drawing what the spec describes → `/product:draw`, which takes its words from the published spec
 - Finding out what is wrong with a design → `/product:review`
-- Writing down or filing a task, or checking a running build against what was asked
+- Writing down or filing a task → `/product:task`
+- Checking a running build against what was asked → `/product:verify`
 
 ## Settings
 

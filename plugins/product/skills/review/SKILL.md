@@ -36,7 +36,7 @@ verdict    PASS · GATE PASS · BLOCKED
 - Repairing anything it finds — tidying a page, redrawing arrows, resetting an instance, binding colours to tokens. Those are writes, and belong to `/product:draw`
 - Drawing a screen → `/product:draw`. Agreeing its direction before one is drawn → `/product:sketch`
 - Writing or correcting the spec the screens are read against → `/product:plan`
-- Checking a running build against the design — that is the skill that verifies, and it reads a dev or staging server, not only the file
+- Checking a running build against the design → `/product:verify`
 - A general critique with no file to read. This skill judges a Figma page against written criteria; an opinion on a screenshot is a different conversation
 
 ## Inputs
