@@ -1,6 +1,6 @@
-<img src=".github/social-preview.png" alt="product — Claude Code skills from the spec to the shipped screen" width="100%">
+<img src=".github/social-preview.png" alt="product — skills for designers and PMs, from the spec to the shipped screen" width="100%">
 
-# product — Claude Code skills from the spec to the shipped screen
+# product — skills for designers and PMs, from the spec to the shipped screen
 
 [한국어](README.ko.md) · **English**
 
@@ -13,7 +13,7 @@ It is opinionated. The way one designer works and judges a screen is the default
 **Install** — in a terminal, or hand the lines to Claude:
 
 ```
-claude plugin marketplace add byjunyoung/claude-product-skills
+claude plugin marketplace add byjunyoung/product-skills
 claude plugin install product@byjunyoung
 ```
 
@@ -213,7 +213,7 @@ To share settings in a team, put `product.yaml` in the project's repository.
 
 ## Coming from fig and pm
 
-They are now one plugin. An installed copy of either stops loading once Claude Code refreshes this marketplace, since they are no longer in it. Their files stay in the repository's [history](https://github.com/byjunyoung/claude-product-skills/commits/main).
+They are now one plugin. An installed copy of either stops loading once Claude Code refreshes this marketplace, since they are no longer in it. Their files stay in the repository's [history](https://github.com/byjunyoung/product-skills/commits/main).
 
 ```
 claude plugin marketplace update byjunyoung
@@ -289,7 +289,7 @@ An installed plugin stays at its version. Run `claude plugin marketplace update 
 <details>
 <summary><b>Something was written without a go.</b></summary>
 
-Apart from `worklog`'s own file, that is a bug. Please [report it](https://github.com/byjunyoung/claude-product-skills/issues).
+Apart from `worklog`'s own file, that is a bug. Please [report it](https://github.com/byjunyoung/product-skills/issues).
 
 </details>
 
@@ -343,4 +343,4 @@ Figma's sandbox cannot read files, so settings are resolved on this computer and
 
 ---
 
-Junyoung Kim · [LinkedIn](https://www.linkedin.com/in/byjunyoung/) · [Issues](https://github.com/byjunyoung/claude-product-skills/issues) · [MIT License](LICENSE)
+Junyoung Kim · [LinkedIn](https://www.linkedin.com/in/byjunyoung/) · [Issues](https://github.com/byjunyoung/product-skills/issues) · [MIT License](LICENSE)

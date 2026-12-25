@@ -1,6 +1,6 @@
-<img src=".github/social-preview.png" alt="product — 기획서부터 나온 화면까지 다루는 Claude Code 스킬" width="100%">
+<img src=".github/social-preview.png" alt="product — 기획서부터 나온 화면까지, 디자이너와 기획자를 위한 스킬" width="100%">
 
-# product — 기획서부터 나온 화면까지 다루는 Claude Code 스킬
+# product — 기획서부터 나온 화면까지, 디자이너와 기획자를 위한 스킬
 
 **한국어** · [English](README.md)
 
@@ -13,7 +13,7 @@
 **설치** — 터미널에 넣거나 Claude에게 그대로 넘깁니다.
 
 ```
-claude plugin marketplace add byjunyoung/claude-product-skills
+claude plugin marketplace add byjunyoung/product-skills
 claude plugin install product@byjunyoung
 ```
 
@@ -213,7 +213,7 @@ Jira나 Linear 같은 다른 도구를 쓴다면 Claude에게 지원 문서를 �
 
 ## fig와 pm에서 옮겨 오기
 
-둘은 이제 플러그인 하나입니다. 이미 설치한 것은 Claude Code가 이 마켓플레이스를 새로 읽으면 더는 불러오지 못합니다. 목록에서 빠졌기 때문입니다. 파일은 저장소의 [기록](https://github.com/byjunyoung/claude-product-skills/commits/main)에 남아 있습니다.
+둘은 이제 플러그인 하나입니다. 이미 설치한 것은 Claude Code가 이 마켓플레이스를 새로 읽으면 더는 불러오지 못합니다. 목록에서 빠졌기 때문입니다. 파일은 저장소의 [기록](https://github.com/byjunyoung/product-skills/commits/main)에 남아 있습니다.
 
 ```
 claude plugin marketplace update byjunyoung
@@ -289,7 +289,7 @@ claude plugin uninstall pm@byjunyoung
 <details>
 <summary><b>go라고 하지 않았는데 무언가가 쓰였습니다.</b></summary>
 
-`worklog`의 파일이 아니라면 버그입니다. [알려 주세요](https://github.com/byjunyoung/claude-product-skills/issues).
+`worklog`의 파일이 아니라면 버그입니다. [알려 주세요](https://github.com/byjunyoung/product-skills/issues).
 
 </details>
 
@@ -343,4 +343,4 @@ Figma의 실행 공간은 파일을 읽지 못합니다. 그래서 설정을 이
 
 ---
 
-김준영 · [LinkedIn](https://www.linkedin.com/in/byjunyoung/) · [Issues](https://github.com/byjunyoung/claude-product-skills/issues) · [MIT License](LICENSE)
+김준영 · [LinkedIn](https://www.linkedin.com/in/byjunyoung/) · [Issues](https://github.com/byjunyoung/product-skills/issues) · [MIT License](LICENSE)
