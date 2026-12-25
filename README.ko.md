@@ -152,6 +152,7 @@ flowchart LR
 | `prd`, `task`, `worklog` | 설정 없이 서로가 적은 것을 찾는지 | [`prd/proof`](plugins/product/skills/prd/proof/README.md) |
 | `review` | 문제 18개를 심은 기획서·디자인·일감 다섯 개, Figma 없이 | [`review/proof/together`](plugins/product/skills/review/proof/together/run-2026-12-25.md) |
 | `design`, `prototype`, `slides` | 짧은 기획서에서 화면, 움직이는 시제품, 발표 자료까지, Figma 없이 | [`design/proof`](plugins/product/skills/design/proof/without-figma.md) |
+| `whats-new` | 바뀐 것 다섯 가지를 적은 공지, 하나는 찍을 화면이 없음 | [`whats-new/proof`](plugins/product/skills/whats-new/proof/README.md) |
 | `prototype`, `qa` | 결함을 심은 화면, 그리고 시제품 | [`qa/proof`](plugins/product/skills/qa/proof/README.md) |
 | `slides` | 이 설명서로 만든 다섯 장짜리 발표 자료, Figma 기본 템플릿 | [`slides/proof`](plugins/product/skills/slides/proof/README.md) |
 

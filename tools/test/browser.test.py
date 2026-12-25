@@ -105,6 +105,10 @@ with tempfile.TemporaryDirectory() as d:
         server.wait()
     n, rings = out[-1].get("value") or [0, 0]
     check("a browser reads every picture of it, and each press has its ring", code == 0 and n >= 4 and rings == 2, f"{err} {out[-1:]}")
+    code, out, _ = run([{"open": url}, {"record": str(d / "c.gif")}, {"size": [400, 300]}])
+    check("the size does not change during a recording", code == 1 and "before `record`" in out[-1]["why"], str(out[-1:]))
+    code, out, _ = run([{"open": url}, {"record": str(d / "c.gif")}, {"pause": 1.5}, {"stop": True}])
+    check("a pause is in the recording", code == 0 and out[-1]["seconds"] >= 3, str(out[-1:]))
     code, _, err = run([{"open": url}, {"record": str(d / "b.gif")}])
     check("a recording nobody stopped is said", code == 1 and "never stopped" in err and not (d / "b.gif").exists(), err)
     code, out, _ = run([{"open": url}, {"click": "text=Hidden"}, {"eval": "1"}])

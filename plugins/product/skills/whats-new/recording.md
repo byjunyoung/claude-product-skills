@@ -30,7 +30,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/browser.py steps.json
  {"stop": true}]
 ```
 
-Go through the steps once without `record`. The script slows them down so that they can be followed, puts a ring where it is pressed, and prints how long it came out.
+Go through the steps once without `record`. `{"pause": 1.5}` holds a picture that has to be read, or makes a short one long enough. The script slows them down so that they can be followed, puts a ring where it is pressed, and prints how long it came out.
 
 **With the connected browser** (`gif_creator`), where its login is needed: start, a screenshot, the steps, a screenshot, stop, export with `download` on, the click marks on, and the labels, the progress bar and the watermark off. It keeps the last 50 pictures only. The file lands in the browser's download folder: move it. A browser on another computer puts it there, so use the script.
 

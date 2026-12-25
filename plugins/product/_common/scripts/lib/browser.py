@@ -16,6 +16,7 @@ The steps, a list. Each has one of these keys:
     {"click": "#save"}   {"click": "text=Save"}      a real press, in the middle of the first visible match
     {"type": "Blue scarf"}   {"key": "Enter"}        into whatever has the focus
     {"wait": "document.title === 'Done'", "seconds": 60}     until it is true, 10 seconds unless said
+    {"pause": 1.5}                                   seconds, so that something can be read in a recording
     {"eval": "document.title"}                       prints the value
     {"run": "/path/script.js"}                       a whole file, prints its value
     {"record": "a.gif"} … {"stop": true}             everything between, as a moving picture: "width" 960 unless
@@ -198,6 +199,9 @@ class Browser:
                 frames.append((at, data))
         if not frames:
             raise Failed("the page gave no picture")
+        # The first pictures after a `size` can still have the window's old one: the last has the right one
+        shape = lambda data: base64.b64decode(data[:32])[16:24]
+        frames = [f for f in frames if shape(f[1]) == shape(frames[-1][1])]
         plain = list(frames)
         for at, x, y in film["presses"]:             # the ring stands for 0.35 seconds, as a picture of its own
             under = [f for f in plain if f[0] <= at] or plain[:1]
@@ -238,8 +242,13 @@ class Browser:
                 self.rest(0.05)
             return {"title": self.value("document.title")}
         if "size" in s:
+            if self.film:
+                raise Failed("the size cannot change while it is recording: say it before `record`")
             w, h = s["size"]
             self.call("Emulation.setDeviceMetricsOverride", width=w, height=h, deviceScaleFactor=1, mobile=False)
+            return {}
+        if "pause" in s:
+            self.rest(s["pause"])
             return {}
         if "click" in s:
             at = self.find(s["click"])

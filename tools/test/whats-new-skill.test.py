@@ -18,8 +18,8 @@ k.check("three actions ship", len(k.block("whats_new.actions")) == 3)
 CHECK = P / "_common/scripts/lib/whats-new.py"
 
 
-def gif(n):
-    frame = b"\x2c" + struct.pack("<4HB", 0, 0, 1, 1, 0) + b"\x02\x02\x44\x01\x00"
+def gif(n, cs=200):
+    frame = b"\x21\xf9\x04\x04" + struct.pack("<H", cs) + b"\x00\x00" + b"\x2c" + struct.pack("<4HB", 0, 0, 1, 1, 0) + b"\x02\x02\x44\x01\x00"
     return b"GIF89a" + struct.pack("<2H3B", 1, 1, 0x80, 0, 0) + b"\0" * 6 + frame * n + b"\x3b"
 
 
@@ -30,7 +30,7 @@ def entry(n, src="1.gif", alt="It opens", todo="Know it — it is new", labels=(
 
 with tempfile.TemporaryDirectory() as d:
     d = Path(d)
-    for name, data in (("1.gif", gif(3)), ("2.gif", gif(2)), ("still.gif", gif(1)), ("cut.gif", gif(3)[:-9]), ("png.gif", b"\x89PNG" + b"0" * 40)):
+    for name, data in (("1.gif", gif(3)), ("2.gif", gif(2)), ("still.gif", gif(1)), ("cut.gif", gif(3)[:-9]), ("short.gif", gif(3, 100)), ("long.gif", gif(3, 900)), ("png.gif", b"\x89PNG" + b"0" * 40)):
         (d / name).write_bytes(data)
 
     def run(text, *more):
@@ -43,6 +43,13 @@ with tempfile.TemporaryDirectory() as d:
     k.check("finished notes pass", code == 0 and "2 entries" in out, out)
     code, out = run(entry(1))
     k.check("the actions come from the settings", code == 0, out)
+    for f, says in (("short.gif", "runs 3.0 seconds"), ("long.gif", "runs 27.0 seconds")):
+        code, out = run(entry(1, f))
+        k.check(f"refused: {f}, against the settings", code == 1 and says in out, out)
+    code, out = run(entry(1, todo="Know it — the databases moved"))
+    k.check("a word the readers do not use is pointed at, and is no failure", code == 0 and 'look: "database"' in out, out)
+    code, out = run(entry(1, todo="Know it — it is rapid and modally fine"))
+    k.check("a part of a word is not that word", code == 0 and "look:" not in out, out)
     ko = ("어디", "바뀌는 것", "누구", "할 일")
     code, out = run(entry(1, alt="열립니다", todo="고객에게 알리기 — 막힙니다", labels=ko), "--actions", "고객에게 알리기,알아 두기,없음")
     k.check("notes in another language pass", code == 0, out)
