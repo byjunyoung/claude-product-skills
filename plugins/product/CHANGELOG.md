@@ -1,5 +1,15 @@
 # product
 
+## 0.17.0 — 2026-12-25
+
+- **`/product:deck` builds a presentation in Figma Slides**, after the outline is agreed, with every colour and size measured from a template. Without a template of your own you pick one of Figma's
+- **Building a slide works again.** The script asked Figma for a slide in a way Figma now refuses, and a copied slide could end up outside the deck
+- A font that will not load is named. The old script went on in silence, and the lines broke in other places
+- Lines that broke by themselves are found whatever the line height is given in, and with two sizes in one text
+- The permission to edit is checked before the outline, not after it
+- What is deleted at the end is in the preview
+- The list of things that go wrong is a third as long, and sorted by when they do
+
 ## 0.16.0 — 2026-12-25
 
 - **`/product:task` turns a request into a task and says when it is finished.** With no settings file it writes a file per task in the project's folder
