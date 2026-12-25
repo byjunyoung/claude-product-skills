@@ -201,6 +201,18 @@ with tempfile.TemporaryDirectory() as tmp:
           "files: { AbC: { lint: { exceptions: [ { tag: '[clip]', node: 12:34, reason: r, date: '2026-12-25' } ] } } }\n")
     r = run(cwd, home, "AbC")
     check("unquoted node in a rules exception is refused", r.returncode == 4 and "quotes" in r.stderr, r.stderr)
+    LINT = "files: { AbC: { lint: { exceptions: [ %s ] } } }\n"
+    write(cwd / "product.yaml", LINT % "{ tag: '[clip]', node: '12:34', reason: r, date: '2026-12-25' }")
+    r = run(cwd, home, "AbC"); check("a whole rules exception is accepted", r.returncode == 0, r.stderr)
+    for entry, says in (("{ tag: '[clip]', node: '12:34', date: '2026-12-25' }", "reason"),
+                        ("{ tag: '[clip]', node: '12:34', reason: r }", "date"),
+                        ("{ node: '12:34', reason: r, date: '2026-12-25' }", "tag"), ("'12:34'", "tag, node, reason, date")):
+        write(cwd / "product.yaml", LINT % entry)
+        r = run(cwd, home, "AbC")
+        check(f"a rules exception written as {entry[:44]} is refused, naming what it lacks", r.returncode == 4 and says in r.stderr, r.stderr)
+    write(cwd / "product.yaml", "files: { AbC: { criteria: { observations: ./x.md } } }\n")
+    r = run(cwd, home, "AbC")
+    check("observations under a file is refused", r.returncode == 4 and "observations" in r.stderr, r.stderr)
     write(cwd / "product.yaml", "pages: { strict: '^x ' }\n")
     r = run(cwd, home); check("list advice quotes the value", '["^x "]' in r.stderr, r.stderr)
 

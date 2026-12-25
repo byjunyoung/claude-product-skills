@@ -1,5 +1,12 @@
 # product
 
+## 0.9.3 — 2026-12-25
+
+- **An accepted rule finding needs its reason and date, as a usability one does.** One written without them, or as a bare name, used to be taken in silence. It now stops the run and says what is missing
+- `criteria.observations` under one Figma file is refused, as its comment always said it was read at the top only
+- **How to run the component check is written out.** It takes three inputs the other checks do not, and the text said all four were run alike. With no page to compare against, the review now says the check was not run
+- An exception on a finding that covers several screens takes out the one screen it names, not the whole finding
+
 ## 0.9.2 — 2026-12-25
 
 - **The usability track has its first recorded run.** An agent that was not told about the planted problems reviewed the proof page, found all eight, invented none, and reported the oddity as an observation. The report is kept as it was written in `skills/review/proof/run-2026-12-25.md`. Eight of the twenty criteria are covered so far

@@ -74,6 +74,8 @@ Do not stretch a criterion to cover an observation. A finding cites a rule that 
 
 An exception drops a finding only where **both** match: the criterion's id and the node id. The finding then moves to *Excepted*, carrying the recorded reason, and counts towards neither grade.
 
+Where a finding lists several screens, give each screen its own node id, since an exception names one node. An exception that matches one of them takes that screen out of the finding, and lists it under *Excepted*; the finding itself goes only when no screen is left in it.
+
 An exception that can no longer do anything is **stale**, and is listed under *Stale exceptions* instead of being counted. The definition is the same for both tracks — the entries under `files.<fileKey>.criteria.exceptions` and those under `files.<fileKey>.lint.exceptions`:
 
 - its node id is not in the file any more (the layer was deleted, or redrawn and so has a new id);

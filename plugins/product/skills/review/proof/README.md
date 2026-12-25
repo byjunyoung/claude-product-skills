@@ -4,8 +4,8 @@ The two tracks are proved in two ways, because they rest on two kinds of evidenc
 
 | Track | Proved by | Where |
 |---|---|---|
-| Rules | A test. A page is seeded with one violation for each tag the scripts can report, and the test fails unless every one is found and nothing else is | `tools/test/review-seeded.test.js`, run by `bash tools/verify-all.sh` |
-| Usability | A recorded run. A person judges, so no test can stand in for it. A small page is drawn with known problems, the review is run on it, and its report is compared with a list written beforehand | This folder |
+| Rules | A test. A page is seeded with a violation for each tag and grade the scripts can report, and the test fails unless every one is found and nothing else is. A tag raised in several situations is seeded in at least one; the tests of each script cover the rest | `tools/test/review-seeded.test.js`, run by `bash tools/verify-all.sh` |
+| Usability | A recorded run. The agent judges rather than measures, so no test can stand in for it. A small page is drawn with known problems, the review is run on it, and its report is compared with a list written beforehand | This folder |
 
 ## Making the recorded run
 

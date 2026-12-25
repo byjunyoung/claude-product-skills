@@ -334,6 +334,9 @@ def file_misfits(files, declared, path):
     return out
 
 
+LINT_EXCEPTION = ("tag", "node", "reason", "date")
+
+
 def exception_faults(cfg, path, under=""):
     """What is wrong with the accepted places of a block: where they are written, and a node id or
     date that YAML read as something other than the text that was typed. A node id means something
@@ -344,13 +347,19 @@ def exception_faults(cfg, path, under=""):
     if not under and crit.get("exceptions"):
         out.append(f"criteria.exceptions in {path} goes under files.<fileKey>: — a layer's id means something "
                    f"in one Figma file only; _common/product.example.yaml shows the form")
-    if under and "extra_dirs" in crit:
-        out.append(f"{under}criteria.extra_dirs in {path} is read at the top of the file only — move it out "
-                   f"of files:")
+    for key in ("extra_dirs", "observations"):
+        if under and key in crit:
+            out.append(f"{under}criteria.{key} in {path} is read at the top of the file only — move it out "
+                       f"of files:")
     for block in ("criteria", "lint"):
         own = cfg.get(block) if isinstance(cfg.get(block), dict) else {}
         entries = own.get("exceptions") if isinstance(own.get("exceptions"), list) else []
         for n, e in enumerate(entries, 1):
+            if under and block == "lint":        # criteria.py says the same of its own entries
+                lacks = [k for k in LINT_EXCEPTION if not isinstance(e, dict) or e.get(k) in (None, "")]
+                if lacks:
+                    out.append(f"{under}lint.exceptions in {path}: entry {n} has no {', '.join(lacks)} — each one "
+                               f"is written {{ {', '.join(LINT_EXCEPTION)} }}")
             for field in ("node", "date"):
                 if isinstance(e, dict) and e.get(field) is not None and not isinstance(e[field], str):
                     out.append(f"{under}{block}.exceptions in {path}: entry {n} has `{field}` read as "

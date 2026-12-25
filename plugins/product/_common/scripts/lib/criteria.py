@@ -132,11 +132,13 @@ def config_faults(cfg, ids):
     severity = cfg.get("severity") or {}
     exceptions = cfg.get("exceptions") or []
     named = [("off", i) for i in cfg.get("off") or []] + [("severity", i) for i in severity] \
-        + [("exceptions", e.get("id") if isinstance(e, dict) else e) for e in exceptions]
+        + [("exceptions", e.get("id")) for e in exceptions if isinstance(e, dict)]
     lacking = [f"criteria.exceptions: the accepted place for `{e['id']}` has no `{k}` — each one gives "
                f"{', '.join(EXCEPTION)}"
                for e in exceptions if isinstance(e, dict) and str(e.get("id")) in ids
-               for k in EXCEPTION if e.get(k) in (None, "")]
+               for k in EXCEPTION if e.get(k) in (None, "")] \
+        + [f"criteria.exceptions: `{e}` is not an accepted place — each one gives {', '.join(EXCEPTION)}"
+           for e in exceptions if not isinstance(e, dict)]
     return [f"criteria.{key} names `{i}`, and no criterion has that id" for key, i in named if str(i) not in ids] \
         + lacking \
         + [f"criteria.severity gives `{i}` the grade `{g}` — it is {' or '.join(GRADES)}"

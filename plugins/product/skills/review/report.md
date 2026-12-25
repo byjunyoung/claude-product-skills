@@ -32,8 +32,8 @@ usability — blocking: N · warning: N · excepted: N · observations: N
 
 - Excepted findings and observations count towards neither grade. They are counted so nobody takes the page for clean.
 - A missing required state is blocking where the screen's type is settled and a warning where it is unclear, and is counted in the rules line.
-- A script's `note` never changes a count or the verdict. One case has no verdict at all: the section asked for is excluded by `pages.exclude_sections`, so nothing was audited — print that note in place of the verdict, never `PASS`.
-- A track that stopped on an error (settings that do not parse, a criteria file at fault) has no count: print the error line in its place and give no verdict, since half a review is not a pass.
+- A script's `note` never changes a count or the verdict.
+- **Two cases have no verdict.** The section asked for is excluded by `pages.exclude_sections`, so nothing was audited: print the script's note in its place, never `PASS`. Or a track stopped on an error (settings that do not parse, a criteria file at fault): it has no count, so print the error line in its place, since half a review is not a pass.
 - The verdict is about the sections in scope. Say in the header when that was less than the page.
 
 ## Language

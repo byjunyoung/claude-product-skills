@@ -75,6 +75,10 @@ check("the layer holding an exception list is found from every layer read",
 check("the spec is found before anything is judged",
       "qa.baseline.prd" in u and u.index("qa.baseline.prd") < u.index("## 3."))
 check("text is read with a tool that returns it, not from layer names", "`use_figma`" in u.split("## 3.")[0] and "characters" in u.split("## 3.")[0])
+check("the component script's own inputs are listed", all(f"const {k} =" in rules for k in ("MODE", "PAGE", "STAT")) and "see C-1" not in rules)
+check("an exception on a finding that covers several screens drops one screen", "several screens" in u.split("## 7.")[1])
+check("the proof says who judges, and what the seeded test covers", "A person judges" not in text("proof/README.md") and "each tag and grade" in text("proof/README.md"))
+check("both cases without a verdict are named together", "Two cases have no verdict" in r)
 check("a verdict on one track says so", "one track" in r)
 check("criteria about a change have a rule for a page with no before", "about a change" in u)
 seeded, expected = text("proof/seeded-page.md"), text("proof/expected.md")

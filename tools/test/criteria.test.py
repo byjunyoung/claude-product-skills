@@ -126,6 +126,10 @@ with tempfile.TemporaryDirectory() as tmp:
     write(cwd / "product.yaml", EXC % "{ id: grid-before-fill, node: 12:34, reason: r, date: '2026-12-25' }")
     r = proc("AbC")
     check("unquoted node id is refused", r.returncode == 4 and "quotes" in r.stderr and "Traceback" not in r.stderr, r.stderr)
+    write(cwd / "product.yaml", EXC % "way-out")
+    r = proc("AbC")
+    check("an exception that is only a rule's name is refused", r.returncode == 2 and "id, node, reason, date" in r.stderr
+          and len(r.stderr.splitlines()) == 1, r.stderr)
     for missing in ("reason", "date", "node"):
         entry = {"id": "grid-before-fill", "node": "'1:2'", "reason": "r", "date": "'2026-12-25'"}
         del entry[missing]

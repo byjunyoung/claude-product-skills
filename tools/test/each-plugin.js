@@ -2,7 +2,7 @@
 // side. A test file calls this once: it gets the scripts folder of the plugin under test (`fig`
 // unless AUDIT_PLUGIN names another) and, on the first run, registers one test that runs the same
 // file again for every other plugin carrying the script — so a copy is held to the tests of its
-// original, and a plugin without the script is passed over.
+// original, and one that has gone missing fails.
 //
 //   const { PLUGIN, SCRIPTS } = require("./each-plugin")(__filename, "audit-struct.js");
 const { test } = require("node:test");
@@ -18,7 +18,10 @@ module.exports = (file, script) => {
   const PLUGIN = process.env.AUDIT_PLUGIN || PLUGINS[0];
   if (!process.env.AUDIT_PLUGIN)
     for (const other of PLUGINS.slice(1)) {
-      if (!existsSync(join(scriptsOf(other), script))) continue;
+      if (!existsSync(join(scriptsOf(other), script))) {
+        test(`${other} has a copy of ${script}`, () => assert.fail(`${script} is not in ${scriptsOf(other)}`));
+        continue;
+      }
       test(`the same tests hold for ${other}'s copy of ${script}`, () => {
         const env = { ...process.env, AUDIT_PLUGIN: other };
         delete env.NODE_TEST_CONTEXT;                       // the child reports for itself, in plain text
