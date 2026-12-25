@@ -6,12 +6,12 @@ Every skill finishes its work with files in the project's folder and nothing con
 
 | Connection | Skills | With it | Without it |
 |---|---|---|---|
-| **Claude in Chrome** (`claude-in-chrome`) | `design` `review` `prototype` `code` `qa` `slides` `release-notes` | Claude opens the page, presses it, measures it and takes the pictures | *No browser connected*, below |
+| **Claude in Chrome** (`claude-in-chrome`) | `design` `review` `prototype` `code` `qa` `slides` `whats-new` | Claude opens the page, presses it, measures it and takes the pictures | *No browser connected*, below |
 | **Figma** (`figma`) | `design` `review` `prototype` `code` `qa` `slides` `wireframe` `prd` `task` | Designs are read and drawn where the team keeps them | An HTML file, or pictures: `design-source.md` |
-| **Notion** (`Notion`) | `prd` `task` `review` `design` `wireframe` `qa` `worklog` `release-notes` | Specs, tasks and release notes are kept in Notion | Markdown files in the folder |
-| **Slack** (`Slack`) | `prd` `task` `qa` `worklog` `release-notes` | A thread is read from its link; the log has the day's messages | The thread is pasted. The log says chat was not read |
+| **Notion** (`Notion`) | `prd` `task` `review` `design` `wireframe` `qa` `worklog` `whats-new` | Specs, tasks and what's new are kept in Notion | Markdown files in the folder |
+| **Slack** (`Slack`) | `prd` `task` `qa` `worklog` `whats-new` | A thread is read from its link; the log has the day's messages | The thread is pasted. The log says chat was not read |
 | **Google Calendar** (`Google_Calendar`) | `worklog` | The log has the day's meetings | The log says the calendar was not read |
-| **The `gh` command** (`gh`) | `task` `code` `prototype` `review` `qa` `worklog` `release-notes` | Tasks become issues; a pull request is opened | Tasks stay files. The branch is there, and the text of the pull request beside it |
+| **The `gh` command** (`gh`) | `task` `code` `prototype` `review` `qa` `worklog` `whats-new` | Tasks become issues; a pull request is opened | Tasks stay files. The branch is there, and the text of the pull request beside it |
 
 **Worth having first: the browser, and only that.** It is the one connection whose work nothing else does as well. The others are worth it where the team already keeps its work there, and not otherwise.
 

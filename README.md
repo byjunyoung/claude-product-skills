@@ -60,7 +60,7 @@ flowchart LR
     code --> qa["qa<br/>as designed,<br/>as accepted"]
     task --> qa
     qa -->|defects| task
-    qa --> notes["release-notes<br/>what changed,<br/>with a GIF of each"]
+    qa --> notes["whats-new<br/>what changed,<br/>with a GIF of each"]
 ```
 
 | Skill | What it does |
@@ -73,7 +73,7 @@ flowchart LR
 | `/product:prototype` | Turns a design into one page you can press and type into |
 | `/product:code` | Puts a design into your product's code, as a pull request (a proposed change) |
 | `/product:qa` | Checks a running build against its design and against the done conditions of its task, with a picture for every line |
-| `/product:release-notes` | Tells the people a release reaches what changed: where, for whom, what they have to do, and a GIF of the real screen for every change |
+| `/product:whats-new` | A short release note: tells the people a release reaches what changed: where, for whom, what they have to do, and a GIF of the real screen for every change |
 | `/product:slides` | Makes a presentation from a document or numbers, on your own template: in Figma Slides, or as an HTML file that prints to PDF |
 | `/product:worklog` | Writes one file a day of what moved and what was decided, and later turns a period of them into sentences for a self-review |
 
@@ -174,9 +174,9 @@ The browser is the one to add first. The rest are worth it only if your work is 
 | If you use | Which skills | With it | Without it |
 |---|---|---|---|
 | **Figma** (the `figma` plugin, from Anthropic's own marketplace) | `design` `review` `prototype` `code` `qa` `slides` `wireframe` `prd` `task` | Designs are read and drawn in Figma. Drawing needs an edit seat | An HTML file in your folder, or pictures |
-| **GitHub** (the `gh` command, logged in) | `task` `code` `prototype` `review` `qa` `worklog` `release-notes` | Tasks become issues, and code becomes a pull request | Tasks stay files. You get the branch, and the text for the pull request |
-| **Notion** | `prd` `task` `review` `design` `wireframe` `qa` `worklog` `release-notes` | Specs, tasks and release notes are kept there | Files in your folder |
-| **Slack** | `prd` `task` `qa` `worklog` `release-notes` | A thread is read from its link, and the log has the day's messages | You paste the thread. The log says chat was not read |
+| **GitHub** (the `gh` command, logged in) | `task` `code` `prototype` `review` `qa` `worklog` `whats-new` | Tasks become issues, and code becomes a pull request | Tasks stay files. You get the branch, and the text for the pull request |
+| **Notion** | `prd` `task` `review` `design` `wireframe` `qa` `worklog` `whats-new` | Specs, tasks and what's new are kept there | Files in your folder |
+| **Slack** | `prd` `task` `qa` `worklog` `whats-new` | A thread is read from its link, and the log has the day's messages | You paste the thread. The log says chat was not read |
 | **Google Calendar** | `worklog` | The log has the day's meetings | The log says the calendar was not read |
 
 One extra: with a Figma access token, `qa` can compare with an older version of a design. Without it, it uses the design as it is now and says so.
@@ -234,7 +234,7 @@ claude plugin uninstall pm@byjunyoung
 | `/fig:deck` | `/product:slides` |
 | `/pm:log` `/pm:log-review` | `/product:worklog` |
 | `/fig:setup` `/pm:setup` | Not needed: it runs on its defaults |
-| `/pm:release-notes` | `/product:release-notes`. Fewer settings, and nothing has to be connected |
+| `/pm:release-notes` | `/product:whats-new`. Fewer settings, and nothing has to be connected |
 | `/fig:handoff` `/fig:sync` `/fig:read` | Gone, with nothing in their place |
 
 `figma-conventions.yaml` and `pm-conventions.yaml` are no longer read, and each run says so while they are there. Hand them to Claude and ask it to move what you still need into `product.yaml`. Most of the names are the same. `task_tracker` is gone, `task` does its job.

@@ -11,7 +11,7 @@
     {
       "name": "product",
       "source": "./plugins/product",
-      "description": "Product work from the spec to the shipped screen: write the spec and its tasks, agree and draw screens, review the spec and the design together by measured rules and written criteria, make a prototype or a pull request, check the running build with evidence, write the release notes with a GIF of each change, make the slides, keep the log. Works with Figma, and without it. Opinionated defaults, so it runs with no setup; your team's differences go in one file.",
+      "description": "Product work from the spec to the shipped screen: write the spec and its tasks, agree and draw screens, review the spec and the design together by measured rules and written criteria, make a prototype or a pull request, check the running build with evidence, write what's new with a GIF of each change, make the slides, keep the log. Works with Figma, and without it. Opinionated defaults, so it runs with no setup; your team's differences go in one file.",
       "category": "design",
       "tags": [
         "figma",

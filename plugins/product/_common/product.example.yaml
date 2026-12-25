@@ -42,9 +42,9 @@
 # component_audit:
 #   body_offset: { left: 200, top: 64 }
 
-## --- Release notes --------------------------------------------------------------
+## --- What's new ----------------------------------------------------------------
 ## The Notion page the notes go under, read only with target: notion. null: asked.
-# release:
+# whats_new:
 #   page: "https://www.notion.so/Release-notes-0123456789abcdef0123456789abcdef"
 
 ## --- Outside references ---------------------------------------------------------

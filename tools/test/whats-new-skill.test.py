@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""What /product:release-notes promises: above all, that no entry goes without a GIF that moves."""
+"""What /product:whats-new promises: above all, that no entry goes without a GIF that moves."""
 import re, struct, subprocess, sys, tempfile
 from pathlib import Path
 from skill_docs import P, Skill
 
-k = Skill("release-notes")
+k = Skill("whats-new")
 k.common(["recording.md"])
 rec = k.docs.get("recording.md", "")
 k.check("a GIF is a condition, in the skill and in its settings", "**Every entry has a GIF" in k.text and "are not finished" in k.text)
 k.check("both ways of recording are there, and what comes when neither can", "browser.py" in rec and "`gif_creator`" in rec and "GIF missing:" in rec)
 k.check("writes are refused before a recording on a shared server", "Data handling" in rec and "writes are refused first" in rec)
 k.check("nothing is sent", not [t for t in k.tools() if re.search(r"send_message$|schedule", t)] and "Never sent" in k.text)
-quiet = [x for x in k.keys("release") if x not in k.all]
+quiet = [x for x in k.keys("whats_new") if x not in k.all]
 k.check("every setting is named", not quiet, str(quiet))
-k.check("three actions ship", len(k.block("release.actions")) == 3)
+k.check("three actions ship", len(k.block("whats_new.actions")) == 3)
 
-CHECK = P / "_common/scripts/lib/release-notes.py"
+CHECK = P / "_common/scripts/lib/whats-new.py"
 
 
 def gif(n):

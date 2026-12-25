@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Are these release notes finished? Every entry has its GIF, its four lines and one of the actions.
+"""Is this What's new finished? Every entry has its GIF, its four lines and one of the actions.
 
-    python3 release-notes.py <file.md> [--actions "Tell customers,Know it,None"]
+    python3 whats-new.py <file.md> [--actions "Tell customers,Know it,None"]
 
 An entry is a heading `### <number>. <title>` and what stands under it. Without --actions they are read
-from release.actions of the settings. Prints one line per problem; exit 1 with any, 0 with none.
+from whats_new.actions of the settings. Prints one line per problem; exit 1 with any, 0 with none.
 """
 import argparse
 import json
@@ -91,9 +91,9 @@ def main():
         r = subprocess.run([sys.executable, str(Path(__file__).with_name("resolve-config.py"))], capture_output=True, text=True)
         if r.returncode:
             sys.exit(r.stderr.strip() or "the settings cannot be read")
-        actions = (json.loads(r.stdout).get("release") or {}).get("actions") or []
+        actions = (json.loads(r.stdout).get("whats_new") or {}).get("actions") or []
     if not actions:
-        sys.exit("release.actions is empty: name what a reader may have to do")
+        sys.exit("whats_new.actions is empty: name what a reader may have to do")
     found, n = problems(path, actions)
     for p in found:
         print(p)

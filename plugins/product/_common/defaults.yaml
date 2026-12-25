@@ -804,12 +804,12 @@ qa:
                                # e.g. { kind: comment, value: "QA passed on {build} — {passed}/{lines} lines. {removed}" }
 
 # =============================================================================
-# Release notes
+# What's new
 # =============================================================================
 # Written for the people a release reaches. Every entry has a GIF of the real screen; no setting turns that off.
-release:
+whats_new:
   target: markdown             # markdown | notion. null asks
-  dir: "./docs/release-notes"  # one file per release, its GIFs in a folder beside it. null asks. With notion the
+  dir: "./docs/whats-new"  # one file per release, its GIFs in a folder beside it. null asks. With notion the
                                # file is written here first, and the page is made from it
   page: null                   # the Notion page the notes go under. null asks. Read only with target: notion
   actions: ["Tell customers", "Know it", "None"]   # what a reader has to do, one per entry, the most pressing

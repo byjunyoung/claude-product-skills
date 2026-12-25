@@ -4,7 +4,7 @@ Read by `SKILL.md`, step 4. One for each entry, of the running screen: the relea
 
 ## What it shows
 
-- **The change and nothing else.** Start one step before it, on the screen a person knows; do it; stay on the result for a second. `release.recording_seconds` is the shortest and the longest it may be
+- **The change and nothing else.** Start one step before it, on the screen a person knows; do it; stay on the result for a second. `whats_new.recording_seconds` is the shortest and the longest it may be
 - **One thing per GIF.** Two changes are two entries
 - What was there before is not shown. The line *What changes* says it
 - A window of about 1200 by 750, or as wide as a phone where that is where it is used. On a wide page a smaller window does more than a larger picture

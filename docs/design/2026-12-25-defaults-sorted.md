@@ -269,21 +269,23 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 | `release.channel` | `null` | retired | — | Not carried over: it served one team's channel, readers or timing |
 | `release.lead_time_hours` | `12` | retired | — | Not carried over: it served one team's channel, readers or timing |
 | `release.quiet_hours` | `null` | retired | — | Not carried over: it served one team's channel, readers or timing |
-| `release.notes.target` | `"markdown"` | retired | — | `release.target` now |
-| `release.target` | new | default | `"markdown"` | Author's decision, 2026-12-25: release notes came back in a lighter form |
-| `release.notes.dir` | `"./docs/release-notes"` | retired | — | `release.dir` now |
-| `release.dir` | new | default | `"./docs/release-notes"` | The old folder, one level up in the settings |
-| `release.page` | new | example | `null` | A document's location |
+| `release.notes.target` | `"markdown"` | retired | — | `whats_new.target` now |
+| `whats_new.target` | new | default | `"markdown"` | Author's decision, 2026-12-25: release notes came back in a lighter form |
+| `release.notes.dir` | `"./docs/release-notes"` | retired | — | `whats_new.dir` now |
+| `whats_new.dir` | new | default | `"./docs/whats-new"` | The folder has the name of the skill |
+| `whats_new.page` | new | example | `null` | A document's location |
 | `release.notes.section` | `"Release notes"` | retired | — | Not carried over: it served one team's channel, readers or timing |
 | `release.notes.voice` | `null` | retired | — | Not carried over: it served one team's channel, readers or timing |
-| `release.actions` | `["Tell customers", "Know it", "None"]` | default | `["Tell customers", "Know it", "None"]` | Author's decision, 2026-12-25: release notes came back in a lighter form |
+| `release.actions` | `["Tell customers", "Know it", "None"]` | retired | — | `whats_new.actions` now |
+| `whats_new.actions` | new | default | `["Tell customers", "Know it", "None"]` | Author's decision, 2026-12-25: release notes came back in a lighter form |
 | `release.customers_operate` | `false` | retired | — | Not carried over: it served one team's channel, readers or timing |
 | `release.audience` | `[]` | retired | — | Not carried over: it served one team's channel, readers or timing |
 | `release.cc` | `[]` | retired | — | Not carried over: it served one team's channel, readers or timing |
-| `release.forbidden_terms` | `["API", "server", "database", "field", "modal", "epic", "QA", "ticket"]` | default | `["API", "server", "database", "modal", "epic", "QA", "ticket"]` | As it was, without `field`, a word people use |
+| `release.forbidden_terms` | `["API", "server", "database", "field", "modal", "epic", "QA", "ticket"]` | retired | — | `whats_new.forbidden_terms` now |
+| `whats_new.forbidden_terms` | new | default | `["API", "server", "database", "modal", "epic", "QA", "ticket"]` | As it was, without `field`, a word people use |
 | `release.capture.dir` | `"~/Downloads/release-notes"` | retired | — | Not carried over: it served one team's channel, readers or timing |
-| `release.capture.seconds` | `[10, 17]` | retired | — | `release.recording_seconds` now |
-| `release.recording_seconds` | new | default | `[4, 17]` | A single press needs no ten seconds |
+| `release.capture.seconds` | `[10, 17]` | retired | — | `whats_new.recording_seconds` now |
+| `whats_new.recording_seconds` | new | default | `[4, 17]` | A single press needs no ten seconds |
 | `tools.frame_count_guard` | `20` | retired | — | Read only by the old `read` skill, which is not carried over |
 | `guide_source.type` | `"none"` | retired | — | Read only by the old `setup` skill, which is not carried over |
 | `guide_source.ref` | `null` | retired | — | Read only by the old `setup` skill, which is not carried over |

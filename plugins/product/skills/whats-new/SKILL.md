@@ -1,10 +1,10 @@
 ---
-name: release-notes
-description: Writes release notes for the people who use or run the product - per change, what is different, a GIF of the real screen, where it is, who it reaches and what they have to do - from finished tasks, a release notice or a list. Triggers - "/product:release-notes", "write the release notes", "announce this release", "what changed in this release", "릴리즈 노트 써줘", "배포 공지 정리해줘", "이번 배포 바뀐 점 알려줘".
+name: whats-new
+description: Writes a short What's new for the people who use or run the product - per change, what is different, a GIF of the real screen, where it is, who it reaches and what they have to do - from finished tasks, a release notice or a list. Triggers - "/product:whats-new", "write the what's new", "write the release notes", "announce this release", "릴리즈 노트 써줘", "배포 공지 정리해줘", "이번 배포 바뀐 점 알려줘".
 allowed-tools: AskUserQuestion, Bash, Read, Write, Edit, Glob, Grep, mcp__claude_ai_Notion__notion-fetch, mcp__claude_ai_Notion__notion-search, mcp__claude_ai_Notion__notion-create-pages, mcp__claude_ai_Notion__notion-create-file-upload, mcp__claude_ai_Slack__slack_read_thread, mcp__claude_ai_Slack__slack_send_message_draft, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__find, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__gif_creator
 ---
 
-# product:release-notes — a release, in the words of the people it reaches
+# product:whats-new — a release, in the words of the people it reaches
 
 **Part of a plugin.** The scripts this skill runs ship beside it under `${CLAUDE_PLUGIN_ROOT}`. If that path does not resolve, this file was installed on its own: stop and say the whole plugin is needed, rather than improvising what the scripts do.
 
@@ -20,7 +20,7 @@ A list of finished work names tickets. The people who use the product, or answer
 
 - What one person did in a day or a quarter → `/product:worklog`
 - Checking that the release does what it should → `/product:qa`, before this
-- A changelog for the developers who use a library. Its readers want the versions and the names of functions
+- The full record of a release: every version, every fix, or a changelog for the developers who use a library. This one is short on purpose, and holds only what somebody will meet on a screen
 
 ## Settings
 
@@ -30,11 +30,11 @@ A list of finished work names tickets. The people who use the product, or answer
 python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py
 ```
 
-A non-zero exit prints one line; show it and stop. `release.target` picks the place, `markdown` or `notion`; null asks. `release.dir` null asks as well.
+A non-zero exit prints one line; show it and stop. `whats_new.target` picks the place, `markdown` or `notion`; null asks. `whats_new.dir` null asks as well.
 
 ## Procedure
 
-**1. What is in it.** From the first of these that is there: what was handed over (a notice, a thread, a list), or the tasks whose status is in `task.done_statuses` and that changed since the last notes in `release.dir`, read by the calls of `${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/adapter.py --kind trackers --type <task.record.type> --role record`. Show the list, with what was left out as internal, and ask once whether it is right. The date, and whether it is out already, come from the request or are asked.
+**1. What is in it.** From the first of these that is there: what was handed over (a notice, a thread, a list), or the tasks whose status is in `task.done_statuses` and that changed since the last notes in `whats_new.dir`, read by the calls of `${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/adapter.py --kind trackers --type <task.record.type> --role record`. Show the list, with what was left out as internal, and ask once whether it is right. The date, and whether it is out already, come from the request or are asked.
 
 **2. The material**, for each change: the task with its done conditions, the spec entry, and the names of menus and buttons as the screen has them. A bug has no spec: its task or its thread is enough. **Where the task, the spec and the screen disagree, the running screen is what people will meet.** Follow it, and say so to the person.
 
@@ -47,12 +47,14 @@ A non-zero exit prints one line; show it and stop. `release.target` picks the pl
 **6. Write, then check:**
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/release-notes.py <file>
+python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/whats-new.py <file>
 ```
 
-It fails on an entry with no GIF, a file that is not there, a GIF that does not move, a line that is missing or a *To do* that is not one of `release.actions`. **The notes are finished when it passes**, wherever they end up. For `notion`, write and check the file first, then make the page from it.
+It fails on an entry with no GIF, a file that is not there, a GIF that does not move, a line that is missing or a *To do* that is not one of `whats_new.actions`. **The notes are finished when it passes**, wherever they end up. For `notion`, write and check the file first, then make the page from it.
 
 ## An entry
+
+The file opens with `# What's new in <product>`, in the language of the notes, and the date.
 
 ```
 ### 1. Turn online orders on and off for one shop
@@ -67,18 +69,18 @@ It fails on an entry with no GIF, a file that is not there, a GIF that does not 
 
 - **The title is the change, from the reader's side.** Not the feature's name, no ticket number
 - **What changes: two sentences at most**, only what is met on the screen, and what it was before. The rules stay in the spec
-- **To do is one of `release.actions`**, in their order, with the reason in a sentence. The first: a customer is blocked, or gets another result than yesterday, and has to hear it from somebody before they find out. The second: nobody is caught out, but the reader gets something new or will be asked about it. The third: nothing reaches them
+- **To do is one of `whats_new.actions`**, in their order, with the reason in a sentence. The first: a customer is blocked, or gets another result than yesterday, and has to hear it from somebody before they find out. The second: nobody is caught out, but the reader gets something new or will be asked about it. The third: nothing reaches them
 - Entries with the first action come first
 - The four labels are written in the language of the notes (`meta.language`), the same in every entry, and the settings' actions as they stand there
 - Work that nobody meets gets no entry. **A change with no screen of its own**, an email or a faster page, is shown where it is met: the email opened, the page loading. If there is truly nothing to see, it goes under one last heading, *Also changed*, a line each
-- None of `release.forbidden_terms`, except where the screen itself says the word
+- None of `whats_new.forbidden_terms`, except where the screen itself says the word
 - Before it is out the notes say what will change, afterwards what has changed
 
 ## Where it goes
 
-**`markdown`**: `{release.dir}/<date>-<product>.md`, and the GIFs in a folder of the same name beside it. One file per release.
+**`markdown`**: `{whats_new.dir}/<date>-<product>.md`, and the GIFs in a folder of the same name beside it. One file per release.
 
-**`notion`**: a page under `release.page`; null asks where. Each GIF is sent to the address that `notion-create-file-upload` gives, and placed where it stands in the file. Read the page back afterwards: every GIF is there, and none is a broken picture.
+**`notion`**: a page under `whats_new.page`; null asks where. Each GIF is sent to the address that `notion-create-file-upload` gives, and placed where it stands in the file. Read the page back afterwards: every GIF is there, and none is a broken picture.
 
 **A message about it**, only when asked: what changes in three to six lines, the entries with the first action on top, and where the notes are. It has to stand on its own, since many will read nothing else. In the reply, to be copied; or, where it answers a Slack thread and Slack is connected, as a draft in that thread after a go of its own. Never sent.
 
