@@ -3,6 +3,7 @@
 ## 0.5.0 — 2026-12-25
 
 - **Where tasks live is written once.** The three `task_tracker` settings are gone. They came from the time the design skills and the task skills were separate plugins and each had to be told where the tracker was; in one plugin they repeated what `task.record` and `task.mirror` already say, and two places for one fact drift apart. A `product.yaml` that still writes them is stopped with the setting named.
+- **The spec a design file is judged against keeps its own setting.** `qa.baseline.prd` stays, since nothing else can pair one design file with one spec, and `product.example.yaml` now shows it.
 
 ## 0.4.0 — 2026-12-25
 

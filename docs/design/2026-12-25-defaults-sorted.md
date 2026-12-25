@@ -10,8 +10,8 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 | `task.record.type` | `"markdown"` | default | `"markdown"` | Author's decision, 2026-12-25: a fresh install keeps plain files, which need no other tool connected; another backend is set in `product.yaml` |
 | `task.mirror.type` | `"none"` | default | `"none"` | Author's decision, 2026-12-25: a fresh install keeps plain files, which need no other tool connected; another backend is set in `product.yaml` |
 | `task.ticket.link_rows.record` | `"Change summary"` | default | `"Change summary"` | Author's decision, 2026-12-25: a fresh install keeps plain files, which need no other tool connected; another backend is set in `product.yaml` |
-| `qa.baseline.prd.type` | `"markdown"` | author decides | `"markdown"` | Kept for now. The spec's own location (`prd`) mostly answers this, but only this key can say, per design file, which spec that file is judged against. Keep it for that, or retire it and give `prd` a per-file form? |
-| `qa.baseline.prd.ref` | `null` | author decides | `null` | Kept for now. The spec's own location (`prd`) mostly answers this, but only this key can say, per design file, which spec that file is judged against. Keep it for that, or retire it and give `prd` a per-file form? |
+| `qa.baseline.prd.type` | `"markdown"` | default | `"markdown"` | Author's decision, 2026-12-25: kept. It is the only place that can say, per design file, which spec that file is judged against |
+| `qa.baseline.prd.ref` | `null` | example | `null` | Author's decision, 2026-12-25: kept. A document's location, written per design file under `files.<fileKey>`; null uses the spec `prd` points to |
 | `meta.profile` | `"default"` | default | `"default"` | A person's name; the neutral word stays |
 | `meta.language` | `"auto"` | default | `"auto"` | One person's language; `auto` follows whoever is talking |
 | `naming.frame` | `"{screen}-{state}"` | default | `"{screen}-{state}"` | The author's settings and the old default agree |

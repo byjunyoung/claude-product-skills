@@ -173,6 +173,9 @@
 #   baseline:
 ##     where past decisions are kept: a folder of task files, or a Notion database. null: not read
 #     tasks: { type: markdown, ref: "./decisions" }
+##     the spec a build is judged against, when it is not the one `prd` points to. Usually written
+##     per design file, under files.<fileKey> below. null for ref: the one prd points to
+#     prd: { type: markdown, ref: "./docs/prd/store-app.md" }
 #   close:
 ##     the mark that says QA is done: a comment, a label or a board column. null: none is left
 #     signal: { kind: label, value: "qa: passed" }
