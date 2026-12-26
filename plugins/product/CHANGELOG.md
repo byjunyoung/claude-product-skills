@@ -1,6 +1,6 @@
 # product
 
-## 1.1.0 — not released
+## 1.1.0 — 2026-12-26
 
 - **`/product:research` takes a user research study from its decision to its report.** Nothing here covered what a spec rests on: who the users are and what goes wrong for them. It begins with the decision, and chooses from a pool of methods, `methods/`, where each file says what the method cannot answer. A survey asked for reasons is told so before it is written. The pool goes from interviews and visits to a trial of a device that somebody steers by hand, and has methods for when there is no time to meet anybody
 - It writes the guide, the sheet, the questionnaire and the consent text, and turns notes into a report. The report's script takes quotes and counts from the records themselves, so one person who said a thing four times is one person, and it refuses a finding with nothing seen behind it, a share from a handful of people, an empty *What this cannot say*, and a name
