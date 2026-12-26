@@ -34,7 +34,7 @@ The names are `task.ticket.sections`, and the rows `task.ticket.link_rows`; a nu
 - **The summary is a boundary**: what is in, what is out, and which ticket has it. Where the title says it all, write nothing
 - **A task's own done conditions are not the contract.** They are what its holder has to produce: the entry updated, the states drawn, this slice built
 - **`task.ticket.done_defaults` are a start.** Name the target, *the repeat-booking entry gains its rule for closed rooms*, or drop the line. Every undecided item of the record gets a line. At least one has to be specific to this task; where none is, ask what it produces
-- The spec row carries the entry's name, not only its address. The design link goes in exactly as it was given
+- The spec row carries the entry's name, not only its address. **A spec that is a file**: its address on the host where it is committed and the readers of the ticket can open it, else its name and path as plain text, and the preview says that nobody can open it from the ticket. The design link goes in exactly as it was given
 - No line points at the parent, where the tracker shows it anyway
 
 ## 4. Preview and go

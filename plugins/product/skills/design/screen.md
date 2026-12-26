@@ -23,6 +23,7 @@ return { createdNodeIds: [clone.id], removed: stub && stub.id }
 - **A stub's name and place are kept exactly.** Arrows were drawn to that name. For a new screen, take the screen part of the name from the one it came from
 - **Name the colour mode on the clone** (`setMode` in `repair-ops.js`, in a call of its own) where the page it came from had set one. Off that page the screen falls back to the default, dark on light
 - The clone brings its source's typed colours too: `bind.md`
+- **A layer moved from a row into a column, or back, keeps its `FILL`**, which now works along the other side, and can shrink to nothing. Set its width and height for the new parent, and read them back
 
 ## 2. Follow how this file arranges things
 
@@ -43,7 +44,7 @@ How a row or a card is built here is on the pattern page: `naming.pattern_page_p
 
 **The spec** is looked up as `/product:review` does it: the start of section 2 in `${CLAUDE_PLUGIN_ROOT}/skills/review/usability.md`. `spec_url`, when given, comes before that. If there is none, ask for a source or note that there is none.
 
-Then the file's own words for the same kind of message, then the running product. **What nothing gives is marked as having no source**, in the preview and in the report. Names of people and contact details are always made up, and look it.
+Then the file's own words for the same kind of message, then the running product. **A spec in another language than the screens** gives the meaning, and the screens keep their language: a word the file or the product already has is taken from there, and the rest is your translation, listed as such to be confirmed. **What nothing gives is marked as having no source**, in the preview and in the report. Names of people and contact details are always made up, and look it.
 
 ## 4. What is not decided is pinned, not left blank
 

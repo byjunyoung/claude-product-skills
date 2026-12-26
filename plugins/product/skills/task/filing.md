@@ -20,7 +20,7 @@ A new parent is its own preview and go. It is **named for the work**, one featur
 
 ## Labels
 
-From two places, and the preview says which: the settings (`task.ticket.default_labels`, the mapped project and priority), and the rule document. A label the tracker does not have is **reported, never created**.
+From two places, and the preview says which: the settings (`task.ticket.default_labels`, the mapped project and priority), and the rule document. A label the tracker does not have is **reported, never created**. **A parent's priority**: as this project's earlier parents have it. With none to go by, the one its tasks share; where they differ, none, and the preview says so.
 
 ## Create
 

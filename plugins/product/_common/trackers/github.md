@@ -202,7 +202,8 @@ the names `contract.sections` gives, and the writer leaves every section it does
 for byte — so a heading invented by this call outlives all of it, sitting beside the real ones.
 Where the tracker has an issue template for parents, its headings are the ones to start from.
 
-The issue **type** is not a CLI flag — it is a GraphQL mutation, and it must be set or the
+A repository under a personal account has no issue types: skip this call, and the preview says so.
+In an organization the issue **type** is not a CLI flag — it is a GraphQL mutation, and it must be set or the
 item shows up untyped on the board:
 
 ```bash
