@@ -48,6 +48,7 @@ claude plugin install product@byjunyoung
 
 ```mermaid
 flowchart LR
+    research["research<br/>사람들이 무엇을<br/>왜 하는지"] --> prd
     prd["prd<br/>기획서"] --> wireframe["wireframe<br/>방향을 글로<br/>먼저 맞춤"]
     wireframe --> design["design<br/>화면"]
     prd --> review["review<br/>기획서와 디자인을<br/>함께 검수"]
@@ -55,6 +56,7 @@ flowchart LR
     review -->|고칠 것| design
     review -->|고칠 일감| task["task<br/>누가 무엇을,<br/>언제 끝난 것인지"]
     prd --> task
+    research --> task
     review --> prototype["prototype<br/>눌러 보는 화면"]
     review --> code["code<br/>풀 리퀘스트"]
     code --> qa["qa<br/>시안대로인지,<br/>약속대로인지"]
@@ -65,6 +67,7 @@ flowchart LR
 
 | 스킬 | 하는 일 |
 |---|---|
+| `/product:research` | 사용자 조사를 설계해 보고서까지 이어 갑니다. 질문에 맞는 방법을 고르고(인터뷰, 관찰, 사용성 테스트, 기록 세기, 아무도 못 만날 때는 있는 자료 읽기) 인터뷰 질문지나 설문을 만듭니다. 조사하고 온 메모를 주면 본 것과 해석을 나눠 정리합니다. 사람을 만나는 일은 직접 합니다 |
 | `/product:prd` | 가진 자료로 기획서를 씁니다. 빈 곳마다 답을 제안하고, 다 쓴 뒤 모순과 빠진 경우를 점검합니다 |
 | `/product:task` | 요청, 대화, 검토에서 나온 지적을 일감으로 만듭니다. 완료 조건을 붙이고, 트래커가 있으면 올립니다 |
 | `/product:wireframe` | 화면의 모양과 동작을 질문 하나씩으로 맞춥니다. 글로 그린 거친 그림을 함께 보여 줍니다. 아무것도 쓰지 않습니다 |

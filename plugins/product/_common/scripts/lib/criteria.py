@@ -43,28 +43,36 @@ Loader.add_constructor("tag:yaml.org,2002:timestamp", yaml.SafeLoader.construct_
 
 
 def config(file_key=None):
+    """(the merged settings, the files they came from)."""
     r = subprocess.run([sys.executable, str(HERE / "resolve-config.py"), *([file_key] if file_key else [])],
                        capture_output=True, encoding="utf-8")
     sys.stderr.write(r.stderr)               # on success too: it may say an old file is no longer read
     if r.returncode:
         sys.exit(r.returncode)
     cfg = json.loads(r.stdout)
-    return cfg.get("criteria") or {}, cfg["meta"]["layers"]
+    return cfg, cfg["meta"]["layers"]
 
 
-def extra_dirs(cfg, layers):
-    """The folders of extra_dirs, from the directory of the strongest layer that writes the key —
+def block(cfg, *path):
+    """The settings under a path of keys, {} where nothing is written there."""
+    for k in path:
+        cfg = (cfg or {}).get(k)
+    return cfg or {}
+
+
+def extra_dirs(cfg, layers, *path):
+    """The folders of extra_dirs under a path of keys, from the directory of the strongest layer that writes the key —
     a list is replaced whole, so that layer named all of them."""
-    dirs = cfg.get("extra_dirs") or []
+    dirs = block(cfg, *path).get("extra_dirs") or []
     if not dirs:
         return []
     named_in = next(p for p in reversed(layers)
-                    if "extra_dirs" in ((yaml.load(Path(p).read_text(encoding="utf-8"), Loader) or {}).get("criteria") or {}))
+                    if "extra_dirs" in block(yaml.load(Path(p).read_text(encoding="utf-8"), Loader), *path))
     return [Path(named_in).parent / Path(str(d)).expanduser() for d in dirs]
 
 
-def parse(path):
-    """(the criterion, its text), or why the frontmatter does not parse."""
+def parse(path, sections=SECTIONS):
+    """(the entries and sections of the file, its text), or why the frontmatter does not parse."""
     try:
         text = path.read_text(encoding="utf-8-sig")
         head, body = re.match(r"---\n(.*?)\n---\n(.*)", text, re.S).groups()
@@ -79,8 +87,8 @@ def parse(path):
         return "write each entry as `name: value`"
     parts = re.split(r"^## (.+)$", body, flags=re.M)
     for title, content in zip(parts[1::2], parts[2::2]):
-        if title.strip() in SECTIONS:
-            c[SECTIONS[title.strip()]] = content.strip()
+        if title.strip() in sections:
+            c[sections[title.strip()]] = content.strip()
     return c, text
 
 
@@ -153,8 +161,9 @@ def main():
     args = ap.parse_args()
     locale = (args.locale or "").split("-")[0].lower() or None
 
-    cfg, layers = config(args.file_key)
-    found, faults = load([SHIPPED, *extra_dirs(cfg, layers)], args.check)
+    merged, layers = config(args.file_key)
+    cfg = block(merged, "criteria")
+    found, faults = load([SHIPPED, *extra_dirs(merged, layers, "criteria")], args.check)
     if faults:
         print("\n".join(faults), file=sys.stdout if args.check else sys.stderr)
         sys.exit(1)

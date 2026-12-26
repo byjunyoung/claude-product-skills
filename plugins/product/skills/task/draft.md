@@ -13,6 +13,7 @@ At once, without asking. No source: ask which kind it is.
 - **A chat thread**: the whole of it, parent and replies. The calls are in the adapter for the tool the link belongs to: `adapter.py --kind sources --type slack --role chat`. Where it cannot be read, ask for the text to be pasted; the row keeps the link
 - **A page**: its body. **A design link or pasted text**: as given
 - **A finding of `/product:review`**: below
+- **An action from a `/product:research` report**: the theme's sentence and its counts are the background, the action is the goal, and the source row carries the report's path with the theme's id (`T1`). A reading marked as Claude's carries `task.labels.assumption`. Nothing is taken from the records
 
 ### A review finding
 

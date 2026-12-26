@@ -48,6 +48,7 @@ They are named for the stages of the work, and each finds what the one before it
 
 ```mermaid
 flowchart LR
+    research["research<br/>what people do,<br/>and why"] --> prd
     prd["prd<br/>the spec"] --> wireframe["wireframe<br/>agree the direction<br/>in text"]
     wireframe --> design["design<br/>the screens"]
     prd --> review["review<br/>the spec and the design,<br/>together"]
@@ -55,6 +56,7 @@ flowchart LR
     review -->|repairs| design
     review -->|what has to change| task["task<br/>who does what,<br/>done when"]
     prd --> task
+    research --> task
     review --> prototype["prototype<br/>a page you can press"]
     review --> code["code<br/>a pull request"]
     code --> qa["qa<br/>as designed,<br/>as accepted"]
@@ -65,6 +67,7 @@ flowchart LR
 
 | Skill | What it does |
 |---|---|
+| `/product:research` | Plans a user research study and carries it to its report: which of its methods fit the question (talking, watching, testing, counting, or reading what is there when you can meet nobody), the interview guide or the survey, and later your notes sorted into what was seen and what it means. Meeting people stays with you |
 | `/product:prd` | Writes the spec from whatever you have, offers an answer for every gap, and checks the result for contradictions and missing cases |
 | `/product:task` | Turns a request, a thread or a finding into a task, with its done conditions, and files it in your tracker if you have one |
 | `/product:wireframe` | Agrees how a screen should look and work, one question at a time, with rough pictures in text. Writes nothing |
