@@ -10,7 +10,7 @@
 
 **Spec:** on branch `worktree-local-first-design`, `docs/design/2026-10-18-skill-review.md`: S5 handoff order (~155-166), S15 (~268-284), D4 (~336-350). 3d's *Gated* list (`docs/superpowers/plans/2026-10-19-phase3d-official-skills-and-seams.md:15-19`).
 
-**Probe record:** the owner's checklist `~/Documents/XYZ/fig_실측_1020/20261020_fig-pm_개편_실측_체크리스트.md`, table 「기록」, run 2026-10-20 on a Full seat (XYZ, pro) with fig 3.31.0. Facts below are from it and from main `1c5e552`.
+**Probe record:** the owner's internal checklist, table 「기록」, run 2026-10-20 on a Full seat (pro) with fig 3.31.0. Facts below are from it and from main `1c5e552`.
 
 ## What the probes settled
 
