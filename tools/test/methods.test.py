@@ -77,7 +77,14 @@ with tempfile.TemporaryDirectory() as tmp:
     pool = json.loads(r.stdout)["methods"] if r.returncode == 0 else []
     shipped = [m["id"] for m in pool]
     check("runs with no settings", r.returncode == 0, r.stderr)
-    check("the first four are there", {"interview", "field-observation", "log-analysis", "survey"} <= set(shipped), shipped)
+    want = {"interview", "field-observation", "contextual-inquiry", "diary-study", "stakeholder-interview", "desk-research",
+            "past-research", "participatory-design", "focus-group", "concept-test", "desirability-study", "competitive-analysis",
+            "task-analysis", "card-sorting", "tree-test", "usability-test", "unmoderated-test", "expert-review",
+            "accessibility-evaluation", "eye-tracking", "survey", "log-analysis", "ab-test", "benchmark", "feedback-analysis",
+            "field-trial", "wizard-of-oz"}
+    check("every method of the design is there, and no other", set(shipped) == want, want ^ set(shipped))
+    check("only a method that meets nobody is Claude's to carry out",
+          all(not m["meets_users"] for m in pool if m["run_by"] == "claude"))
     check("each says what it is good for, what it cannot answer, and where its file is",
           pool and all(m["good_for"] and m["cannot"] and Path(m["file"]).is_file() for m in pool))
     check("the pool has a method that shows and one that tells",

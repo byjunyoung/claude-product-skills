@@ -2,7 +2,7 @@
 
 A research method is a way of finding something out: an interview, a visit, the records of use. Each one is a file in this folder, and `/product:research` designs a study by choosing from them. The question picks the method.
 
-**The pool is not finished.** It has the methods whose files are here. The skill says so when a question needs one that is not.
+**What a file rests on.** The pages under `source` were opened on the date beside them, and a number carries the link it came from. Advice without a link is this plugin's own reading of them.
 
 ## What is in a file
 

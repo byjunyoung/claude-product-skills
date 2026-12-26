@@ -1,6 +1,6 @@
 # `/product:research`: a pool of methods, and studies designed from it
 
-Status: approved by the author on 2026-12-26. Steps 1, 2 and 4 of *Order of work* are built. Step 4 was
+Status: approved by the author on 2026-12-26. Steps 1 to 4 of *Order of work* are built. Step 4 was
 taken before step 3, by the author's choice: the first runs showed that choosing a method is close to
 what is had without the skill, so what comes after the choice is worth more. The runs are in
 `plugins/product/skills/research/proof/`. Where a detail here and the skill differ, the skill is right.

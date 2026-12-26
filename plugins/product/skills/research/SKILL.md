@@ -21,7 +21,7 @@ allowed-tools: AskUserQuestion, Read, Write, Edit, Bash, Glob, Grep
 | [`themes.md`](themes.md) | Themes, what speaks against them, the reading, what to do | at step 6 |
 | [`report.md`](report.md) | The report, and what goes on from it | at step 7 |
 
-**Come in anywhere.** With a study plan, start at 4. With notes, start at 5, once the decision they serve is known: if nothing says it, ask that one thing. **Open the notes file by file, never the whole folder at once: `who.csv`, the list of who is who, stays closed.** **Asked for a guide or a survey with no plan**, do steps 1 to 3 in short first: settle what it decides, say in two or three sentences whether that method can, and make it if the person still wants it. The field itself is for people. Claude carries out only the methods whose file says `run_by: claude`.
+**Come in anywhere.** With a study plan, start at 4. With notes, start at 5, once the decision they serve is known: if nothing says it, ask that one thing. **Open the notes file by file, never the whole folder at once: `who.csv`, the list of who is who, stays closed.** **Asked for a guide or a survey with no plan**, do steps 1 to 3 in short first: settle what it decides, say in two or three sentences whether that method can, and make it if the person still wants it. The field itself is for people. Claude carries out only the methods whose file says `run_by: claude`, and when one of those is chosen it does so, with what the person gives it, and goes on to step 5.
 
 ## When to invoke
 
@@ -79,14 +79,14 @@ It lists every method with what it is good for and what it cannot answer, as `re
 
 1. For each question, **drop every method whose *Cannot answer* covers it.**
 2. Read the files of the two to four that are left and most likely, `file` in the list, and only those. Drop what the time, the access or the people do not allow, and say what that costs.
-3. **From the rest recommend a pair**: one that shows what people do, and one that tells why. Say how the first feeds the second, such as whom to invite and which step to ask about.
+3. **From the rest recommend a pair**: one that shows what people do, and one that tells why. A third needs a question of its own; a bigger pool is no reason for a bigger study. Say how the first feeds the second, such as whom to invite and which step to ask about.
 4. Where there is room for one only, take the one that the decision leans on, and say what will then not be known.
 
 **If the person came with a method**, hold it against their question like any other. Where it does not fit, say what it will give, what it will not, and what would, before making anything. Then let them choose. Their method stays on the list: it may be all there is time for, and it is their study.
 
 **Nothing in the pool fits**: say so, and name what kind of method would. A method from outside the pool may be suggested, marked *not in the pool*, with where it was read about.
 
-**What would happen if it were changed** is answered by none of the methods that look at today. Say so under *not known*, and never let the plan sound as if it covered that.
+**What would happen if it were changed** is answered by none of the methods that look at today; only by trying the change, such as with an `ab-test` or a `field-trial`. Without one, say so under *not known*, and never let the plan sound as if it covered that.
 
 **Numbers.** How many people, how long, how many replies: from the method's file with its condition, or marked as an estimate for this plan, with what would change it. Never a bare number that sounds like a rule.
 

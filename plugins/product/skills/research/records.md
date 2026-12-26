@@ -25,7 +25,9 @@ Never into a record: not of the person, not of others they mention, no contact, 
 ## Methods that Claude carries out
 
 - **`log-analysis`**: one row for each query, the counts under *seen*, with dates and filter. A rate never without its count
-- **Documents and pages**: a row for each fact, with the address and the day it was opened under *at*. Only what was opened itself. One source only: write *unconfirmed*
+- **`expert-review`**: a row for each finding, with the screen and the picture under *at* and what is there under *seen*. What it would do to somebody goes under *taken to mean*
+- **`feedback-analysis`**: a row for each message used, with its date and source under *at*. Messages and people are counted apart
+- **Documents and pages**, for `desk-research`, `past-research` and `competitive-analysis`: a row for each fact, with the address and the day it was opened under *at*. Only what was opened itself. One source only: write *unconfirmed*
 
 ## Before going on
 
