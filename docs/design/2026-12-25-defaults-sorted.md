@@ -256,6 +256,8 @@ Every setting of the two old plugins, `fig` and `pm`, and what became of it in `
 | `criteria.observations` | new | default | `"./review-observations.md"` | A review that keeps nothing cannot notice the same thing three times; a file in the project needs no setup |
 | `criteria.exceptions` | new | default | `[]` | An accepted place belongs to one design file, so none ships; it is accepted only under `files.<fileKey>` and refused at the top level |
 | `research.dir` | new | example | `null` | Where a person keeps their studies is theirs to say |
+| `research.categories` | new | default | `[safety, defect, gap, structure, strength]` | Holds for any product, and has a place for what is good |
+| `research.priority` | new | default | `[now, next, look into separately]` | Three groups that need no tracker |
 | `research.methods.off` | new | default | `[]` | The whole pool is open until a team switches a method off |
 | `research.methods.extra_dirs` | new | default | `[]` | A team's own methods sit in a folder it names |
 | `files` | `{}` | example | `null` | File keys, and under them document ids and node ids |

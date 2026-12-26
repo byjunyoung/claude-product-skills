@@ -343,6 +343,10 @@ prd:
 research:
   dir: null                  # the folder studies are kept in, one folder each, and the first place looked in for
                              # what is known already. null: asked once, offering the current folder
+  categories: [safety, defect, gap, structure, strength]   # what a finding can be: somebody may be hurt; it is
+                             # broken; something is missing or poor; it lies in how the thing is set up; it works and
+                             # should stay. Write your own; keep one for what is good
+  priority: [now, next, look into separately]              # the groups actions are sorted into, first to last
   methods:
     off: []                  # ids that are never recommended, e.g. [survey]. Empty or null: the whole pool
     extra_dirs: []           # folders of your own methods, in the same format, found from the folder of the file

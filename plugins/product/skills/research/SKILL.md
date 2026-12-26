@@ -1,7 +1,7 @@
 ---
 name: research
-description: Designs a user research study - starts from the decision it has to serve, turns it into questions, and chooses the methods from a written pool, saying what each can and cannot answer, what was not chosen and what will still not be known. Stops at the study plan. Triggers - "/product:research", "plan user research", "which research method", "how do we find out why users", "리서치 설계해줘", "사용자 조사 계획", "어떤 조사 방법이 맞아", "인터뷰를 할까 설문을 할까".
-allowed-tools: AskUserQuestion, Read, Write, Bash, Glob, Grep
+description: Takes a user research study from the decision it serves to its report - chooses the methods from a written pool, writes the interview guide, observation sheet or survey, sorts the notes you bring back into what was seen and what it means, and builds a report. Triggers - "/product:research", "plan user research", "which research method", "write an interview guide", "make sense of these notes", "리서치 설계해줘", "어떤 조사 방법이 맞아", "인터뷰 질문지 만들어줘", "설문 만들어줘", "인터뷰 정리해줘", "리서치 보고서".
+allowed-tools: AskUserQuestion, Read, Write, Edit, Bash, Glob, Grep
 ---
 
 # product:research — the question picks the method
@@ -10,12 +10,24 @@ allowed-tools: AskUserQuestion, Read, Write, Bash, Glob, Grep
 
 **Part of a plugin.** The scripts and the methods this skill reads ship beside it under `${CLAUDE_PLUGIN_ROOT}`. If that path does not resolve, this file was installed on its own — stop and say the plugin itself is needed.
 
-**It ends at the study plan.** The guide, the sheet, the reading of what came back and the report are not part of it yet. Say so if they are asked for, and offer the plan.
+```
+1 decision → 2 questions → 3 method → 4 kit → (the field) → 5 records → 6 themes and reading → 7 report
+```
+
+| Document | Holds | Read |
+|---|---|---|
+| [`kit.md`](kit.md) | Guide, sheet, questionnaire, consent, invitation | at step 4 |
+| [`records.md`](records.md) | Notes into records: what was seen, what it is taken to mean | at step 5 |
+| [`themes.md`](themes.md) | Themes, what speaks against them, the reading, what to do | at step 6 |
+| [`report.md`](report.md) | The report, and what goes on from it | at step 7 |
+
+**Come in anywhere.** With a study plan, start at 4. With notes, start at 5, once the decision they serve is known: if nothing says it, ask that one thing. **Asked for a guide or a survey with no plan**, do steps 1 to 3 in short first: settle what it decides, say in two or three sentences whether that method can, and make it if the person still wants it. The field itself is for people. Claude carries out only the methods whose file says `run_by: claude`.
 
 ## When to invoke
 
 - "plan user research", "which method should we use", "should we do interviews or a survey"
 - Something is known to go wrong and nobody knows why
+- A guide, a sheet or a survey is needed, or notes have come back and nobody has read them together
 - A spec is about to rest on a guess about its users
 
 ## When NOT to invoke
@@ -27,7 +39,7 @@ allowed-tools: AskUserQuestion, Read, Write, Bash, Glob, Grep
 ## Inputs
 
 - `decision` (asked for if missing): what will be decided with this, by whom, by when
-- `material` (optional): earlier studies, a spec, numbers, a thread
+- `material` (optional): earlier studies, a spec, numbers, a thread, notes from the field
 - Limits, as far as they are known: time, who can be reached, what is recorded
 
 ## 1. The decision
@@ -92,16 +104,17 @@ It lists every method with what it is good for and what it cannot answer, as `re
 [need]        what the person has to provide: access, permission, names
 ```
 
-One screen or two, not four. A part that has one thing to say is one line; a fact is said in one part and not repeated in the next. The detail of the method, the days and the questions goes into `study.md`, not here. If they asked for something this skill does not make yet, say it just above the question.
+One screen or two, not four. A part that has one thing to say is one line; a fact is said in one part and not repeated in the next. The detail of the method, the days and the questions goes into `study.md`, not here.
 
 Then ask which way to go: the pair, one of the two, or something else, with the recommendation first. One question.
 
-**The person chooses. Then write `study.md`** with what was chosen, in `{research.dir}/{YYYY-MM-DD}-{name}/`. With `research.dir` not set, ask where once the choice is made, offering the current folder. The name is short, lowercase, hyphenated. A file that is there already is shown before it is changed.
+**The person chooses. Then write `study.md`** with what was chosen, in `{research.dir}/{YYYY-MM-DD}-{name}/`. With `research.dir` not set, ask where once the choice is made, offering the current folder. The name is short, lowercase, hyphenated. A file that is there already is shown before it is changed. Then go on to the kit, `kit.md`, without asking again.
 
 ## Personal data
 
-- The plan holds no names. People are described by what they did: *left at payment in the last month*
-- In a folder that git tracks, say so when the plan is written, before anybody puts a record beside it: a record of a person does not belong in a repository
+- People are `P1`, `P2`, sites `S1`, `S2`, described by what they did: *left at payment in the last month*. Who is who stands in `who.csv` and nowhere else, and is not opened to read notes
+- In a folder that git tracks, say so when the plan is written, before any record is made, and offer to have the folder ignored: a record of a person does not belong in a repository
+- Records are not copied to a document tool, a chat or a ticket. The report may be, by the person
 
 ## Connections
 
@@ -110,5 +123,6 @@ Then ask which way to go: the pair, one of the two, or something else, with the 
 ## Constraints
 
 - **Claude never stands in for a participant.** An answer it made up is not data, and is not offered as a quick substitute
-- No percentage is promised from a handful of people
+- **What the notes say is reported, not what was hoped for.** Asked to make something the main finding that the notes do not carry, say so and show what they carry
+- No percentage from a handful of people
 - Nobody is written to. An invitation is drafted if asked for, and the person sends it
