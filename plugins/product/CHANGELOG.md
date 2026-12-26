@@ -1,5 +1,12 @@
 # product
 
+## 1.2.1 — 2026-12-26
+
+Gaps found by writing for real, to a design file and a tracker, with 1.2.0.
+
+- `/product:task` says how groups are headed in a ticket, what priority a parent takes, and what stands in the links when the spec is a file on your computer. On a personal GitHub account it no longer asks for an issue type, which only organizations have
+- `/product:design` says what to do when the spec and the screens are in different languages, and that a layer moved from a row into a column needs its size set again
+
 ## 1.2.0 — 2026-12-26
 
 - **`prd`, `wireframe`, `design`, `prototype`, `review` and `task` are shorter, by about a fifth together.** Tried blind on one brief, Claude without any skill wrote, drew and cut the work as well as with them. So the parts that explained how to do good work are gone. What stays is what it cannot know: this author's rules, the settings, the scripts, and the order of writing to Figma, Notion and a tracker. No command and no setting changed

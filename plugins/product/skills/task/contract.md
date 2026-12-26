@@ -84,7 +84,7 @@ TEXT
 
 Groups are `### {name}` inside it. The links stay where the record has them. A record in another tool: its adapter's *line under a heading*.
 
-**Into a ticket**: read its body, replace only the contract's sections and leave every other byte as it is. Missing ones go where the template has them, or else where the order of `task.contract.sections` puts them. The links section gets the rows of `task.contract.link_rows` that have a value.
+**Into a ticket**: read its body, replace only the contract's sections and leave every other byte as it is. Missing ones go where the template has them, or else where the order of `task.contract.sections` puts them. The links section gets the rows of `task.contract.link_rows` that have a value. Groups are headed one level below the section they stand in, `#### {name}` under a `###`; where the ticket has groups already, theirs is followed.
 
 **A record that has a contract from before the tracker** moves it, each line with its tick, and the ticket's address takes its place in the record.
 
