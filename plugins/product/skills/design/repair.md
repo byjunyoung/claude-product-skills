@@ -2,7 +2,7 @@
 
 One row for every tag `/product:review` can print, and what the usability track finds. The functions are in `${CLAUDE_PLUGIN_ROOT}/_common/scripts/`: `repair-ops.js` unless another file is named.
 
-Before planning, read the finding's node again. A review is a picture of a moment: the layer may have been moved, renamed or deleted since. If it has gone, say so and take the finding off the list.
+Before planning, read the finding's node again: the layer may have been moved, renamed or deleted since. If it has gone, say so and take the finding off the list.
 
 | Finding | What repairs it | What the person decides |
 |---|---|---|
@@ -34,8 +34,4 @@ Before planning, read the finding's node again. A review is a picture of a momen
 - `setProperty` takes the name as the review prints it. The full key has an `#id` after the name; when two properties share a name, `propertiesOf(id)` lists both.
 - `rename` on a screen also renames the arrows, labels and state lines that carry its name, and lists them. Where two screens had the same name, no arrow says which it meant: those come back in `lines`, unchanged, and the person says whose they are. `spread` moves only what covers something.
 
-## What is not a repair
-
-- **Repairing one finding by breaking another rule.** Review again after the write, as every run does.
-- **A finding the person wants to keep.** Leave the layer alone and say that `/product:review` records it as an exception, with a reason.
-- **Anything beside the finding.** Something else that looks wrong is mentioned, not repaired.
+**A finding the person wants to keep** is not repaired. Leave the layer alone and say that `/product:review` records it as an exception, with a reason.

@@ -68,7 +68,7 @@ Settle here **how closely to follow the template**. It is a menu, not a deck, so
 6. Use the catalog's builders. Where none fits, cut the content to the nearest one or split the slide
 7. Check each batch by `check.md` before the next, and look at the first one with the person if they are there
 
-**7. Finish.** Put the slides in order (append each to the row, in the final order), bind the named styles with `applyTextStyles`, delete the samples and upload frames noted earlier, and run all of `check.md`, wording included.
+**7. Finish.** Put the slides in order (append each to the row, in the final order), bind the named styles with `applyTextStyles`, delete the samples and upload frames noted earlier, and run all of `check.md`, wording included, then `${CLAUDE_PLUGIN_ROOT}/_common/hand-over.md`: every number on a slide against its source.
 
 ## Ends with
 

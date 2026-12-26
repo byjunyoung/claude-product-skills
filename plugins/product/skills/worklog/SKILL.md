@@ -63,4 +63,6 @@ The rest are named where they are used.
 
 ## Ends with
 
+The file is gone through by `${CLAUDE_PLUGIN_ROOT}/_common/hand-over.md` first: counts, dates and names against the sources.
+
 A few lines: the file, how many items went in, what was filled for earlier days, each source that was skipped and why, and anything read incompletely. For a scheduled run this is the only trace it leaves, so it has to be enough to understand a bad day from.

@@ -15,7 +15,8 @@ rules = (P / "_common/verification.md").read_text(encoding="utf-8")
 
 quiet = [x for x in k.keys("qa") if x not in k.all]
 k.check("every qa setting is named", not quiet, str(quiet))
-k.check("no hand-over line is looked for", "hand-over" not in k.all and "handover" not in k.all)
+# _common/hand-over.md is the last check of every skill, not a line in the design that says it is ready
+k.check("no hand-over line is looked for", "hand-over" not in k.all.replace("_common/hand-over.md", "") and "handover" not in k.all)
 k.check("a number from the live file is marked", "live file" in designed and "image" in designed)
 k.check("closing waits for the report to be read, then asks", -1 < report.find("read the report") < report.find("(go / changes)"))
 k.check("a discomfort is judged by the criteria", "criteria.py" in k.all and "usability" in report)

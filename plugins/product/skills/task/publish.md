@@ -1,17 +1,16 @@
 # publish — a record into a ticket
 
-The ticket carries **a summary and links, not a copy of the record**. Two copies means one is edited and they drift. The one part that starts here is the contract, which has a document of its own.
+The ticket carries **a summary and links, not a copy of the record**. Only the contract starts here, and it has a document of its own.
 
 ## 1. Read
 
-Both adapters first, then the record: its properties and its body, whose change summary and links are what the questions start from. The design link is under `task.design_heading`; where no section has that heading, use the one that holds the link and say which.
+Both adapters first, then the record, properties and body. The design link is under `task.design_heading`; where no section has that heading, use the one that holds the link and say which.
 
-- Its project has no entry in `task.label_map.project`: stop. This project is not filed, and a guessed label is harder to find than a missing ticket
-- The link property is empty: a new ticket. Filled: *Updating a ticket*, below
+The link property is empty: a new ticket. Filled: *Updating a ticket*, below.
 
 ## 2. Ask once
 
-One grouped question for what is still missing, and never for what the record or the spec already says: the summary where the title does not settle it, what changed, the spec and design links, other links, and the milestone where *Milestone* in `filing.md` says to ask.
+One grouped question for what is still missing: the summary where the title does not settle it, what changed, the spec and design links, other links, and the milestone where *Milestone* in `filing.md` says to ask.
 
 **No setting of a ticket is left blank without a reason.** Type, labels, priority, person, milestone, parent, column, dates: each from the record, then from how this project's recent tickets of the same kind are filled, then from this question. Where the record and the project's habit disagree about the person, show both. A tracker that takes one person and a record with several: ask which.
 
@@ -30,11 +29,11 @@ The parent: `filing.md`.
 
 The names are `task.ticket.sections`, and the rows `task.ticket.link_rows`; a null one is dropped, and so is a row with no value. At `task.contract.level: task` the contract's sections (`contract.md`) stand in place of `done`.
 
-**With a template, the template is the skeleton**: its headings, in its order. Fill what a slot maps to, and leave the rest with the template's own hints, named in the preview. Add no heading it does not have.
+**With a template, the template is the skeleton**. Fill what a slot maps to, and leave the rest with the template's own hints, named in the preview. Add no heading it does not have.
 
-- **The summary is a boundary, not the title again.** What is in, what is out, and which ticket has it. Where the title says it all, write nothing
+- **The summary is a boundary**: what is in, what is out, and which ticket has it. Where the title says it all, write nothing
 - **A task's own done conditions are not the contract.** They are what its holder has to produce: the entry updated, the states drawn, this slice built
-- **`task.ticket.done_defaults` are a start, never the finished line.** Name the target, *the repeat-booking entry gains its rule for closed rooms*, or drop the line. Every undecided item of the record gets a line. At least one has to be specific to this task; where none is, ask what it produces
+- **`task.ticket.done_defaults` are a start.** Name the target, *the repeat-booking entry gains its rule for closed rooms*, or drop the line. Every undecided item of the record gets a line. At least one has to be specific to this task; where none is, ask what it produces
 - The spec row carries the entry's name, not only its address. The design link goes in exactly as it was given
 - No line points at the parent, where the tracker shows it anyway
 
@@ -60,7 +59,7 @@ A task filed before its requirement exists is a **placeholder**: the contract's 
 
 ## 5. After the go, nothing new
 
-If something has to change while writing, preview that and ask again.
+What has to change while writing is previewed again.
 
 ## 6. Write
 
@@ -69,7 +68,7 @@ If something has to change while writing, preview that and ask again.
 - The spec link, only if it is new: `set-link --key spec` for a file; elsewhere the property the record already has for it, and with none a line under `task.design_heading`
 - The change summary, only if it is new: one dated line under what is there
 
-The done conditions are not copied back. They are in the ticket.
+The done conditions are not copied back.
 
 **Report**: the ticket, its parent, where the contract is or that it is still to be written, and what went into the record.
 

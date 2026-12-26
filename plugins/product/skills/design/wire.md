@@ -26,7 +26,7 @@ Uses `${CLAUDE_PLUGIN_ROOT}/_common/scripts/arrow-build.js`: the CFG line, the w
 | The same, but the result is one frame several flows share | One dashed arrow, from one of them |
 | Two states of one screen | A state line |
 
-- **Several states of one screen going to the same place: one arrow, from the main one.** The others are in the flow through their state lines. A fan of arrows into one point tells nobody anything
+- **Several states of one screen going to the same place: one arrow, from the main one.** The others are in the flow through their state lines
 - **One control leading to three or more places: one trunk, one label on it**, and an arrow to each
 - Label with the words on the button, read from the screen. A guess is marked in the preview
 - Solid, dashed and heads carry the meaning. Colour does not: there is one, `arrows.color`
@@ -42,7 +42,7 @@ The preview: `source --> target │ label │ solid or dashed │ new, moved or 
 - Two arrows between the same screens, one each way, are one arrow with two heads if they mean the same, or kept apart if not
 - A branch with a label needs `arrows.trunk_to_target_min` between the trunk and the screen, or the label covers the head: move the screen if it is less
 - A label sits on the part of the line only its own arrow uses, clear of the head; on a line coming down into a screen, in the band `arrows.label.offset_from_target` above it. If the review says it covers something, in this order: onto its own branch; to the first corner; send that arrow out of another side; for a short arrow, just above the line. Smaller type is last
-- **As many arrows in a call as can safely be run again.** Read what is there before making more: two lines of one name confuse every later redraw
+- **As many arrows in a call as can safely be run again.** Read what is there before making more, so that no two lines have one name
 
 ## State lines
 

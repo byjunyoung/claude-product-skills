@@ -78,6 +78,7 @@ What has to be prepared before a wait goes first. Under the table: where the evi
 - **One task, its report, the person's answer**, then the next task. "Just do it" answers the question it was said to. It does not reach past the end of this task
 - *Needs a request* is asked for at the start, so the answer can still come. One request for all such lines: the line, what is needed, why the screen cannot make it, whether to put it back. The person sends it, or says who gets it after seeing it whole. No password in it. Unanswered when the report is written: the line is *not verified*, for that reason
 - **A line behind a defect**, a form whose button does nothing: open it another way (an address, the page's own function), say so on each such line, and let a line that would pass be *conditional* on that defect
+- **A press that is lost.** Where the page changes by itself, or draws again while somebody types or presses, press the same control some twenty times at the usual speed: each one counts, once. A double press on a control that saves makes one record
 - Reported defects first, then *run now*, then *needs a person*
 - **Notes as you go**: the line, what was done step by step, what was seen with its values, the verdict, each evidence file and what it shows. A verdict that changes keeps its first one and the reason
 
@@ -85,7 +86,7 @@ What has to be prepared before a wait goes first. Under the table: where the evi
 
 ## 4. Report, then closing
 
-By `report.md`. **The verdict rests on the lines and the defects.** Usability findings stand beside it under their own heading. One whose criterion is graded `blocking` makes a pass one with conditions.
+By `report.md`, and `${CLAUDE_PLUGIN_ROOT}/_common/hand-over.md` before it is shown. **The verdict rests on the lines and the defects.** Usability findings stand beside it under their own heading. One whose criterion is graded `blocking` makes a pass one with conditions.
 
 ## Ends with
 

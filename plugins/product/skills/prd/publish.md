@@ -1,10 +1,10 @@
 # Writing it
 
-Read once the preview is ready. Nothing here happens before the go to it.
+Nothing here happens before the go to the preview.
 
 ## markdown
 
-Files go to `prd.markdown.dir` (null: ask). File names come from the script, so every skill arrives at the same one:
+Files go to `prd.markdown.dir` (null: ask). File names come from the script:
 
 ```bash
 python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/markdown-tracker.py slug "{product}"
@@ -18,18 +18,18 @@ domain              {dir}/{product}/index.md      every section but the entries,
                     {dir}/{product}/{domain}.md   that domain's entries
 ```
 
-With `prd.markdown.front_matter` on, a file starts with `title`, `product`, `domain` (domain files only) and `updated`. There is no `status`: a file holds many entries, each with its own. **`product` is how the other skills tell two specs apart**, so write it even where only one exists.
+With `prd.markdown.front_matter` on, a file starts with `title`, `product`, `domain` (domain files only) and `updated`. There is no `status`: each entry has its own. **`product` is how the other skills tell two specs apart**, so write it even where only one exists.
 
 A file that is there already is edited, not written over: only the parts in the preview change.
 
-**Linked tasks**, where `task.record.type` is `markdown`: list the records with `markdown-tracker.py list --dir {task.record.ref}`, keep those whose `project` is this product, and write `- [{title}]({path from this file}) — {status}`, under the line `<!-- made from {task.record.ref}; edits below are replaced -->`. It is part of the preview, since it replaces what stands there. With any other record, leave the section as it is.
+**Linked tasks**, where `task.record.type` is `markdown`: list the records with `markdown-tracker.py list --dir {task.record.ref}`, keep those whose `project` is this product, and write `- [{title}]({path from this file}) — {status}`, under the line `<!-- made from {task.record.ref}; edits below are replaced -->`. It is part of the preview. With any other record, leave the section as it is.
 
 ## git
 
 The same files, then a branch and, with `prd.git.open_pr` on, a pull request.
 
 - The branch is `prd.git.branch_prefix` and the product's file name, from the up-to-date default branch. **If it exists, go on with it** rather than making a second one
-- Commit the spec's files and nothing else. What else has changed in the folder is not yours: leave it and say so
+- Commit the spec's files and nothing else. Leave what else has changed in the folder, and say so
 - The commit, the push and the pull request are in the preview, with the request's title and text. Never push to the default branch
 - Until it is merged, other people's sessions do not have it. Say that in the report
 
@@ -44,7 +44,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/_common/trackers/notion.md` first, *Things that bite
 - Column widths to start from: a user group's table 180 / 540; the behaviour table 200 / 180 / 140 / 200
 - **Read it back**, since a success is reported even where nothing changed
 
-**Then make it findable.** No other skill can guess which page a spec is on. Its place is `qa.baseline.prd`: show the lines and offer to add them to `./product.yaml`:
+**Then make it findable**, since no other skill can guess which page a spec is on: show these lines and offer to add them to `./product.yaml` (`qa.baseline.prd`):
 
 ```yaml
 qa:
