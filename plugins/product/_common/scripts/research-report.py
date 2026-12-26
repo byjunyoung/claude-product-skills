@@ -26,16 +26,19 @@ ideas, and no theme can count it. A `|` inside a cell is written `\\|`.
 
 report.json
 {
-  "labels": {...},                  # optional: any heading or word of LABELS, in the team's language
+  "labels": {...},                  # optional: any heading or word of LABELS, and any category, priority,
+                                    # effect, effort or method, in the team's language
   "title": "…", "kicker": "…",
   "decision": {"what": "…", "by": "…", "when": "…"},
   "answer": ["three to five sentences"],
-  "method": [["label", "text"]], "not_chosen": ["method — why"],
+  "method": [["label", "text"]], "not_chosen": ["method — why"],        # not_chosen is left out where nobody knows
   "categories": ["…"], "priority": ["now", …],        # copied from the settings research.categories, research.priority
   "themes": [{"id": "T1", "says": "a sentence that could be false", "category": "…",
               "records": ["P1-01"], "against": ["P5-01"],                 # against: [] says that it was looked for
               "reading": {"text": "…", "by": "person" | "claude"},
               "pictures": [{"file": "…", "caption": "…", "cleared": true}]}],   # cleared: the person said it may be shown
+  "expected": [{"says": "what somebody was sure of", "records": ["P1-09"], "found": "what the records say about it"}],
+                                    # optional: a finding that was hoped for and is not carried
   "ideas": ["P5-03"],
   "actions": [{"when": "now", "do": "…", "effect": "high", "effort": "low", "themes": ["T1"]}],
   "limits": [{"cannot": "…", "would": "what would answer it"}]
@@ -66,7 +69,7 @@ LABELS = {
     "other": "other source", "others": "other sources", "record": "record", "records": "records",
     "when_at": "At", "seen": "Seen", "against": "Against it", "no_against": "Looked for, none found", "reading": "What it is taken to mean",
     "person": "settled with the team", "claude": "read by Claude, not yet settled",
-    "do": "Action", "effect": "Effect", "effort": "Effort", "rests": "Rests on",
+    "expected": "Expected, and not carried by the records", "do": "Action", "effect": "Effect", "effort": "Effort", "rests": "Rests on",
     "cannot": "Not known", "would": "What would answer it",
     "ideas_note": "Interpretations with nothing seen behind them. They count for no finding.",
 }
@@ -184,11 +187,11 @@ def check(d, sources, rows, who, bad, warn):
             bad.append(f"action {n}: `{a.get('when')}` is not in priority")
         if not a.get("themes") or set(a["themes"]) - ids:
             bad.append(f"action {n}: rests on {', '.join(sorted(set(a.get('themes') or []) - ids)) or 'no theme'}, and no theme has that id")
-    for i in d.get("ideas") or []:
-        if i not in rows:
-            bad.append(f"ideas: `{i}` is in no record")
+    for at, ids_ in [("ideas", d.get("ideas") or [])] + [("expected", x.get("records") or []) for x in d.get("expected") or []]:
+        bad.extend(f"{at}: `{i}` is in no record" for i in ids_ if i not in rows)
 
-    used = {i for t in themes for i in (t.get("records") or []) + (t.get("against") or [])} | set(d.get("ideas") or [])
+    used = {i for t in themes for i in (t.get("records") or []) + (t.get("against") or [])} | set(d.get("ideas") or []) \
+        | {i for x in d.get("expected") or [] for i in x.get("records") or []}
     texts = [x for x in strings(d, "") if not x[0].endswith(".file")]
     texts += [(f"record {i}", f"{rows[i]['seen']} {rows[i]['means']}") for i in sorted(used) if i in rows]
     texts += [(f"the head of records/{c}.md", " ".join(h.values())) for c, h in sources.items()]
@@ -212,11 +215,12 @@ def count(ids, L):
 def build(d, sources, rows, base, warn):
     L = {**LABELS, **(d.get("labels") or {})}
     E = lambda t: html.escape(str(t if t is not None else ""), quote=True)
+    W = lambda t: E(L.get(t, t))           # a word of the settings, as the team says it
     ul = lambda xs: '<ul class="tight">' + "".join(f"<li>{E(x)}</li>" for x in xs) + "</ul>" if xs else f'<p class="note">{E(L["none"])}</p>'
     table = lambda head, body: ("<table><thead><tr>" + "".join(f"<th>{E(L[h])}</th>" for h in head) + "</tr></thead><tbody>"
                                 + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in body) + "</tbody></table>"
                                 ) if body else f'<p class="note">{E(L["none"])}</p>'
-    ref = lambda i: f'<a href="#{E(i)}">{E(i)}</a>'
+    ref = lambda i: f'<a href="#{E(i)}" style="white-space:nowrap">{E(i)}</a>'
 
     def quoted(ids):
         return '<ul class="tight">' + "".join(f'<li>{E(rows[i]["seen"])} <span class="fn">{ref(i)}</span></li>' for i in ids) + "</ul>"
@@ -241,23 +245,26 @@ def build(d, sources, rows, base, warn):
               + "".join(f'<p class="lead">{E(s)}</p>' for s in d["answer"]))]
     parts.append((2, '<table class="kv"><tbody>' + "".join(f"<tr><th>{E(k)}</th><td>{E(v)}</td></tr>" for k, v in d.get("method") or []) + "</tbody></table>"
                   + table(("source", "kind", "method", "date", "notes"),
-                          [(E(c), E(h.get("kind")), E(h.get("method")), E(h.get("date")), sum(r["code"] == c for r in rows.values())) for c, h in sources.items()])
-                  + f'<h3 style="margin-top:16px">{E(L["not_chosen"])}</h3>{ul(d.get("not_chosen"))}'))
+                          [(E(c), E(h.get("kind")), W(h.get("method")), E(h.get("date")), sum(r["code"] == c for r in rows.values())) for c, h in sources.items()])
+                  + (f'<h3 style="margin-top:16px">{E(L["not_chosen"])}</h3>{ul(d["not_chosen"])}' if d.get("not_chosen") else "")))
     found = []
     for t in d["themes"]:
         ag = quoted(t["against"]) if t["against"] else f'<p class="note">{E(L["no_against"])}</p>'
         found.append(f'<div class="defect" id="{E(t["id"])}"><h3>{E(t["id"])} · {E(t["says"])}</h3>'
-                     f'<p class="note"><span class="b muted">{E(t["category"])}</span> {E(count(t["records"], L))}</p><table class="kv"><tbody>'
+                     f'<p class="note"><span class="b muted">{W(t["category"])}</span> {E(count(t["records"], L))}</p><table class="kv"><tbody>'
                      f'<tr><th>{E(L["seen"])}</th><td>{quoted(t["records"])}</td></tr><tr><th>{E(L["against"])}</th><td>{ag}</td></tr>'
                      f'<tr><th>{E(L["reading"])}</th><td>{E(t["reading"]["text"])} <span class="fn">{E(L[t["reading"]["by"]])}</span></td></tr>'
                      f'</tbody></table>{pictures(t)}</div>')
+    for n, x in enumerate(d.get("expected") or []):
+        found.append(("" if n else f'<h3 style="margin-top:18px">{E(L["expected"])}</h3>')
+                     + f'<div class="defect"><h3>{E(x["says"])}</h3><p>{E(x["found"])}</p>{quoted(x.get("records") or [])}</div>')
     parts.append((3, "".join(found)))
-    parts.append((4, "".join(f'<h3 style="margin-top:14px">{E(w)}</h3>' + table(("do", "effect", "effort", "rests"),
-                  [(E(a["do"]), E(a.get("effect")), E(a.get("effort")), " ".join(ref(i) for i in a["themes"])) for a in d.get("actions") or [] if a["when"] == w])
+    parts.append((4, "".join(f'<h3 style="margin-top:14px">{W(w)}</h3>' + table(("do", "effect", "effort", "rests"),
+                  [(E(a["do"]), W(a.get("effect")), W(a.get("effort")), " ".join(ref(i) for i in a["themes"])) for a in d.get("actions") or [] if a["when"] == w])
                   for w in d.get("priority") or [])))
     parts.append((5, table(("cannot", "would"), [(E(x["cannot"]), E(x.get("would"))) for x in d["limits"]])))
     parts.append((6, f'<p class="note">{E(L["ideas_note"])}</p>' + ul([f'{rows[i]["means"] or rows[i]["seen"]} ({i})' for i in d.get("ideas") or []])))
-    cited = [i for i in rows if any(i in t["records"] + t["against"] for t in d["themes"])]
+    cited = [i for i in rows if any(i in t["records"] + t["against"] for t in d["themes"]) or any(i in (x.get("records") or []) for x in d.get("expected") or [])]
     parts.append((7, table(("record", "when_at", "seen", "reading"), [(f'<span id="{E(i)}">{E(i)}</span>', E(rows[i]["at"]), E(rows[i]["seen"]), E(rows[i]["means"])) for i in cited])))
     nav = "".join(f'<a href="#s{n}">{n} {E(L[f"s{n}"])}</a>' for n, _ in parts)
     body = "".join(f'<section id="s{n}"><h2><i>{n}</i>{E(L[f"s{n}"])}</h2>{b}</section>' for n, b in parts)

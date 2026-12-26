@@ -12,11 +12,11 @@ What was handed over is not changed and not deleted. A record is a new file.
 | Example | *pressed back twice, then closed the page* | *was not sure that the choice had been kept* |
 
 - **One thing in each row.** Two acts are two rows
-- **A quote is word for word, in quotation marks, or it is not a quote.** Mend nothing in it. A name inside one becomes `[name]`
+- **A quote is word for word, in quotation marks, or it is not a quote.** Mend nothing in it. In a language the readers do not share it stays as it was said, with a translation after it in brackets, outside the quotation marks. A name inside one becomes `[name]`
 - *Seemed annoyed*, *feels*, *does not like* belong on the right. If nothing on the left stands behind it, the left stays empty and the row is an idea. Do not make up an act to go with it
 - What the note-taker wrote as their own thought stays theirs: put it on the right, not in the person's mouth
 - **Keep what does not fit the question.** It gets a row like the rest
-- Not legible, or two ways to read it: ask, or leave it out and say so
+- Not legible, or two ways to read it, a date that cannot be right among them: ask, or leave it out and say so
 
 ## Names
 

@@ -68,6 +68,17 @@ with tempfile.TemporaryDirectory() as t:
     r, page = build(lambda d: d["themes"][0].update(against=[]))
     check("nothing against is said to have been looked for", "Looked for, none found" in page)
 
+    exp = {"says": "It is the deposit", "records": ["P1-02"], "found": "Nobody left over it"}
+    r, page = build(lambda d: d.update(expected=[exp]))
+    check("what was expected and not found is shown with its rows, apart from the findings",
+          r.returncode == 0 and page.find("It is the deposit") > page.find("The step assumes") and page.count('href="#P1-02"') == 2, r.stderr)
+    check("no such part where nothing was expected", "Expected, and not carried" not in build()[1])
+    r, page = build(lambda d: d.pop("not_chosen"))
+    check("what was not chosen is left out where nobody knows it", r.returncode == 0 and "Not chosen" not in page, r.stderr)
+
+    r, page = build(lambda d: d.update(labels={"gap": "빠진 것", "now": "지금", "high": "높음"}))
+    check("a category, a priority and a grade are shown in the team's words", all(w in page for w in ("빠진 것", "지금", "높음")), r.stderr)
+
     def refused(label, word, change):
         r, page = build(change)
         check(label, r.returncode == 1 and word in r.stderr and not page and "Traceback" not in r.stderr, r.stderr)
@@ -79,6 +90,7 @@ with tempfile.TemporaryDirectory() as t:
     refused("a theme with no record", "T1", lambda d: d["themes"][0].update(records=[]))
     refused("no limits", "limits", lambda d: d.update(limits=[]))
     refused("a share from a handful of people", "T1", lambda d: d["themes"][0].update(says="60% of users leave to ask"))
+    refused("an expected finding resting on no record there is", "P9-01", lambda d: d.update(expected=[{**exp, "records": ["P9-01"]}]))
     refused("a category that is not in the list", "misc", lambda d: d["themes"][0].update(category="misc"))
     refused("an action on no theme there is", "T9", lambda d: d["actions"][0].update(themes=["T9"]))
     refused("a priority that is not in the list", "someday", lambda d: d["actions"][0].update(when="someday"))

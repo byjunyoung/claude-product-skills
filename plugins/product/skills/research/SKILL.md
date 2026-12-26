@@ -21,7 +21,7 @@ allowed-tools: AskUserQuestion, Read, Write, Edit, Bash, Glob, Grep
 | [`themes.md`](themes.md) | Themes, what speaks against them, the reading, what to do | at step 6 |
 | [`report.md`](report.md) | The report, and what goes on from it | at step 7 |
 
-**Come in anywhere.** With a study plan, start at 4. With notes, start at 5, once the decision they serve is known: if nothing says it, ask that one thing. **Asked for a guide or a survey with no plan**, do steps 1 to 3 in short first: settle what it decides, say in two or three sentences whether that method can, and make it if the person still wants it. The field itself is for people. Claude carries out only the methods whose file says `run_by: claude`.
+**Come in anywhere.** With a study plan, start at 4. With notes, start at 5, once the decision they serve is known: if nothing says it, ask that one thing. **Open the notes file by file, never the whole folder at once: `who.csv`, the list of who is who, stays closed.** **Asked for a guide or a survey with no plan**, do steps 1 to 3 in short first: settle what it decides, say in two or three sentences whether that method can, and make it if the person still wants it. The field itself is for people. Claude carries out only the methods whose file says `run_by: claude`.
 
 ## When to invoke
 

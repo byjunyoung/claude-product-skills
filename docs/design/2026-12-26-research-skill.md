@@ -1,8 +1,9 @@
 # `/product:research`: a pool of methods, and studies designed from it
 
-Status: approved by the author on 2026-12-26. Steps 1 and 2 of *Order of work* are built; the plan is
-`docs/superpowers/plans/2026-12-26-research-step1-choosing.md`, and the runs are in
-`plugins/product/skills/research/proof/`.
+Status: approved by the author on 2026-12-26. Steps 1, 2 and 4 of *Order of work* are built. Step 4 was
+taken before step 3, by the author's choice: the first runs showed that choosing a method is close to
+what is had without the skill, so what comes after the choice is worth more. The runs are in
+`plugins/product/skills/research/proof/`. Where a detail here and the skill differ, the skill is right.
 
 Lines marked **(decided)** are the author's own choices from the 2026-12-26 conversation. Lines
 marked **(call)** were made by the drafting agent; each is cheap to change, and they are listed
