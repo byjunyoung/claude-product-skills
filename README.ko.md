@@ -48,6 +48,7 @@ claude plugin install product@byjunyoung
 
 ```mermaid
 flowchart LR
+    research["research<br/>사람들이 무엇을<br/>왜 하는지"] --> prd
     prd["prd<br/>기획서"] --> wireframe["wireframe<br/>방향을 글로<br/>먼저 맞춤"]
     wireframe --> design["design<br/>화면"]
     prd --> review["review<br/>기획서와 디자인을<br/>함께 검수"]
@@ -55,6 +56,7 @@ flowchart LR
     review -->|고칠 것| design
     review -->|고칠 일감| task["task<br/>누가 무엇을,<br/>언제 끝난 것인지"]
     prd --> task
+    research --> task
     review --> prototype["prototype<br/>눌러 보는 화면"]
     review --> code["code<br/>풀 리퀘스트"]
     code --> qa["qa<br/>시안대로인지,<br/>약속대로인지"]

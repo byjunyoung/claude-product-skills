@@ -52,6 +52,7 @@ A null setting skips what it governs. Say what was skipped.
 **2. Gather.** Ask once what to start from, offering the places switched on in `sources` (`design`, `repo`, `docs`, `chat`). Read what comes back at once, without asking. A chat thread is read with the calls of the adapter for `sources.chat_type`. Look for what exists before making anything: earlier specs, research, personas, domains. One failed search is not "nothing there". Then:
 
 - `prd.notion.reference_docs`, where set, are read for tone and format
+- **A report of `/product:research` is evidence, not a decision.** A theme goes in as its sentence with its counts and the report's path. A reading marked as Claude's carries `prd.assumption_label`, and what stands under what the study cannot say stays open. Its records are not opened or copied
 - **A wireframe agreed in this conversation is settled material.** Its decision table goes in as decided, not asked again
 - **Domains**: as many as `prd.domains.range`, not overlapping. A spec of one feature has the one domain it belongs to. With `prd.domains.align_with_design` on and a design file at hand, they follow its pages, and the file wins over the count
 

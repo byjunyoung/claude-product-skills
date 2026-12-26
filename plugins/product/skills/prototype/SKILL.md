@@ -18,6 +18,7 @@ One HTML file that opens on a double click. It looks close to the design, and be
 ## When to invoke
 
 - The way a screen or a flow behaves has to be felt, shown or tried by somebody
+- A usability test of `/product:research` needs something to press. What its tasks touch has to work; the rest may be still
 
 ## When NOT to invoke
 

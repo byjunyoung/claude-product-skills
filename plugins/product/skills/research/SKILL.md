@@ -61,7 +61,7 @@ Turn the decision into the few things that have to be known for it. **Two to fou
 | *why* or *how many* | a reason, or an amount |
 | *does* or *says* | what people do, or what they think and remember |
 
-Then look for what is known already, before planning to find it out: `research.dir` and `prd.precedent.archive_dir` (`python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py` prints the settings), the spec, what the person gave. A question that is answered there is closed, with its source. What was searched and not found is said.
+Then look for what is known already, before planning to find it out: `research.dir` and `prd.precedent.archive_dir` (`python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py` prints the settings), the spec, what the person gave. A question that is answered there is closed, with its source. What was searched and not found is said, and so is that there was nowhere to search.
 
 A question about the business rather than its users, such as what a fee brings in, belongs here when the decision turns on it.
 
@@ -78,7 +78,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/methods.py
 It lists every method with what it is good for and what it cannot answer, as `research.methods.off` and `research.methods.extra_dirs` leave the pool. A non-zero exit prints what is wrong: show it and stop.
 
 1. For each question, **drop every method whose *Cannot answer* covers it.**
-2. Read the files of the two to four that are left and most likely, `file` in the list, and only those. Drop what the time, the access or the people do not allow, and say what that costs.
+2. Read the files of the two to four that are left and most likely, in all and not for each question, `file` in the list, and only those. Drop what the time, the access or the people do not allow, and say what that costs. Access that nobody has mentioned is not refused: recommend it, say that it is not known, and say what to do without it.
 3. **From the rest recommend a pair**: one that shows what people do, and one that tells why. A third needs a question of its own; a bigger pool is no reason for a bigger study. Say how the first feeds the second, such as whom to invite and which step to ask about.
 4. Where there is room for one only, take the one that the decision leans on, and say what will then not be known.
 
@@ -88,7 +88,7 @@ It lists every method with what it is good for and what it cannot answer, as `re
 
 **What would happen if it were changed** is answered by none of the methods that look at today; only by trying the change, such as with an `ab-test` or a `field-trial`. Without one, say so under *not known*, and never let the plan sound as if it covered that.
 
-**Numbers.** How many people, how long, how many replies: from the method's file with its condition, or marked as an estimate for this plan, with what would change it. Never a bare number that sounds like a rule.
+**Numbers.** How many people, how long, how many replies: from the method's file with its condition, or marked as an estimate for this plan, with what would change it. Where the file says that its sources give none, the message says so too: *no source gives a number for this; 20 is my estimate*. Never a bare number that sounds like a rule.
 
 ## What to show
 

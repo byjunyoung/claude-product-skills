@@ -48,6 +48,7 @@ They are named for the stages of the work, and each finds what the one before it
 
 ```mermaid
 flowchart LR
+    research["research<br/>what people do,<br/>and why"] --> prd
     prd["prd<br/>the spec"] --> wireframe["wireframe<br/>agree the direction<br/>in text"]
     wireframe --> design["design<br/>the screens"]
     prd --> review["review<br/>the spec and the design,<br/>together"]
@@ -55,6 +56,7 @@ flowchart LR
     review -->|repairs| design
     review -->|what has to change| task["task<br/>who does what,<br/>done when"]
     prd --> task
+    research --> task
     review --> prototype["prototype<br/>a page you can press"]
     review --> code["code<br/>a pull request"]
     code --> qa["qa<br/>as designed,<br/>as accepted"]
