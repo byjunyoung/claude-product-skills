@@ -8,7 +8,7 @@ allowed-tools: Agent, AskUserQuestion, Read, Write, Edit, Bash, mcp__claude_ai_N
 
 **Part of a plugin.** The scripts this skill runs ship beside it under `${CLAUDE_PLUGIN_ROOT}`. If that path does not resolve, this file was installed on its own: stop and say the whole plugin is needed, rather than improvising what the scripts do.
 
-A task has a **record**, where it is planned (a file in `./tasks` unless the settings say otherwise), and may have a **ticket**, in the tracker engineering works in. The record says why the work is done. The **contract**, the done conditions and the QA steps, says when it is finished.
+A task has a **record**, where it is planned (a file in `./tasks` unless the settings say otherwise), and may have a **ticket**, in the tracker engineering works in. The **contract**, the done conditions and the QA steps, says when it is finished.
 
 | Mode | Does | Read |
 |---|---|---|
@@ -34,7 +34,7 @@ Where tasks are kept in the tracker and nowhere else, read [`tracker-alone.md`](
 - Recording what was done today → `/product:worklog`
 - Checking a running build against the done conditions → `/product:qa`
 
-Without a mode word the request decides: something to turn into a task is `draft`, "done conditions" is `--contract`, "file" or "update the ticket" is `publish`, "reconcile" is `sync`. Ask only when it is still unclear.
+Without a mode word the request decides. Ask only when it is still unclear.
 
 ## A review's list of tasks
 
@@ -56,7 +56,7 @@ Each kind has its way, and all of them share one preview that shows every line b
 python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py --authored task.record.type,task.record.ref,task.link_property
 ```
 
-A non-zero exit prints what is missing and why. Show it and stop: do not ask for the value here and carry on, and do not run on a default nobody chose. For any `type`, `none` and `null` mean the same: there is none.
+A non-zero exit prints what is missing and why. Show it and stop. Do not ask for the value here and carry on. For any `type`, `none` and `null` mean the same: there is none.
 
 **With no tracker** (`task.mirror.type` is `none`), `draft` and `publish --contract` work as they are. Plain `publish`, `--template` and `sync` stop here, before anything is asked or read:
 
@@ -68,7 +68,7 @@ A non-zero exit prints what is missing and why. Show it and stop: do not ask for
 python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/resolve-config.py --need task.mirror.ref,task.record.ref,task.link_property --authored task.contract.level
 ```
 
-Leave `--authored …` out for `--template` and `sync`, which write no contract. `task.contract.level` decides whose ticket changes, so the plugin's own value is not used unasked.
+Leave `--authored …` out for `--template` and `sync`, which write no contract.
 
 A tracker needs at least these, and a run that meets a gap says which line to add:
 
@@ -76,7 +76,7 @@ A tracker needs at least these, and a run that meets a gap says which line to ad
 |---|---|
 | `task.mirror.type`, `task.mirror.ref` | No tracker |
 | `task.contract.level` | `publish` stops: `task`, `parent` or `none` |
-| `task.label_map.project` | `publish` stops at the first record: its project has no label. Show the tracker's own labels and the line to write |
+| `task.label_map.project` | `publish` stops at the first record whose project has no label. Show the tracker's own labels and the line to write |
 | `task.label_map.priority`, `task.assignee_map` | The ticket is filed without that label or person, and the preview says so |
 
 ## Adapters
@@ -94,20 +94,19 @@ A call marked `(unverified)` in a person's own adapter has not been run yet. The
 
 ## Rules every mode follows
 
-- **A record and its ticket are matched by `task.link_property` alone**, the property on the record that holds the ticket's address. A link back in the ticket is for people to click. It can point at something thrown away, and matching on it is how duplicates are made
-- **Never invent a mapping.** A project, a priority or a person the settings do not map is never guessed at. `publish` stops for a project; `sync` skips the row and reports it
+- **A record and its ticket are matched by `task.link_property` alone**, the property on the record that holds the ticket's address. A link back in the ticket is for people to click, never for matching: it can point at something thrown away
+- **Never invent a mapping.** A project, a priority or a person the settings do not map is never guessed at; `sync` skips the row and reports it
 - **Every write is previewed and waits for a go**, a file in `./tasks` included. Read back afterwards
+- **A task names, with its scope, every task it can only be finished after**, found by going through its done conditions one by one. What is said to be able to start now agrees with that
 - **Finished work stays finished.** More work on a closed task is a new task that links to it. `task.done_statuses` says which statuses count as finished
 
 ### Titles, and the sentences under them
-
-They are read by people who do not know the system: whoever draws it, decides the scope, answers for it.
 
 - **Name the work, as a noun phrase**, by what somebody will see or do. *Repeat-booking button*, not *handler for the clone action*. A symptom is what a defect is called, not a task
 - **In the written register**: *removal*, *restriction*, not *taking out*, *keeping people from*. In Korean `중복 예약 제한`, not `중복으로 못 잡게 막기`. The formal word still has to be one the reader uses, and a name on the screen stays as it is there
 - **Take the grammar from the neighbours**, read before writing. Not their register, where they are worded as speech
 - **A record's title is not changed quietly.** Where it reads as internals, offer a better one beside it
-- **Grounds go under the notes**: a clause number, a decision's id. In a done condition they crowd out the thing to check
+- **Grounds go under the notes**, never in a done condition: a clause number, a decision's id
 
 ## The tracker's own rules
 
@@ -115,8 +114,10 @@ For whatever writes to a ticket, once per session, before the first write:
 
 - **`task.policy.doc`** is the tracker's rule document. Where it disagrees with the settings or with these files, **it wins**
 - **`task.template.task` and `task.template.parent`** are the skeleton everyone filing by hand gets. It decides which sections exist and in what order; `task.ticket.sections` and `task.contract.sections` only say which slot a heading is. A form's field labels are its headings
-- **A configured section that is not in the template stops the run**: one of the two is out of date, and writing both leaves two sections for one thing. Name both. A template that cannot be fetched does not stop it: say so and use the configured names
+- **A configured section that is not in the template stops the run**: one of the two is out of date. Name both. A template that cannot be fetched does not stop it: say so and use the configured names
 
 ## Ends with
 
-What was written and where, what was skipped and why, and what is left for a person, each with its address. A count without what it covers is not a report.
+**Before the preview, `${CLAUDE_PLUGIN_ROOT}/_common/hand-over.md`**: a task says what the spec and the design say today, and nothing promised in them is without a task, or is named as left out.
+
+What was written and where, what was skipped and why, and what is left for a person, each with its address.

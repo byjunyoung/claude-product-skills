@@ -1,6 +1,6 @@
 # The tracker alone
 
-For `task.record.type: none` beside a tracker in `task.mirror`. The team plans where engineering tracks, so **the ticket is the task**. Its address is its only identity, and nothing is written back, because there is nowhere to write it.
+For `task.record.type: none` beside a tracker in `task.mirror`. **The ticket is the task**: its address is its only identity, and nothing is written back.
 
 The second settings call becomes:
 
@@ -19,7 +19,7 @@ without `--authored …` for `--template` and `sync`. Read the mirror's adapter 
 
 ## draft
 
-Steps 1 and 2 of `draft.md` run as written. The table is this run's working material: shown in the preview, written nowhere. Before the preview read what publishing reads: the rule document, the template, `filing.md`.
+Steps 1 and 2 of `draft.md` run as written. The table is shown in the preview and written nowhere. Before the preview read what publishing reads: the rule document, the template, `filing.md`.
 
 Look for an open ticket that carries the source already. Open: offer to extend it. Closed: a new ticket that names it.
 
@@ -51,6 +51,6 @@ Plain `publish` is *Updating a ticket*, and only the board moves with it. `--con
 
 ## sync
 
-One side is read, so nothing is matched and nothing copied. It is a check of the tracker against its own rules. `mine` is the tickets of whoever runs this. With `task.record.scope: members`, those with at least one person of the team. Closed tickets are read, since a duplicate is often one of them; only open ones are judged.
+A check of the tracker against its own rules: nothing is matched and nothing copied. `mine` is the tickets of whoever runs this. With `task.record.scope: members`, those with at least one person of the team. Closed tickets are read, for duplicates; only open ones are judged.
 
 Of the table in `sync.md` these rows run: duplicate, parent (an open task with none is one, where `task.hierarchy.parent_required` is true), rules, required field blank, dates blank, end date past, reads as internals, off the template, held by the rules. Nothing here creates a task's ticket.

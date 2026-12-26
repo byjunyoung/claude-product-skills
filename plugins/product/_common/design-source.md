@@ -6,7 +6,7 @@ A design is screens somebody can look at. It may be in Figma, in an HTML file th
 
 The first of these that answers. **Say in one line which it is and why, before the work starts.**
 
-1. **What was handed over.** A Figma link: `figma`. An HTML file with `data-screen` in it: `html`. Images, a PDF, or the address of a page: `picture`
+1. **What was handed over.** A Figma link: `figma`. An HTML file with `data-screen` in it: `html`. Images, a PDF, or the address of a page: `picture`. An HTML file without `data-screen`, which another tool made: `picture` too, except that its words and links are read from the file
 2. **What the task or the spec links to**, or a file in `design.dir` for this feature
 3. `design.type`, where it is `figma` or `html`
 4. With `auto`: `figma` where the Figma tools are there and `whoami` shows a seat that can edit, `html` otherwise. To read only, this step does not run: nothing was found, so ask for the design

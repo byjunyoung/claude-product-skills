@@ -8,12 +8,12 @@ allowed-tools: AskUserQuestion, Bash, Read, Write, Edit, Glob, Grep, Skill, mcp_
 
 **Part of a plugin.** The scripts this skill runs ship beside it under `${CLAUDE_PLUGIN_ROOT}`. If that path does not resolve, this file was installed on its own: stop and say the whole plugin is needed, rather than improvising what the scripts do.
 
-One HTML file that opens on a double click. It looks close to the design, and behaves for real. What it is for: feeling how a screen behaves before anybody builds it.
+One HTML file that opens on a double click. It is close to the design in looks, exact in words, and behaves for real. For a pixel-exact show, use pictures of the design instead.
 
 | Document | Holds | Read |
 |---|---|---|
 | [`${CLAUDE_PLUGIN_ROOT}/_common/from-design.md`](../../_common/from-design.md) | What counts as done, reading the design, proving it in a browser | before starting |
-| [`page.md`](page.md) | How the page is built, its pictures, where it goes, publishing | before building |
+| [`page.md`](page.md) | What the page has to do, its pictures, where it goes, publishing | before building |
 
 ## When to invoke
 
@@ -41,5 +41,7 @@ A non-zero exit prints one line; show it and stop.
 The four steps of `from-design.md`, with `page.md` as the third.
 
 ## Ends with
+
+**Last, `${CLAUDE_PLUGIN_ROOT}/_common/hand-over.md`**, with the design or the spec open beside the page.
 
 Where it is, what was operated and what it showed, what is left out, what was interpreted or estimated, wording that looks wrong in the design, and what the spec does not have.

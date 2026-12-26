@@ -50,7 +50,7 @@ A non-zero exit prints one line; show it and stop. `whats_new.target` picks the 
 python3 ${CLAUDE_PLUGIN_ROOT}/_common/scripts/lib/whats-new.py <file>
 ```
 
-It fails on an entry with no GIF, a file that is not there, a GIF that does not move, a line that is missing or a *To do* that is not one of `whats_new.actions`. **The notes are finished when it passes**, wherever they end up. With a GIF that cannot be made they are written all the same, as a draft. For `notion`, write and check the file first, then make the page from it.
+It fails on an entry with no GIF, a file that is not there, a GIF that does not move, a line that is missing or a *To do* that is not one of `whats_new.actions`. It cannot read a sentence: `${CLAUDE_PLUGIN_ROOT}/_common/hand-over.md` for that. **The notes are finished when it passes**, wherever they end up. With a GIF that cannot be made they are written all the same, as a draft. For `notion`, write and check the file first, then make the page from it.
 
 ## An entry
 

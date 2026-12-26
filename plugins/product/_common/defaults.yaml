@@ -254,7 +254,7 @@ prd:
     user_group_rows: [Account and access, Environment, Primary domains, Key scenario,
                       Pain points, Expectations, Evidence, TBD]
 
-    # Sections inside a feature entry. Behaviour goes in a table (action, given, when, then), whose columns entries.md of the plan skill explains.
+    # Sections inside a feature entry. Behaviour goes in a table (action, given, when, then), whose columns entries.md of the prd skill explains.
     feature_sections: [Background, Core requirement, Behaviour, States and cases, Rules and exceptions, References]
     policy_sections:  [Background, Rules, References]
 

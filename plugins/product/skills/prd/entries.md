@@ -4,34 +4,27 @@ The names here are those of `prd.structure`. Where the settings rename one, use 
 
 ## One entry
 
-Settle the entries before writing any. Entries cut at different sizes cannot be read against each other, and one that holds three jobs is read as none of them.
-
 | Entry | What one is | Named |
 |---|---|---|
-| Feature | One thing a person sets out to do: a list and its filters, adding and editing something, one settings screen. Usually one screen or one dialog | As that person would say it: *the booking list*, *adding a room* |
-| Policy | A rule that holds whichever screen it is met on: the product's own state names, what a value may be, when something may be deleted, what a law or a contract requires | By what it rules: *booking states*, *cancellation* |
+| Feature | One thing a person sets out to do: a list and its filters, adding and editing something, one settings screen | As that person would say it: *the booking list*, *adding a room* |
+| Policy | A rule that holds whichever screen it is met on: the product's own state names, what a value may be, when something may be deleted | By what it rules: *booking states*, *cancellation* |
 
-| When | Then |
-|---|---|
-| Two feature entries state the same rule | It moves into a policy entry. Both name it and neither restates it |
-| An entry holds two things somebody sets out to do, or rules two things | It splits. **Length is never the reason**: one unit stays one entry however long |
-| Two entries always change together and are reached together | They merge |
-| Several entries name the product's own states | Those names are settled first, in a policy entry |
+- A rule two feature entries state moves into a policy entry. Both name it and neither restates it
+- An entry that holds two things somebody sets out to do, or rules two things, splits. **Length is never the reason**: one unit stays one entry however long
+- Two entries that always change together and are reached together merge
 
 ## The document
 
 | Section | Holds |
 |---|---|
 | Writing principles | Three to five lines, the same in every spec of this team: what an entry is, that it says *what* and not *how*, how an open item is marked, where a changed decision is recorded |
-| Overview | The rows below |
+| Overview | One-line definition · Background (fact kept apart from supposition) · Core value · Goals and scope (what is out is named) · User groups |
 | Requirements | A heading per domain, and its entries under it |
 | Linked tasks | The tasks that build this, as `publish.md` makes the list. Left empty where there are none |
-| Design | The design file, and the page per domain. Links only: what a screen shows is in its entry |
+| Design | The design file, and the page per domain. Links only |
 | Change log | One line per change of a decision or an entry: date │ entry │ what changed │ who. Not wording |
 
-**Overview**: One-line definition · Background (fact kept apart from supposition) · Core value · Goals and scope (what is out is named, in the reader's words) · User groups.
-
-**User groups** are named by **role**, never by a team's name, with the same names in every document. Each is a table with these rows, and no others, so that groups can be compared:
+**User groups** are named by **role**, never by a team's name, with the same names in every document. Each is a table with these rows, and no others:
 
 | Row | Content |
 |---|---|
@@ -48,11 +41,11 @@ Settle the entries before writing any. Entries cut at different sizes cannot be 
 
 An entry's heading is `{n}. {name}`, one level under its domain, and its sections one level under that. The line before the heading is `<a id="entry-{n}"></a>`, on a markdown or git target.
 
-`n` is one more than the highest number in any of the product's files; the first is 1. **A number is never renumbered or reused**: a removed entry keeps its heading and anchor with "(removed)" and nothing else. A review cites an entry by its number, and a task links to `{path}#entry-{n}`. In an older spec whose entries have no numbers, number only the ones added.
+`n` is one more than the highest number in any of the product's files; the first is 1. **A number is never renumbered or reused**: a removed entry keeps its heading and anchor with "(removed)" and nothing else. A task links to `{path}#entry-{n}`. In an older spec whose entries have no numbers, number only the ones added.
 
 ## Its properties
 
-A two-column table right under the heading: type, status and priority, with the words of `prd.properties.type`, `prd.properties.status` and `prd.properties.priority`, then who it is for and the link to its design. A new entry starts at the first status. A value the lists do not have goes into the settings first, not into one document. In Notion they are the row's own properties.
+A two-column table right under the heading: type, status and priority, with the words of `prd.properties.type`, `prd.properties.status` and `prd.properties.priority`, then who it is for and the link to its design. A new entry starts at the first status. A value the lists do not have goes into the settings first. In Notion they are the row's own properties.
 
 ## A feature entry
 
@@ -69,9 +62,9 @@ A two-column table right under the heading: type, status and priority, with the 
 
 In the behaviour table, **action** is what the person does or what happens, **given** is what has to be true first, **when** is what they enter or the moment it applies, **then** is what they see.
 
-**The cases** are the rows of `cases`, all of them, in order: Normal, Empty, Loading, Error, No permission. `—` where one does not apply, and `Other` for what the list does not have. They are the shapes any screen can be in. The product's own states are not here: they are a policy entry. A case that is two screens is two rows with the same case name.
+**The cases** are the rows of `cases`, all of them, in order: Normal, Empty, Loading, Error, No permission. `—` where one does not apply, and `Other` for what the list does not have. The product's own states are not here: they are a policy entry. A case that is two screens is two rows with the same case name.
 
-**Over budget**: cut repetition, then what `voice.md` says stays out. Never a decision. Still over: run the unit test above. Two units, propose the split; one unit, leave it whole and report it in a line.
+**Over budget**: cut repetition, then what `voice.md` says stays out. Never a decision. Still over: leave it whole and report it in a line.
 
 ## A policy entry
 

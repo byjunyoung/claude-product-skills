@@ -1,5 +1,12 @@
 # product
 
+## 1.2.0 — 2026-12-26
+
+- **`prd`, `wireframe`, `design`, `prototype`, `review` and `task` are shorter, by about a fifth together.** Tried blind on one brief, Claude without any skill wrote, drew and cut the work as well as with them. So the parts that explained how to do good work are gone. What stays is what it cannot know: this author's rules, the settings, the scripts, and the order of writing to Figma, Notion and a tracker. No command and no setting changed
+- A page made by `/product:prototype` no longer loses a press while something on it changes by itself
+- **Done conditions and QA steps are few enough to be walked.** Every row of the spec is still read, but only what would stop the work from being accepted becomes a line; the rest is joined or stays with the linked entry. On finished work the lists came out about five times as long as what its team had signed off. `/product:review` no longer calls a detail a missing line
+- **Every skill holds its files against each other before it hands over.** One document often promised what the next had never heard of. A name or a number is the same in all of them, the later decision holds over the older document and that is said, and a change is followed to the screens, pages and tasks that still know the old rule. A short request gets what nobody mentioned as a list to strike from. `/product:qa` tries for presses that are lost
+
 ## 1.1.0 — 2026-12-26
 
 - **`/product:research` takes a user research study from its decision to its report.** Nothing here covered what a spec rests on: who the users are and what goes wrong for them. It begins with the decision, and chooses from a pool of methods, `methods/`, where each file says what the method cannot answer. A survey asked for reasons is told so before it is written. The pool goes from interviews and visits to a trial of a device that somebody steers by hand, and has methods for when there is no time to meet anybody

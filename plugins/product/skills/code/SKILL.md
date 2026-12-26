@@ -61,11 +61,12 @@ It is the list of work now, the check afterwards, and part of the pull request. 
 
 ### 4. Check
 
-All three, or it is not applied:
+All of these, or it is not applied:
 
 1. The repository's own checks. Only new warnings count; old ones are named apart
 2. Step 4 of `from-design.md`
 3. The table again, row by row, with what the page now shows
+4. `${CLAUDE_PLUGIN_ROOT}/_common/hand-over.md`: the same rule in other places of the code, and the texts that tell of it
 
 ### 5. Preview, go, pull request
 

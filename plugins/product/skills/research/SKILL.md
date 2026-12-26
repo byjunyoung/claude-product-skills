@@ -104,6 +104,8 @@ It lists every method with what it is good for and what it cannot answer, as `re
 [need]        what the person has to provide: access, permission, names
 ```
 
+Before it is shown, and before a kit or a report is, `${CLAUDE_PLUGIN_ROOT}/_common/hand-over.md`: people, days and dates add up, and every question of the study has something that answers it or is under *not known*.
+
 One screen or two, not four. A part that has one thing to say is one line; a fact is said in one part and not repeated in the next. The detail of the method, the days and the questions goes into `study.md`, not here.
 
 Then ask which way to go: the pair, one of the two, or something else, with the recommendation first. One question.
